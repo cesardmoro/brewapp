@@ -118,8 +118,15 @@
                     Session.finish(r.data);
                 }, function(r) {
                     idle();
-                    $scope.error = r.status === 401 ? errorText(r, 'Email o contraseña incorrectos')
-                                                   : 'No pudimos conectar con Brew-o-Matic. Revisá tu conexión.';
+                    if (r.status !== 401) {
+                        $scope.error = 'No pudimos conectar con Brew-o-Matic. Revisá tu conexión.';
+                        return;
+                    }
+                    $scope.error = errorText(r, 'Email o contraseña incorrectos').replace(/\.$/, '') + '.';
+                    // El servidor responde lo mismo si la cuenta todavía no se activó
+                    if (EmailAccounts.enabled) {
+                        $scope.error += ' Si recién creaste la cuenta, activala primero con el link que te mandamos por mail.';
+                    }
                 });
         };
 
