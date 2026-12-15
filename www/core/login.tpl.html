@@ -1,51 +1,41 @@
- <ion-view title="Login" >
- <ion-nav-buttons></ion-nav-buttons>
-   <ion-content class="has-header">
-   <div class="card" >
-   <div class="row">
-   	<div class="col">
-	  <h1> Bienvenido!</h1>
+<ion-view title="Ingresar" hide-nav-bar="true" class="bom-login">
+  <ion-content scroll="true">
+    <div class="bom-login-hero">
+      <img src="images/logo.jpg" alt="" class="bom-login-logo">
+      <h1>Brew-o-Matic</h1>
+      <p>Tus recetas a mano el día de cocción.</p>
+    </div>
 
-	Para poder comenzar a crear recetas debes primero loguearte, para esto necesitas una cuenta de Google/Gmail/Google+ .
+    <div class="bom-card" ng-if="googleAvailable">
+      <button class="bom-btn bom-btn-google" ng-click="loginWithGoogle()">
+        <span class="bom-google-g" aria-hidden="true">G</span>
+        Continuar con Google
+      </button>
+      <div class="bom-divider"><span>o con código de acceso</span></div>
+      <ng-include src="'login-code.html'"></ng-include>
+    </div>
 
-	<div class="col">
-   		<button class="button button-positive" ng-click="login()">Acceder</button>
-	</div>
-	</div>
-	</div>
-	</div>
- <div class="card">
-	<div class="row">
+    <div class="bom-card" ng-if="!googleAvailable">
+      <h2>Ingresá con tu código</h2>
+      <ng-include src="'login-code.html'"></ng-include>
+    </div>
 
-   	<div class="col">
-	<p>Si el boton acceder no funciona prueba ingresar por codigo (Android vintage 4.1,4.2 4.4)</p>
-
-	<p>Para ingresar por codigo primero navega a <a  href="#" onclick="window.open('https://brew-o-matic.com.ar/#/settings', '_system', 'location=yes'); return false;">https://brew-o-matic.com.ar/#/settings</a><br></p>
-	<p>Luego Copia la clave de acceso aqui:<br></p>
-	<div class="col">
-	<div class="row">
-		<div class="col">
-		<input  ng-model="code" type="text" id="codeInput" style="border: 1px solid #8c8c8c;border-radius: 2px;height: 46px;" class="form input"><br>
-		</div>
-		<div class="col">
-	   		<button class="button button-positive" ng-click="loginWithCode()">Acceder</button>
-		</div>
-	</div>
-	<p>
-	Desarrollado por Cesar Moro - licencia MIT.
-	Socio de Somos Cerveceos Nº 0977.
-	</p>
-	<p>
-	Como complemento del Brew-o-Matic.
-	Desarrollado por Lautaro Cozzani bajo licencia MIT.
-	Socio de Somos Cerveceos Nº 0618
-	Cualquier duda, problema o sugerencia brewomatic@gmail.com
-	</div>
-	</div>
-	</div>
-
-
-</p>
-
-</ion-content>
+    <p class="bom-login-footer">
+      App complementaria del Brew-o-Matic · Licencia MIT<br>
+      Desarrollada por Cesar Moro y Lautaro Cozzani (Somos Cerveceros)<br>
+      Consultas: brewomatic@gmail.com
+    </p>
+  </ion-content>
 </ion-view>
+
+<script type="text/ng-template" id="login-code.html">
+  <ol class="bom-steps">
+    <li>Abrí <a href="" ng-click="openSettings()">Configuración en brew-o-matic.com.ar</a>.</li>
+    <li>Copiá la clave de acceso y pegala acá.</li>
+  </ol>
+  <label class="bom-field">
+    <span>Código de acceso</span>
+    <input type="text" ng-model="form.code" autocomplete="off" autocapitalize="off" placeholder="Pegá tu código">
+  </label>
+  <button class="bom-btn bom-btn-primary" ng-click="loginWithCode()">Ingresar</button>
+</script>

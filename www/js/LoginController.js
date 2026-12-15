@@ -1,180 +1,77 @@
-function getAndroidVersion(ua) {
-    ua = (ua || navigator.userAgent).toLowerCase();
-    var match = ua.match(/android\s([0-9\.]*)/);
-    return match ? match[1] : false;
-};
-
-
-
-
 (function() {
-    if(!googleSecrets)googleSecrets.cesarID = ""; console.log('you have to create secrets.js file');
-    var index = angular.module('login',['ionic.native']);
+    var index = angular.module('login', []);
 
     index.run(function($rootScope, $state) {
-
         $rootScope.loginSuccess = false;
-        var user = JSON.parse( window.localStorage.getItem( "user" ));
-        if(user){
+        var user = JSON.parse(window.localStorage.getItem("user"));
+        if (user) {
             $rootScope.loginSuccess = true;
             $state.go('tabs.recipe');
-        }else {
+        } else {
             $state.go('login');
         }
-        // retrieve it
-
     });
 
-    index.controller("LoginController",function($scope,$rootScope,User, $cordovaGooglePlus, $state, $ionicPopup, $http) {
+    index.controller("LoginController", function($scope, $rootScope, User, $state, $ionicPopup, $http, $ionicLoading) {
 
-        //$scope.oldlogin = (getAndroidVersion()) ? (parseFloat(getAndroidVersion())<49.3) : false;
+        $scope.form = { code: '' };
+        $scope.googleAvailable = window.Native.googleAvailable();
+        $scope.webAppUrl = window.APP_CONFIG.webAppUrl;
 
-        $scope.ifLoad=function(){
-            if($scope.oldlogin){
-                console.log('load') ;
-                document.getElementById("oldLogin").contentWindow.angular.element("#MainController").scope()
-
-
-            }
-        }
-
-        $scope.google_data = {};
-        $scope.loginWithCode = function(){
-            var code = angular.element(codeInput).val();
-            if(code){
-                $http({method:'GET', url:'https://brew-o-matic.com.ar/user/accessCode/'+code}).then(function(r){
-                    if(r.data.google_id){
-                        User.getByGoogleId({
-                                id:r.data.google_id,
-                                name: r.data.name
-                            },function(user){
-                                $rootScope.loginSuccess = true;
-                                $state.go('tabs.recipe')
-                                $rootScope.user = user;
-                                window.localStorage.setItem( "user", JSON.stringify(user));
-
-                            });
-                    }else{
-                         var confirmPopup = $ionicPopup.alert({
-                                     title: "Error Codigo",
-                                     template: "El codigo es incorrecto"
-                             })
-                    }
-                })
-
-            }else{
-                 var confirmPopup = $ionicPopup.alert({
-                                     title: "Error Codigo",
-                                     template: "Ingrese un codigo"
-                             })
-
-            }
-        }
-        $scope.login = function() {
-            if(window.plugin){
-                $cordovaGooglePlus.login({})
-                .then(function(data) {
-                    $scope.google_data = data;
-                    User.getByGoogleId({
-                            id:data.userId,
-                            name: data.name
-                        },function(user){
-                            $rootScope.loginSuccess = true;
-                            $state.go('tabs.recipe')
-                            $rootScope.user = user;
-                            window.localStorage.setItem( "user", JSON.stringify(user));
-
-                        });
-                }, function(err) {
-                  console.log('error');
-                  console.log(err);
-                });
-            }else{
-                User.getByGoogleId({
-                            id:googleSecrets.cesarID,
-                            name: "Cesar Daniel Moro"
-                        },function(user){
-                            $rootScope.loginSuccess = true;
-                            $state.go('tabs.recipe')
-                            $rootScope.user = user;
-                            window.localStorage.setItem( "user", JSON.stringify(user));
-
-                        });
-            }
-          };
-
-
-        $scope.$on('g+login',function(event, authResult) {
-            if ( authResult == null ) {
+        function enterWith(googleId, name) {
+            User.getByGoogleId({ id: googleId, name: name }, function(user) {
+                $ionicLoading.hide();
+                $rootScope.user = user;
                 $rootScope.loginSuccess = true;
-                $scope.loginError = '';
-                $rootScope.$apply();
-            } else if ( authResult['access_token']) {
-              // Autorizado correctamente
-              // Oculta el botÃ³n de inicio de sesiÃ³n ahora que el usuario estÃ¡ autorizado, por ejemplo:
-              //Guardo el token
-             // gapi.auth.setToken(authResult);
+                window.localStorage.setItem("user", JSON.stringify(user));
+                $state.go('tabs.recipe');
+            }, function() {
+                $ionicLoading.hide();
+                showError("No pudimos conectar con Brew-o-Matic. Revisá tu conexión e intentá de nuevo.");
+            });
+        }
 
-              //Pido los datos del usuario
-              gapi.client.load('oauth2', 'v2', function() {
-                var request = gapi.client.oauth2.userinfo.get();
+        function showError(message) {
+            $ionicPopup.alert({ title: "No se pudo ingresar", template: message, okText: "Entendido" });
+        }
 
-                request.execute(function (obj){
-                    User.getByGoogleId({
-                        id:obj.id,
-                        name: obj.name
-                    },function(user){
-                        $rootScope.loginSuccess = true;
-        $state.go('tabs.recipe')
-                        user.user = user;
-
-                        console.log(user);
-                    });
-
-                });
-              });
-
-              //document.getElementById('signinButton').setAttribute('style', 'display: none');
-            } else if ( authResult['error'] == "immediate_failed") {
-                //$rootScope.loginSuccess = true;
-                $scope.loginError = '';
-                $rootScope.$apply();
-            } else if ( authResult['error'] ) {
-                //$rootScope.loginSuccess = true;
-                $scope.loginError = authResult['error'];
-                $scope.$apply();
-                $rootScope.$apply();
-                console.log('There was an error: ' + authResult['error']);
-            } else {
-                //rootScope.loginSuccess = true;
-                $scope.loginError = JSON.stringify(authResult);
-                $scope.$apply();
-                $rootScope.$apply();
-                console.log('Error inesperado');
+        $scope.loginWithCode = function() {
+            var code = ($scope.form.code || '').trim();
+            if (!code) {
+                showError("Ingresá el código de acceso.");
+                return;
             }
-        });
-
-        $scope.googleSignIn = function() {
-            googleSignIn();
+            $ionicLoading.show({ template: '<ion-spinner></ion-spinner>' });
+            $http({ method: 'GET', url: window.Native.apiBaseUrl() + '/user/accessCode/' + encodeURIComponent(code) })
+                .then(function(r) {
+                    if (r.data && r.data.google_id) {
+                        enterWith(r.data.google_id, r.data.name);
+                    } else {
+                        $ionicLoading.hide();
+                        showError("El código es incorrecto o venció. Generá uno nuevo desde la web.");
+                    }
+                }, function() {
+                    $ionicLoading.hide();
+                    showError("No pudimos validar el código. Revisá tu conexión.");
+                });
         };
 
+        $scope.loginWithGoogle = function() {
+            $ionicLoading.show({ template: '<ion-spinner></ion-spinner>' });
+            window.Native.googleLogin().then(function(profile) {
+                enterWith(profile.id, profile.name);
+            }, function(err) {
+                $ionicLoading.hide();
+                console.log('Google login error', err);
+                var msg = (err && err.message) || '';
+                if (/cancel/i.test(msg)) return;
+                showError("No se pudo ingresar con Google. Probá con el código de acceso.");
+            });
+        };
 
-
-
-        $scope.notificationClass = '';
-        $scope.notificationCount = 0;
-
-        $scope.$watch('user',function(user) {
-            if (user) {
-
-
-            }
-        });
-
-
-
-
-
+        $scope.openSettings = function() {
+            window.Native.openExternal(window.APP_CONFIG.webAppUrl + '/#/settings');
+        };
     });
 
 })();

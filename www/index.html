@@ -1,40 +1,25 @@
 <!DOCTYPE html>
-<html ng-app="ionicApp">
+<html ng-app="ionicApp" lang="es">
   <head>
-        <title>Brew-o-Matic {{env}}</title>
-        <link rel='stylesheet' href='/css/style.css' />
+        <meta charset="utf-8">
+        <title>Brew-o-Matic</title>
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <script src="https://apis.google.com/js/client:plusone.js"></script> 
-
-        <link rel="canonical" href="http://brew-o-matic.eu01.aws.af.cm" />
+        <meta name="theme-color" content="#1C1410">
 
         <link rel="stylesheet" href="bower_components/angular-chart.js/dist/angular-chart.css">
-        <!-- <link rel="stylesheet" href="http://netdna.bootstrapcdn.com/bootstrap/3.1.1/css/bootstrap-theme.min.css"> -->
         <link rel="stylesheet" href="css/font-awesome.min.css">
-  
-      
         <link href="lib/ionic/css/ionic.css" rel="stylesheet">
         <link href="lib/ion-floating-menu/dist/ion-floating-menu.min.css" rel="stylesheet">
         <link href="css/style.css" rel="stylesheet">
+        <link href="css/theme.css" rel="stylesheet">
 
-        <!-- IF using Sass (run gulp sass first), then uncomment below and remove the CSS includes above
-        <link href="css/ionic.app.css" rel="st ylesheet">
-        -->
-
-        <!-- ionic/angularjs js -->
-        <script src="secrets.js"></script>
+        <script src="js/app-config.js"></script>
+        <script src="js/native.js"></script>
         <script src="lib/ionic/js/ionic.bundle.js"></script>
         <script src="lib/ion-floating-menu/dist/ion-floating-menu.min.js"></script>
-        <script src="lib/ionic-native/ionic.native.js"></script>
         <script src="lib/ionic/js/angular/angular-resource.min.js"></script>
         <script src="js/lib/ui-bootstrap-tpls-0.10.0.min.js"></script>
 
-        <!-- cordova script (this will be a 404 during development) -->
-        <script src="lib/ng-cordova/ng-cordova.min.js"></script> 
-        <script src="cordova.js"></script>
-
-
-        
         <script src="js/all.js"></script>
         <script src="js/ionic.js"></script>
 
@@ -53,12 +38,12 @@
             </ion-nav-back-button>
           
             <ion-nav-buttons ng-show="loginSuccess" side="left">
-              <button class="button button-icon button-clear ion-navicon" ng-click="showMenu()">
+              <button class="button button-icon button-clear ion-navicon" ng-show="loginSuccess" ng-click="showMenu()" aria-label="Menú">
               </button>
             </ion-nav-buttons>
 
             <ion-nav-buttons side="right">
-              <button class="button button-icon button-clear ion-ios7-gear" ng-click="showRightMenu()">
+              <button class="button button-icon button-clear ion-ios7-gear" ng-show="loginSuccess" ng-click="showRightMenu()">
               </button>
             </ion-nav-buttons>
           </ion-nav-bar>
@@ -75,12 +60,12 @@
               <li>  <a class="item" menu-close nav-clear ui-sref="tabs.recipe">Recetas</a> </li> 
               <li>  <a class="item" menu-close nav-clear ui-sref="tabs.colaborate">Colaboraciones</a> </li>
               <!--<li>  <a class="item" menu-close nav-clear ui-sref="tabs.favorite">Recetas Favoritas</a> </li>--> 
-              <li>  <a class="item" menu-close nav-clear ui-sref="tabs.public">Recetas Publicas</a> </li>
+              <li>  <a class="item" menu-close nav-clear ui-sref="tabs.public">Recetas públicas</a> </li>
               <li>  <div class="item item-divider" >Utilidades</div> </li>
-              <li> <a class="item" menu-close ui-sref="tabs.timer">Timer</a></li> 
+              <li> <a class="item" menu-close ui-sref="tabs.timer">Alertas</a></li> 
               <li><a class="item" menu-close ui-sref="tabs.calculator">Calculadoras</a></li>
               <li><a class="item" menu-close ui-sref="info">Informaci&oacute;n</a></li>
-              <li><a class="item" ng-click="logout()"  >Logout</a></li>
+              <li><a class="item" ng-click="logout()">Cerrar sesión</a></li>
 
 
             </ul>

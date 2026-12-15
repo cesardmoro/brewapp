@@ -1,0 +1,28 @@
+{
+  "appId": "com.ar.brew_o_matic.brewapp",
+  "appName": "Brew-o-Matic",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 800,
+      "backgroundColor": "#1C1410",
+      "showSpinner": false
+    },
+    "LocalNotifications": {
+      "iconColor": "#E8A33D"
+    },
+    "SocialLogin": {
+      "google": true,
+      "facebook": false,
+      "apple": false,
+      "twitter": false
+    },
+    "SystemBars": {
+      "insetsHandling": "native",
+      "style": "DARK"
+    }
+  }
+}

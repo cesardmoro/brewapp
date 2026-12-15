@@ -1,9 +1,7 @@
 (function() {
 
     var res = angular.module('resources',[]);
-    var baseUrl = "";
-    if (window.cordova)
-        baseUrl = "https://brew-o-matic.com.ar";
+    var baseUrl = window.Native.apiBaseUrl();
 
     res.factory('User',function($resource,$rootScope) {
         var params = function() {

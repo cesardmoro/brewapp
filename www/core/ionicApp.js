@@ -12,7 +12,6 @@ var app = angular.module('ionicApp',
    'calculator',
    'ui.bootstrap',
    'print',
-   'ngCordova',
    'ion-floating-menu'
    ])
 
@@ -233,29 +232,7 @@ var app = angular.module('ionicApp',
             // Hide the accessory bar by default (remove this to show the accessory bar above the keyboard
             // for form inputs)
           // for form inputs)
-          if (window.cordova && window.Keyboard) {
-          window.Keyboard.hideKeyboardAccessoryBar(true);
-          window.Keyboard.Keyboard.disableScroll(true);
-
-
-            }
-            if (window.StatusBar) {
-              // org.apache.cordova.statusbar required
-              StatusBar.styleDefault();
-            }
-            if( window.plugin){
-
-                window.plugin.notification.local.onadd = function (id, state, json) {
-                  var notification = {
-                      id: id,
-                      state: state,
-                      json: json
-                  };
-                  $timeout(function() {
-                      $rootScope.$broadcast("$cordovaLocalNotification:added", notification);
-                  });
-              };
-            }
+          // StatusBar, teclado y notificaciones se manejan desde js/native.js (Capacitor)
           });
          $rootScope.syncError = function(title, message){
             title = (title) ? title : "Error al sincronizar";
@@ -296,12 +273,7 @@ var app = angular.module('ionicApp',
         }
 
         $rootScope.checkConection = function(){
-              if(window.Connection) {
-                  if(navigator.connection.type == Connection.NONE) {
-                      return false;
-                  }
-              }
-              return true;
+              return window.Native.isOnline();
         }
         $rootScope.getAlerts = function() {
             return alertFactory.getAlerts();
@@ -400,12 +372,15 @@ var app = angular.module('ionicApp',
   $scope.logout = function(){
 
      var confirmPopup = $ionicPopup.confirm({
-         title: "Confirmaci&oacute;n logout",
-         template: "Esta seguro que desea desloguear su cuenta?",
+         title: "Cerrar sesión",
+         template: "¿Querés cerrar la sesión de tu cuenta?",
+         cancelText: "Cancelar",
+         okText: "Cerrar sesión"
        }).then(function(res) {
                    if(res) {
                       $rootScope.loginSuccess = false;
                       window.localStorage.clear();
+                      window.Native.googleLogout();
                        $ionicSideMenuDelegate.toggleLeft();
                       $state.go('login');
                    } else {

@@ -1,0 +1,207 @@
+/* ==========================================================================
+   Brew-o-Matic 2.0 — capa de tema sobre Ionic 1.
+   Se carga después de ionic.css y style.css: solo pisa estilos, no cambia markup.
+   ========================================================================== */
+
+:root {
+  --bom-stout: #1C1410;      /* barras */
+  --bom-stout-2: #2A1F18;
+  --bom-amber: #E8A33D;      /* acento principal */
+  --bom-amber-dark: #C7841F;
+  --bom-foam: #FAF6EF;       /* fondo */
+  --bom-surface: #FFFFFF;
+  --bom-ink: #2B2420;        /* texto */
+  --bom-muted: #7A6E66;
+  --bom-line: #ECE4D8;
+  --bom-danger: #C8442F;
+  --bom-ok: #3C8D5A;
+  --bom-radius: 14px;
+  --bom-shadow: 0 1px 2px rgba(28, 20, 16, .06), 0 4px 14px rgba(28, 20, 16, .06);
+  --bom-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* ---------- Base ---------- */
+body, .ionic-body, .pane, .view, ion-content, .scroll-content {
+  font-family: var(--bom-font);
+  color: var(--bom-ink);
+}
+.pane, .view, .scroll-content, ion-content { background-color: var(--bom-foam); }
+a { color: var(--bom-amber-dark); }
+h1, h2, h3, h4 { font-family: var(--bom-font); color: var(--bom-ink); letter-spacing: -.01em; }
+
+/* ---------- Barras (header) ---------- */
+.bar.bar-dark, .bar-dark .bar, ion-nav-bar .bar-dark {
+  background-color: var(--bom-stout) !important;
+  background-image: none !important;
+  border-color: var(--bom-stout) !important;
+}
+.bar.bar-dark .title { color: #fff; font-weight: 600; font-size: 18px; }
+.bar.bar-dark .button, .bar.bar-dark .button-icon { color: var(--bom-amber) !important; }
+.bar.bar-dark .button:not(.button-icon):not(.button-clear) {
+  background: transparent; border: 0; box-shadow: none;
+}
+
+/* ---------- Tabs ---------- */
+.tabs-dark > .tabs, .tabs.tabs-dark {
+  background-color: var(--bom-stout) !important;
+  background-image: none !important;
+  border-color: var(--bom-stout) !important;
+}
+.tabs-dark > .tabs .tab-item, .tabs-dark .tab-item { color: rgba(255,255,255,.55); opacity: 1; }
+.tabs-dark > .tabs .tab-item.tab-item-active,
+.tabs-dark > .tabs .tab-item.active,
+.tabs-dark .tab-item.activated { color: var(--bom-amber); }
+.tabs-icon-top .tab-item { font-size: 11px; font-weight: 500; letter-spacing: .02em; }
+
+/* ---------- Menú lateral ---------- */
+.menu, .menu .scroll-content { background: var(--bom-stout-2) !important; }
+.menu .list .item {
+  background: transparent; color: #F2EAE0; border-color: rgba(255,255,255,.06);
+  font-size: 16px; padding-top: 15px; padding-bottom: 15px;
+}
+.menu .list .item.activated { background: rgba(232,163,61,.15); }
+.menu .list .item-divider {
+  background: transparent; color: var(--bom-amber); text-transform: uppercase;
+  font-size: 12px; letter-spacing: .08em; padding-top: 20px;
+}
+
+/* ---------- Listas e items ---------- */
+.list { margin-bottom: 12px; }
+.item {
+  border-color: var(--bom-line);
+  background-color: var(--bom-surface);
+  color: var(--bom-ink);
+}
+.item.activated, .item-complex.activated .item-content { background-color: #F5EEE3; }
+.item-divider {
+  background-color: var(--bom-foam);
+  color: var(--bom-muted);
+  font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em;
+  border-color: var(--bom-line);
+}
+ion-list .item, .list .item { padding-top: 14px; padding-bottom: 14px; }
+.item-name { font-size: 17px; font-weight: 600; color: var(--bom-ink); }
+.description-item, .description-item label { color: var(--bom-muted); font-size: 13px; }
+.input-label { color: var(--bom-muted); }
+.item-input input, .item-select select { color: var(--bom-ink); }
+.item-select select { background: transparent; }
+
+/* Buscador */
+.item-input-inset { background: var(--bom-foam) !important; border: 0 !important; }
+.item-input-wrapper {
+  background: var(--bom-surface) !important; border-radius: 12px !important;
+  box-shadow: inset 0 0 0 1px var(--bom-line);
+}
+
+/* ---------- Cards ---------- */
+.card, .list-inset {
+  border-radius: var(--bom-radius);
+  box-shadow: var(--bom-shadow);
+  border: 0;
+  overflow: hidden;
+}
+
+/* ---------- Botones Ionic ---------- */
+.button { border-radius: 10px; font-weight: 600; }
+.button.button-positive, .button.button-energized, .button.button-calm {
+  background-color: var(--bom-amber); border-color: var(--bom-amber); color: var(--bom-stout);
+}
+.button.button-positive.activated, .button.button-energized.activated {
+  background-color: var(--bom-amber-dark); border-color: var(--bom-amber-dark);
+}
+.button.button-balanced { background-color: var(--bom-ok); border-color: var(--bom-ok); }
+.button.button-assertive { background-color: var(--bom-danger); border-color: var(--bom-danger); }
+.button.button-clear.button-assertive { background: transparent; color: var(--bom-danger); }
+.button.button-clear, .button.button-icon { background: transparent; border: 0; }
+
+/* ---------- Bootstrap legacy dentro de las pantallas de receta ---------- */
+.table { background: var(--bom-surface); border-radius: 10px; overflow: hidden; }
+.table > thead > tr > th { color: var(--bom-muted); font-weight: 600; font-size: 12px; text-transform: uppercase; border-bottom-color: var(--bom-line); }
+.table > tbody > tr > td { border-top-color: var(--bom-line); }
+.input-sm, .form-control { border-radius: 8px; border-color: var(--bom-line); }
+.list-group-item { border-color: var(--bom-line); }
+
+/* ---------- Popups y loading ---------- */
+.popup-container .popup { border-radius: 18px; overflow: hidden; width: 300px; }
+.popup-head { border-bottom: 0; padding: 22px 18px 6px; }
+.popup-title { font-weight: 700; font-size: 17px; }
+.popup-body { color: var(--bom-muted); text-align: center; }
+.popup-buttons .button { border-radius: 10px; min-height: 44px; }
+.popup-buttons .button-positive { background: var(--bom-amber); border-color: var(--bom-amber); color: var(--bom-stout); }
+.loading-container .loading { border-radius: 14px; background: rgba(28,20,16,.85); }
+.spinner svg { stroke: var(--bom-amber); fill: var(--bom-amber); }
+
+/* ==========================================================================
+   Componentes nuevos (prefijo bom-)
+   ========================================================================== */
+.bom-page { padding: 4px 0 24px; }
+.bom-card {
+  background: var(--bom-surface);
+  border-radius: var(--bom-radius);
+  box-shadow: var(--bom-shadow);
+  margin: 14px 16px;
+  padding: 18px;
+}
+.bom-card h2 { font-size: 17px; font-weight: 700; margin: 0 0 14px; }
+.bom-section-title {
+  margin: 22px 20px 8px; color: var(--bom-muted);
+  font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em;
+}
+.bom-field { display: block; margin-bottom: 14px; }
+.bom-field > span { display: block; font-size: 13px; color: var(--bom-muted); margin-bottom: 6px; font-weight: 500; }
+.bom-field input {
+  width: 100%; height: 48px; padding: 0 14px;
+  border: 1px solid var(--bom-line); border-radius: 12px;
+  background: var(--bom-foam); font-size: 16px; color: var(--bom-ink);
+}
+.bom-field input:focus { outline: none; border-color: var(--bom-amber); background: #fff; box-shadow: 0 0 0 3px rgba(232,163,61,.2); }
+.bom-btn {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; min-height: 50px; padding: 0 18px;
+  border: 0; border-radius: 12px; font-size: 16px; font-weight: 600; font-family: var(--bom-font);
+  cursor: pointer; transition: transform .08s ease, filter .15s ease;
+}
+.bom-btn:active { transform: scale(.98); }
+.bom-btn[disabled] { opacity: .45; }
+.bom-btn-primary { background: var(--bom-amber); color: var(--bom-stout); }
+.bom-btn-primary:active { filter: brightness(.94); }
+.bom-btn-google { background: #fff; color: var(--bom-ink); box-shadow: inset 0 0 0 1px #DADCE0; }
+.bom-google-g {
+  width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 14px; color: #fff;
+  background: conic-gradient(#EA4335 0 25%, #FBBC05 0 50%, #34A853 0 75%, #4285F4 0);
+}
+.bom-hint { margin: 12px 0 0; font-size: 13px; color: var(--bom-muted); text-align: center; }
+.bom-divider { display: flex; align-items: center; gap: 12px; margin: 18px 0; color: var(--bom-muted); font-size: 13px; }
+.bom-divider::before, .bom-divider::after { content: ""; flex: 1; height: 1px; background: var(--bom-line); }
+.bom-steps { margin: 0 0 16px; padding-left: 20px; color: var(--bom-ink); font-size: 14px; line-height: 1.5; list-style: decimal; }
+.bom-steps li { margin-bottom: 4px; }
+.bom-icon-btn {
+  width: 40px; height: 40px; border-radius: 50%; border: 0;
+  background: #F6EDE9; color: var(--bom-danger); font-size: 18px;
+}
+.bom-empty { text-align: center; color: var(--bom-muted); padding: 30px 20px; }
+.bom-empty .icon { font-size: 48px; color: #D9CDBE; }
+
+/* Timer */
+.bom-timer {
+  display: flex; align-items: center; justify-content: space-between;
+  margin: 10px 16px; padding: 14px 16px;
+  background: var(--bom-surface); border-radius: var(--bom-radius); box-shadow: var(--bom-shadow);
+  border-left: 4px solid var(--bom-amber);
+}
+.bom-timer-name { font-weight: 600; font-size: 15px; }
+.bom-timer-left { font-variant-numeric: tabular-nums; font-size: 26px; font-weight: 700; color: var(--bom-ink); margin-top: 2px; }
+.bom-timer.is-expired { border-left-color: var(--bom-danger); }
+.bom-timer.is-expired .bom-timer-left { color: var(--bom-danger); font-size: 15px; }
+.bom-timer.is-cancelled { opacity: .5; border-left-color: var(--bom-line); }
+.bom-timer.is-cancelled .bom-timer-left { font-size: 15px; }
+
+/* Login */
+.bom-login .scroll-content, .bom-login ion-content { background: linear-gradient(180deg, var(--bom-stout) 0, var(--bom-stout) 260px, var(--bom-foam) 260px); }
+.bom-login-hero { text-align: center; padding: 44px 24px 20px; color: #fff; }
+.bom-login-logo { width: 84px; height: 84px; border-radius: 22px; object-fit: cover; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+.bom-login-hero h1 { color: #fff; font-size: 28px; font-weight: 800; margin: 16px 0 6px; }
+.bom-login-hero p { color: rgba(255,255,255,.7); margin: 0; font-size: 15px; }
+.bom-login .bom-card { margin-top: 8px; }
+.bom-login-footer { text-align: center; font-size: 12px; color: var(--bom-muted); line-height: 1.6; padding: 10px 24px 32px; }
