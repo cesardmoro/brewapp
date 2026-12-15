@@ -15,7 +15,7 @@
 
         <script src="js/app-config.js"></script>
         <script src="js/native.js"></script>
-        <script src="lib/ionic/js/ionic.bundle.js"></script>
+        <script src="lib/ionic/js/ionic.bundle.min.js"></script>
         <script src="lib/ion-floating-menu/dist/ion-floating-menu.min.js"></script>
         <script src="lib/ionic/js/angular/angular-resource.min.js"></script>
         <script src="js/lib/ui-bootstrap-tpls-0.10.0.min.js"></script>
@@ -47,6 +47,13 @@
               </button>
             </ion-nav-buttons>
           </ion-nav-bar>
+          <div class="bom-offline-bar" ng-if="isOffline && loginSuccess"><i class="icon ion-wifi"></i> Sin conexión · usando recetas guardadas</div>
+          <button class="bom-brew-bar" ng-if="activeBrew && !onBrewday && loginSuccess" ng-click="openBrew(activeBrew.id)" ng-class="{'is-done': activeBrew.done}">
+            <i class="icon ion-flame"></i>
+            <span class="bom-brew-bar-text">Cocción en curso · {{activeBrew.name}}</span>
+            <strong>{{activeBrew.label}} {{activeBrew.left}}</strong>
+            <i class="icon ion-chevron-right"></i>
+          </button>
           <ion-nav-view animation="slide-left-right"></ion-nav-view>
         </ion-side-menu-content> 
         
@@ -62,10 +69,21 @@
               <!--<li>  <a class="item" menu-close nav-clear ui-sref="tabs.favorite">Recetas Favoritas</a> </li>--> 
               <li>  <a class="item" menu-close nav-clear ui-sref="tabs.public">Recetas públicas</a> </li>
               <li>  <div class="item item-divider" >Utilidades</div> </li>
+              <li> <a class="item" menu-close ui-sref="tabs.ferment">Fermentando</a></li>
               <li> <a class="item" menu-close ui-sref="tabs.timer">Alertas</a></li> 
               <li><a class="item" menu-close ui-sref="tabs.calculator">Calculadoras</a></li>
               <li><a class="item" menu-close ui-sref="info">Informaci&oacute;n</a></li>
+              <li>  <div class="item item-divider" >Apariencia</div> </li>
+              <li>
+                <div class="item bom-theme-switch">
+                  <button ng-class="{active: theme === 'auto'}" ng-click="setTheme('auto')"><i class="icon ion-iphone"></i> Auto</button>
+                  <button ng-class="{active: theme === 'light'}" ng-click="setTheme('light')"><i class="icon ion-ios-sunny"></i> Claro</button>
+                  <button ng-class="{active: theme === 'dark'}" ng-click="setTheme('dark')"><i class="icon ion-ios-moon"></i> Oscuro</button>
+                </div>
+              </li>
+              <li>  <div class="item item-divider" >Cuenta</div> </li>
               <li><a class="item" ng-click="logout()">Cerrar sesión</a></li>
+              <li><a class="item bom-item-danger" ng-click="deleteAccount()">Eliminar mi cuenta</a></li>
 
 
             </ul>
@@ -76,6 +94,21 @@
         
       </ion-side-menus>
 
+      <!-- Alarma de cocción (suena con la app abierta) -->
+    <div class="bom-alarm" ng-if="brewAlarm">
+      <div class="bom-alarm-card">
+        <div class="bom-alarm-icon"><i class="icon ion-android-alarm-clock"></i></div>
+        <div class="bom-alarm-kicker">{{brewAlarm.name}}</div>
+        <div class="bom-alarm-title">{{brewAlarm.title}}</div>
+        <div class="bom-alarm-item" ng-repeat="it in brewAlarm.items">
+          <strong>{{it.title}}</strong>
+          <span>{{it.detail}}</span>
+          <em ng-if="it.tech">{{it.tech}}</em>
+        </div>
+        <button class="bom-btn bom-btn-primary" ng-click="ackBrewAlarm()"><i class="icon ion-checkmark-round"></i> Listo</button>
+        <button class="bom-btn bom-btn-ghost" ng-if="!onBrewday" ng-click="ackBrewAlarm(true)">Ver la cocción</button>
+      </div>
+    </div>
   </body>
 
 </html>

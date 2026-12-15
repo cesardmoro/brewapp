@@ -15,10 +15,10 @@
       "iconColor": "#E8A33D"
     },
     "SocialLogin": {
-      "google": true,
-      "facebook": false,
-      "apple": false,
-      "twitter": false
+      "providers": {
+        "google": true,
+        "facebook": false
+      }
     },
     "SystemBars": {
       "insetsHandling": "native",

@@ -23,10 +23,42 @@ var app = angular.module('ionicApp',
       templateUrl: 'core/login.tpl.html',
       controller: 'LoginController'
     })
+  .state('register', {
+      url: '/register',
+      templateUrl: 'core/register.tpl.html',
+      controller: 'RegisterController'
+    })
    .state('tabs', {
       url: "/tab",
       abstract: true,
       templateUrl: "core/tabs.tpl.html"
+    })
+    .state('tabs.ferment', {
+      url: '/ferment',
+      views: {
+        'ferment-tab': {
+           templateUrl: 'core/ferment/ferment-list.tpl.html',
+           controller: 'FermentListCtrl'
+        }
+      }
+    })
+    .state('tabs.fermentDetail', {
+      url: '/ferment/:recipeId',
+      views: {
+        'ferment-tab': {
+           templateUrl: 'core/ferment/ferment-detail.tpl.html',
+           controller: 'FermentDetailCtrl'
+        }
+      }
+    })
+    .state('tabs.brewday', {
+      url: '/brewday/:recipeId',
+      views: {
+        'home-tab': {
+           templateUrl: 'core/brewday/brewday.tpl.html',
+           controller: 'BrewDayCtrl'
+        }
+      }
     })
     .state('tabs.recipe', {
       url: '/recipe',
@@ -248,7 +280,7 @@ var app = angular.module('ionicApp',
          }
          //si esta logueado lo guardo en el root
          var user = JSON.parse( window.localStorage.getItem( "user" ));
-        if(user){
+        if(user && user.hasPassword !== false){
             $rootScope.loginSuccess = true;
             $rootScope.user = user;
         }
@@ -284,7 +316,7 @@ var app = angular.module('ionicApp',
         };
 
         $rootScope.sharedUrl = function(_id) {
-            return 'http://'+$location.host() + ":" + $location.port() + '/share.html#/' + _id;
+            return window.APP_CONFIG.webAppUrl + '/share.html#/' + _id;
         };
 
         $rootScope.formatDate = function(date) {
@@ -361,7 +393,7 @@ var app = angular.module('ionicApp',
                          });
     }
     })
-.controller('NavCtrl', function($scope, $ionicSideMenuDelegate, $ionicPopup, $rootScope, $state) {
+.controller('NavCtrl', function($scope, $ionicSideMenuDelegate, $ionicPopup, $rootScope, $state, $ionicHistory) {
 
   $scope.showMenu = function () {
     $ionicSideMenuDelegate.toggleLeft();
@@ -369,6 +401,58 @@ var app = angular.module('ionicApp',
   $scope.showRightMenu = function () {
     $ionicSideMenuDelegate.toggleRight();
   };
+  // Cierra la sesión y borra todo lo guardado en el teléfono (menos el tema elegido).
+  function clearPhone() {
+     $rootScope.loginSuccess = false;
+     $rootScope.user = null;
+     var keepTheme = window.localStorage.getItem('theme');
+     window.localStorage.clear();
+     if (keepTheme) window.localStorage.setItem('theme', keepTheme);
+     window.Native.googleLogout();
+     $ionicHistory.nextViewOptions({ disableBack: true, historyRoot: true });
+     $state.go('login');
+  }
+
+  /*
+   * Baja de cuenta. El backend no tiene un servicio para que cada uno borre la suya, así que
+   * se pide por mail y la borra un administrador. No mandar el google_id: funciona como credencial.
+   */
+  $scope.openDeleteInfo = function(){
+     window.Native.openExternal(window.APP_CONFIG.deleteAccountUrl);
+  };
+
+  $scope.deleteAccount = function(){
+     var to = window.APP_CONFIG.supportEmail;
+     var user = $rootScope.user || JSON.parse(window.localStorage.getItem('user') || 'null') || {};
+     $ionicSideMenuDelegate.toggleLeft(false);
+
+     $ionicPopup.confirm({
+         title: "Eliminar mi cuenta",
+         template: "Se borran tu cuenta y todos tus datos de Brew-o-Matic, incluidas tus recetas, también en la web. No se puede deshacer." +
+                   "<br><br>Te abrimos un mail con el pedido listo: enviálo desde la dirección de tu cuenta. " +
+                   "Si no se abre, escribinos a <b>" + to + "</b>." +
+                   "<br><br><a class='bom-popup-link' ng-click='openDeleteInfo()'>Ver qué se borra y otras formas de pedirlo</a>",
+         scope: $scope,
+         cancelText: "Cancelar",
+         okText: "Pedir la baja",
+         okType: "button-assertive"
+     }).then(function(res) {
+         if (!res) return;
+         window.Native.composeMail(to, "Eliminar mi cuenta de Brew-o-Matic",
+             "Hola, quiero eliminar mi cuenta de Brew-o-Matic y todos mis datos.\n\n" +
+             "Nombre: " + (user.name || '-') + "\n" +
+             "Email de la cuenta: " + (user.email || '-') + "\n" +
+             "ID de usuario: " + (user._id || '-') + "\n");
+         return $ionicPopup.confirm({
+             title: "¿Enviaste el mail?",
+             template: "Si ya lo enviaste, cerramos la sesión y borramos lo guardado en este teléfono.",
+             cancelText: "Todavía no",
+             okText: "Sí, borrar",
+             okType: "button-assertive"
+         }).then(function(sent) { if (sent) clearPhone(); });
+     });
+  };
+
   $scope.logout = function(){
 
      var confirmPopup = $ionicPopup.confirm({
@@ -378,11 +462,8 @@ var app = angular.module('ionicApp',
          okText: "Cerrar sesión"
        }).then(function(res) {
                    if(res) {
-                      $rootScope.loginSuccess = false;
-                      window.localStorage.clear();
-                      window.Native.googleLogout();
                        $ionicSideMenuDelegate.toggleLeft();
-                      $state.go('login');
+                       clearPhone();
                    } else {
                        $ionicSideMenuDelegate.toggleLeft();
                    }

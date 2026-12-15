@@ -18,6 +18,15 @@
     Cancelar
     </button> 
 </div>
+<div class="bom-offline-card" ng-if="recipes.length && !colaborate">
+  <div>
+    <strong>{{offlineCount(recipes)}} de {{recipes.length}}</strong> recetas disponibles sin conexión
+  </div>
+  <button class="bom-btn bom-btn-ghost bom-btn-sm" ng-if="offlineCount(recipes) < recipes.length" ng-click="downloadAllRecipes(recipes)" ng-disabled="isOffline">
+    <i class="icon ion-ios-cloud-download-outline"></i> Descargar
+  </button>
+  <i class="icon ion-checkmark-circled bom-ok-icon" ng-if="offlineCount(recipes) === recipes.length"></i>
+</div>
 <label class="item item-input item-select">
     <div class="input-label">
       Orden 

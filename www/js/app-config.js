@@ -10,5 +10,7 @@
 window.APP_CONFIG = {
     apiBaseUrl: 'https://brew-o-matic.com.ar',
     webAppUrl: 'https://brew-o-matic.com.ar',
+    supportEmail: 'brewomatic@gmail.com',
+    deleteAccountUrl: 'https://www.brew-o-matic.com.ar/eliminar-cuenta/',
     googleWebClientId: '364007043780-4d9iarpudskie4hlnppuk6s3rj65okae.apps.googleusercontent.com'
 };

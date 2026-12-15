@@ -1,6 +1,6 @@
 {
   "name": "brew-o-matic",
-  "version": "2.0.0",
+  "version": "2.1.4",
   "private": true,
   "description": "Brew-o-Matic Mobile: compañero del Brew-o-Matic para el día de cocción",
   "license": "MIT",
@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.2",
     "@capacitor/browser": "^9.0.0",
     "@capacitor/core": "^9.2.0",
     "@capacitor/local-notifications": "^9.0.0",
