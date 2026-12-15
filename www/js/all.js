@@ -26,6 +26,7 @@ var imports = [
         "lib/ngStorage.min.js",
         "helper.js",
         "LoginController.js",
+        "AccountController.js",
         "CommentController.js",
         "print.js",
         "calculator/calculator.js",

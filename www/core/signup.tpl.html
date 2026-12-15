@@ -1,0 +1,45 @@
+<ion-view title="Crear cuenta" hide-nav-bar="true" cache-view="false" class="bom-login">
+  <ion-content scroll="true">
+    <div class="bom-login-hero">
+      <img src="images/logo.jpg" alt="" class="bom-login-logo">
+      <h1>{{sent ? 'Revisá tu mail' : 'Creá tu cuenta'}}</h1>
+      <p>{{sent ? 'Falta un paso para activarla.' : 'Con tu email, sin usar Google.'}}</p>
+    </div>
+
+    <div class="bom-card" ng-if="!sent">
+      <form ng-submit="submit()" novalidate>
+        <label class="bom-field">
+          <span>Nombre</span>
+          <input type="text" ng-model="form.name" maxlength="60" autocomplete="name" autocapitalize="words" placeholder="Cómo te ven los demás">
+        </label>
+        <label class="bom-field">
+          <span>Email</span>
+          <input type="text" ng-model="form.email" autocomplete="email" autocapitalize="off" inputmode="email" placeholder="tu@email.com">
+        </label>
+        <label class="bom-field">
+          <span>Contraseña</span>
+          <input type="password" ng-model="form.password" maxlength="200" autocomplete="new-password" placeholder="Mínimo 6 caracteres">
+        </label>
+        <p class="bom-field-hint" ng-if="tooShort()">Mínimo 6 caracteres.</p>
+        <label class="bom-field">
+          <span>Repetí la contraseña</span>
+          <input type="password" ng-model="form.confirm" maxlength="200" autocomplete="new-password" placeholder="Otra vez">
+        </label>
+        <p class="bom-field-hint is-error" ng-if="mismatch()">Las contraseñas no coinciden</p>
+        <p class="bom-error" ng-if="error" role="alert">{{error}}</p>
+        <button type="submit" class="bom-btn bom-btn-primary">Crear cuenta</button>
+      </form>
+      <p class="bom-hint"><a href="" ng-click="backToLogin()">Ya tengo cuenta</a></p>
+    </div>
+
+    <div class="bom-card" ng-if="sent">
+      <p class="bom-sent">Te mandamos un mail a <b>{{form.email}}</b>. Abrí el link para activar tu cuenta y después volvé a la app para ingresar.</p>
+      <p class="bom-note">Si no lo ves, revisá la carpeta de spam. El link vence en 24 horas.</p>
+      <p class="bom-sent-ok" ng-if="resent" role="status">Listo, te lo mandamos de nuevo.</p>
+      <p class="bom-error" ng-if="error" role="alert">{{error}}</p>
+      <button class="bom-btn bom-btn-primary" ng-click="backToLogin()">Ya la activé, ingresar</button>
+      <button class="bom-btn bom-btn-ghost" ng-click="resend()" ng-disabled="wait">{{wait ? 'Reenviar en ' + wait + ' s' : 'Reenviar el mail'}}</button>
+      <p class="bom-hint"><a href="" ng-click="edit()">Me equivoqué de email</a></p>
+    </div>
+  </ion-content>
+</ion-view>

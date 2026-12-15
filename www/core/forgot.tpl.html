@@ -1,0 +1,31 @@
+<ion-view title="Recuperar contraseña" hide-nav-bar="true" cache-view="false" class="bom-login">
+  <ion-content scroll="true">
+    <div class="bom-login-hero">
+      <img src="images/logo.jpg" alt="" class="bom-login-logo">
+      <h1>{{sent ? 'Revisá tu mail' : 'Recuperá tu contraseña'}}</h1>
+      <p>{{sent ? 'Ahí elegís la contraseña nueva.' : 'Te mandamos un link para elegir otra.'}}</p>
+    </div>
+
+    <div class="bom-card" ng-if="!sent">
+      <form ng-submit="submit()" novalidate>
+        <label class="bom-field">
+          <span>Email de tu cuenta</span>
+          <input type="text" ng-model="form.email" autocomplete="email" autocapitalize="off" inputmode="email" placeholder="tu@email.com">
+        </label>
+        <p class="bom-error" ng-if="error" role="alert">{{error}}</p>
+        <button type="submit" class="bom-btn bom-btn-primary">Mandarme el link</button>
+      </form>
+      <p class="bom-hint"><a href="" ng-click="backToLogin()">Volver a ingresar</a></p>
+    </div>
+
+    <div class="bom-card" ng-if="sent">
+      <p class="bom-sent">Si hay una cuenta con <b>{{form.email}}</b>, te mandamos un link. Abrilo para elegir la contraseña nueva y después volvé a la app para ingresar.</p>
+      <p class="bom-note">Si no lo ves, revisá la carpeta de spam. El link vence en 1 hora.</p>
+      <p class="bom-sent-ok" ng-if="resent" role="status">Listo, lo pedimos de nuevo.</p>
+      <p class="bom-error" ng-if="error" role="alert">{{error}}</p>
+      <button class="bom-btn bom-btn-primary" ng-click="backToLogin()">Ya la cambié, ingresar</button>
+      <button class="bom-btn bom-btn-ghost" ng-click="resend()" ng-disabled="wait">{{wait ? 'Reenviar en ' + wait + ' s' : 'Reenviar el mail'}}</button>
+      <p class="bom-hint"><a href="" ng-click="edit()">Me equivoqué de email</a></p>
+    </div>
+  </ion-content>
+</ion-view>

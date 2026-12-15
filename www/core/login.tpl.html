@@ -19,7 +19,7 @@
         <p class="bom-error" ng-if="error" role="alert">{{error}}</p>
         <button type="submit" class="bom-btn bom-btn-primary">Ingresar</button>
       </form>
-      <p class="bom-hint bom-center"><a href="" ng-click="forgotPassword()">¿Olvidaste tu contraseña? Recuperala desde la web</a></p>
+      <p class="bom-hint bom-center"><a href="" ng-click="forgotPassword()">¿Olvidaste tu contraseña?{{accounts.enabled ? '' : ' Recuperala desde la web'}}</a></p>
 
       <div ng-if="googleAvailable">
         <div class="bom-divider"><span>o</span></div>
@@ -29,9 +29,24 @@
         </button>
       </div>
 
+      <div ng-if="accounts.enabled">
+        <div class="bom-divider"><span>¿No tenés cuenta?</span></div>
+        <button class="bom-btn bom-btn-ghost" ng-click="createAccount()">Crear cuenta con tu email</button>
+      </div>
+
       <div class="bom-divider"><span>¿Tenés un código de acceso?</span></div>
       <button class="bom-btn bom-btn-ghost" ng-if="!showCode" ng-click="showCode = true">Ingresar con código</button>
-      <ng-include src="'login-code.html'" ng-if="showCode"></ng-include>
+      <div ng-if="showCode">
+        <ol class="bom-steps">
+          <li>Abrí <a href="" ng-click="openSettings()">Configuración en brew-o-matic.com.ar</a>.</li>
+          <li>Copiá la clave de acceso y pegala acá.</li>
+        </ol>
+        <label class="bom-field">
+          <span>Código de acceso</span>
+          <input type="text" ng-model="form.code" autocomplete="off" autocapitalize="off" placeholder="Pegá tu código">
+        </label>
+        <button class="bom-btn bom-btn-ghost" ng-click="loginWithCode()">Ingresar con código</button>
+      </div>
     </div>
 
     <p class="bom-login-footer">
@@ -41,15 +56,3 @@
     </p>
   </ion-content>
 </ion-view>
-
-<script type="text/ng-template" id="login-code.html">
-  <ol class="bom-steps">
-    <li>Abrí <a href="" ng-click="openSettings()">Configuración en brew-o-matic.com.ar</a>.</li>
-    <li>Copiá la clave de acceso y pegala acá.</li>
-  </ol>
-  <label class="bom-field">
-    <span>Código de acceso</span>
-    <input type="text" ng-model="form.code" autocomplete="off" autocapitalize="off" placeholder="Pegá tu código">
-  </label>
-  <button class="bom-btn bom-btn-ghost" ng-click="loginWithCode()">Ingresar con código</button>
-</script>
