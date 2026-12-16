@@ -12,10 +12,10 @@ app.factory('BrewDay', function () {
     function n(v) { return v === undefined || v === null || v === '' || isNaN(parseFloat(v)) ? null : parseFloat(v); }
     function list(obj, key) { return (obj && obj[key]) || []; }
     function r1(v) { return Math.round(v * 10) / 10; }
-    function dec(v) { return n(v) === null ? null : (Math.round(n(v) * 100) / 100).toLocaleString('es-AR'); }
-    function liters(v) { return r1(v).toLocaleString('es-AR') + ' L'; }
+    function dec(v) { return n(v) === null ? null : I18n.number(Math.round(n(v) * 100) / 100); }
+    function liters(v) { return I18n.number(r1(v)) + ' L'; }
     function grams(kg) { return kg ? Math.round(kg * 1000) : 0; }
-    function kgOrG(kg) { return kg >= 1 ? r1(kg).toLocaleString('es-AR') + ' kg' : grams(kg) + ' g'; }
+    function kgOrG(kg) { return kg >= 1 ? I18n.number(r1(kg)) + ' kg' : grams(kg) + ' g'; }
     function sg(pts) { return (1 + pts / 1000).toFixed(3); }
     function duration(min) {
         var h = Math.floor(min / 60), m = Math.round(min % 60);
@@ -23,11 +23,8 @@ app.factory('BrewDay', function () {
     }
     function fact(label, value) { return value === null || value === undefined || value === '' ? null : [label, value]; }
 
-    var HOP_FORM = { 'Pellet': 'pellet', 'Whole Leaf': 'flor', 'Plug': 'plug' };
-    var SALTS = [
-        ['CaSO4', 'Yeso (CaSO₄)'], ['CaCl2', 'Cloruro de calcio (CaCl₂)'], ['MgSO4', 'Sal de Epsom (MgSO₄)'],
-        ['NaCl', 'Sal de mesa (NaCl)'], ['NaHCO3', 'Bicarbonato (NaHCO₃)'], ['CaCO3', 'Carbonato de calcio (CaCO₃)']
-    ];
+    var HOP_FORMS = ['Pellet', 'Whole Leaf', 'Plug'];
+    var SALTS = ['CaSO4', 'CaCl2', 'MgSO4', 'NaCl', 'NaHCO3', 'CaCO3'];
 
     function hops(recipe, use) { return list(recipe.HOPS, 'HOP').filter(function (h) { return h.USE === use; }); }
     function miscs(recipe, use) { return list(recipe.MISCS, 'MISC').filter(function (m) { return (m.USE || 'Boil') === use; }); }
@@ -37,7 +34,7 @@ app.factory('BrewDay', function () {
     function hopDetail(h, extra) {
         var parts = [grams(h.AMOUNT) + ' g'];
         if (h.ALPHA) parts.push(h.ALPHA + '% AA');
-        if (HOP_FORM[h.FORM]) parts.push(HOP_FORM[h.FORM]);
+        if (HOP_FORMS.indexOf(h.FORM) !== -1) parts.push(I18n.value('hopForm', h.FORM));
         if (extra) parts.push(extra);
         return parts.join(' · ');
     }
@@ -109,32 +106,31 @@ app.factory('BrewDay', function () {
     // (isomerización de alfa ácidos) y menos aroma (los aceites se evaporan).
     function hopTechnique(h, at, boil) {
         if (h.USE === 'First Wort') {
-            return { kind: 'Lúpulo first wort · amargor suave', tech: 'Ya está en la olla desde el lavado y hierve todo el tiempo. Da un amargor más redondo que una adición de 60\'.' };
+            return { kind: I18n.t('hop.fwKind'), tech: I18n.t('hop.fwTech') };
         }
         if (h.USE === 'Aroma') {
             return {
-                kind: 'Lúpulo de whirlpool · aroma',
-                tech: 'Apagá el fuego (si querés, bajá a 75–80 °C), revolvé fuerte para armar el remolino, agregalo y dejalo reposar' +
-                    (n(h.TIME) ? ' ' + h.TIME + ' min' : ' 10–20 min') + '. Después enfriá. Suma aroma y casi nada de amargor.'
+                kind: I18n.t('hop.wpKind'),
+                tech: I18n.t('hop.wpTech', { min: n(h.TIME) ? h.TIME : '10–20' })
             };
         }
-        if (at >= 45) return { kind: 'Lúpulo de amargor', tech: 'Hierve casi todo el tiempo: aporta el amargor de la receta y casi nada de aroma. Agregalo al arrancar el hervor, después del hot break.' };
-        if (at >= 20) return { kind: 'Lúpulo de amargor y sabor', tech: 'Suma amargor y algo de sabor. Revolvé al agregarlo para que no haga espuma de golpe.' };
-        if (at > 5) return { kind: 'Lúpulo de sabor', tech: 'Aporta sabor a lúpulo con poco amargor; parte de los aceites aromáticos todavía se evaporan.' };
-        return { kind: 'Lúpulo de aroma', tech: 'Al final del hervor: casi sin amargor, conserva la mayor parte del aroma. Enfriá rápido para no perderlo.' };
+        if (at >= 45) return { kind: I18n.t('hop.bitterKind'), tech: I18n.t('hop.bitterTech') };
+        if (at >= 20) return { kind: I18n.t('hop.bitterFlavorKind'), tech: I18n.t('hop.bitterFlavorTech') };
+        if (at > 5) return { kind: I18n.t('hop.flavorKind'), tech: I18n.t('hop.flavorTech') };
+        return { kind: I18n.t('hop.aromaKind'), tech: I18n.t('hop.aromaTech') };
     }
 
     function miscTechnique(m) {
         var name = (m.NAME || '').toLowerCase();
         if (m.TYPE === 'Fining' || /irish|whirlfloc|musgo|clarif/.test(name)) {
-            return { kind: 'Clarificante', tech: 'Ayuda a precipitar proteínas en el cold break. Va en los últimos 10–15 min; el whirlfloc en pastilla, entero.' };
+            return { kind: I18n.t('misc.fining'), tech: I18n.t('misc.finingTech') };
         }
-        if (/nutri|levadur/.test(name)) return { kind: 'Nutriente de levadura', tech: 'Últimos 10–15 min para que se disuelva y se sanitice.' };
+        if (/nutri|levadur/.test(name)) return { kind: I18n.t('misc.nutrient'), tech: I18n.t('misc.nutrientTech') };
         if (m.TYPE === 'Spice' || m.TYPE === 'Herb' || m.TYPE === 'Flavor') {
-            return { kind: m.TYPE === 'Herb' ? 'Hierba' : m.TYPE === 'Spice' ? 'Especia' : 'Saborizante', tech: 'Cuanto más tarde, más aroma conserva. Si es molida o en trozos, usá una bolsita para sacarla fácil.' };
+            return { kind: m.TYPE === 'Herb' ? I18n.t('misc.herb') : m.TYPE === 'Spice' ? I18n.t('misc.spice') : I18n.t('misc.flavor'), tech: I18n.t('misc.spiceTech') };
         }
-        if (m.TYPE === 'Water Agent') return { kind: 'Corrector de agua', tech: 'Disolvelo bien revolviendo.' };
-        return { kind: 'Otro', tech: null };
+        if (m.TYPE === 'Water Agent') return { kind: I18n.t('misc.water'), tech: I18n.t('misc.waterTech') };
+        return { kind: I18n.t('misc.other'), tech: null };
     }
 
     function boilAdditions(recipe, boil) {
@@ -158,40 +154,40 @@ app.factory('BrewDay', function () {
     // ---------- Métodos de lavado ----------
     function spargeMethods(recipe, c) {
         var temp = n(recipe.SpargeTempDesired) || 76;
-        var water = c.sparge ? liters(c.sparge) : 'el agua de lavado';
-        var half = c.sparge ? liters(c.sparge / 2) : 'la mitad del agua';
-        var target = c.boilSize ? liters(c.boilSize) : 'el volumen de pre-hervor';
+        var water = c.sparge ? liters(c.sparge) : I18n.t('sparge.waterNoun');
+        var half = c.sparge ? liters(c.sparge / 2) : I18n.t('sparge.halfNoun');
+        var target = c.boilSize ? liters(c.boilSize) : I18n.t('brew.preBoilNoun');
         var minutes = n(recipe.spargeDuration);
         var flow = c.boilSize && minutes ? r1(c.boilSize / minutes) : null;
         return [
             {
-                key: 'fly', label: 'Continuo',
+                key: 'fly', label: I18n.t('sparge.fly'),
                 howto: [
-                    'Recirculá (vorlauf): sacá mosto de abajo y volcalo despacio arriba hasta que salga claro, 5–10 min. Así el grano arma el lecho filtrante.',
-                    'Empezá a sacar mosto hacia la olla despacio' + (flow ? ' (≈ ' + flow.toLocaleString('es-AR') + ' L/min)' : '') + ' y, al mismo ritmo, agregá agua a ' + temp + ' °C arriba con una flor o difusor.',
-                    'Mantené siempre 2–5 cm de agua sobre el grano y no lo revuelvas: si se compacta o se forman canales, baja la eficiencia.',
-                    'Seguí hasta juntar ' + target + ' en la olla.'
+                    I18n.t('sparge.fly1'),
+                    I18n.t('sparge.fly2', { flow: flow ? ' (≈ ' + I18n.number(flow) + ' L/min)' : '', temp: temp }),
+                    I18n.t('sparge.fly3'),
+                    I18n.t('sparge.fly4', { target: target })
                 ],
-                cut: ['Llegaste a ' + target + '.', 'La densidad de lo que sale baja de 1.010 (≈ 2,5 °Brix).', 'El pH de lo que sale sube por encima de 5,8–6,0.']
+                cut: [I18n.t('sparge.reached', { target: target }), I18n.t('sparge.cutSG'), I18n.t('sparge.cutPH')]
             },
             {
-                key: 'batch', label: 'Por tandas',
+                key: 'batch', label: I18n.t('sparge.batch'),
                 howto: [
-                    'Recirculá hasta que salga claro y vaciá el macerador por completo hacia la olla.',
-                    'Agregá ' + half + ' de agua a ' + temp + ' °C, revolvé bien todo el grano y dejá reposar 10 min.',
-                    'Recirculá de nuevo hasta que salga claro y vaciá todo.',
-                    'Repetí con la otra mitad: en total son ' + water + ' para llegar a ' + target + '.'
+                    I18n.t('sparge.batch1'),
+                    I18n.t('sparge.batch2', { half: half, temp: temp }),
+                    I18n.t('sparge.batch3'),
+                    I18n.t('sparge.batch4', { water: water, target: target })
                 ],
-                cut: ['Juntaste ' + target + ' en la olla. Si te sobra agua de lavado, no hace falta usarla toda.']
+                cut: [I18n.t('sparge.batchCut', { target: target })]
             },
             {
                 key: 'biab', label: 'BIAB',
                 howto: [
-                    'Levantá la bolsa y dejala escurrir sobre la olla 10–15 min (no la exprimas fuerte: arrastra taninos y almidón).',
-                    'Opcional: sumergí la bolsa en otra olla con agua a ' + temp + ' °C, revolvé 5–10 min y sumá ese mosto ("dunk sparge").',
-                    'Medí el volumen: tenés que llegar a ' + target + ' antes del hervor.'
+                    I18n.t('sparge.biab1'),
+                    I18n.t('sparge.biab2', { temp: temp }),
+                    I18n.t('sparge.biab3', { target: target })
                 ],
-                cut: ['Llegaste a ' + target + '.']
+                cut: [I18n.t('sparge.reached', { target: target })]
             }
         ];
     }
@@ -200,17 +196,17 @@ app.factory('BrewDay', function () {
         var temp = n(recipe.SpargeTempDesired) || 76;
         var ph = n(recipe.SpargeWhaterDesiredPH);
         return [
-            'Para qué: la conversión ya ocurrió en el macerado. El lavado enjuaga el azúcar que quedó en el grano y completa el volumen para hervir.',
-            'Temperatura: agua a ' + temp + ' °C. El grano no debería pasar de 77–80 °C: más caliente extrae taninos (astringencia) y almidón.',
-            'pH: el agua de lavado por debajo de 6' + (ph ? ' (objetivo ' + dec(ph) + ')' : '') + '. Si es alcalina, acidificala con ácido láctico o fosfórico.',
-            'Opcional antes de lavar: mash-out, subir el macerado a 76–78 °C durante 10 min para frenar las enzimas y que el mosto fluya mejor.'
+            I18n.t('sparge.tip1'),
+            I18n.t('sparge.tip2', { temp: temp }),
+            I18n.t('sparge.tip3', { target: ph ? I18n.t('brew.target', { v: dec(ph) }) : '' }),
+            I18n.t('sparge.tip4')
         ];
     }
 
     function stageLabel(st) {
-        var dur = n(st.duration) ? st.duration + ' ' + (st.durationMode === 'Horas' ? 'h' : 'días') : '';
+        var dur = n(st.duration) ? (st.durationMode === 'Horas' ? st.duration + ' h' : I18n.t('stage.days', { n: st.duration })) : '';
         var temp = n(st.temperature) ? st.temperature + (n(st.temperatureEnd) && st.temperatureEnd != st.temperature ? '→' + st.temperatureEnd : '') + ' °C' : '';
-        return [dur, temp, st.transferring ? 'trasvase al final' : ''].filter(Boolean).join(' · ');
+        return [dur, temp, st.transferring ? I18n.t('stage.transfer') : ''].filter(Boolean).join(' · ');
     }
 
     function firstFermentTemp(recipe) {
@@ -229,56 +225,56 @@ app.factory('BrewDay', function () {
 
         // 0. Resumen
         steps.push({
-            key: 'summary', icon: 'ion-document-text', title: 'Resumen',
-            subtitle: (recipe.STYLE && recipe.STYLE.NAME ? recipe.STYLE.NAME + ' · ' : '') + 'Lo que vas a hacer hoy',
+            key: 'summary', icon: 'ion-document-text', title: I18n.t('brew.summary'),
+            subtitle: (recipe.STYLE && recipe.STYLE.NAME ? recipe.STYLE.NAME + ' · ' : '') + I18n.t('brew.today'),
             facts: [
-                fact('Volumen final', n(recipe.BATCH_SIZE) ? liters(recipe.BATCH_SIZE) : null),
-                fact('Agua total', c.totalWater ? liters(c.totalWater) : null),
+                fact(I18n.t('brew.finalVolume'), n(recipe.BATCH_SIZE) ? liters(recipe.BATCH_SIZE) : null),
+                fact(I18n.t('brew.totalWater'), c.totalWater ? liters(c.totalWater) : null),
                 fact('OG / FG', n(recipe.OG) ? parseFloat(recipe.OG).toFixed(3) + (n(recipe.FG) ? ' / ' + parseFloat(recipe.FG).toFixed(3) : '') : null),
-                fact('Alcohol', n(recipe.ABV) ? r1(recipe.ABV) + '%' : null),
-                fact('Amargor', n(recipe.CALCIBU) ? Math.round(recipe.CALCIBU) + ' IBU' : null),
-                fact('Color', n(recipe.CALCCOLOUR) ? Math.round(recipe.CALCCOLOUR) + ' SRM' : null),
-                fact('Eficiencia', n(recipe.EFFICIENCY) ? Math.round(recipe.EFFICIENCY) + '%' : null),
-                fact('Duración estimada', c.totalMinutes ? duration(c.totalMinutes) : null)
+                fact(I18n.t('brew.alcohol'), n(recipe.ABV) ? r1(recipe.ABV) + '%' : null),
+                fact(I18n.t('brew.bitterness'), n(recipe.CALCIBU) ? Math.round(recipe.CALCIBU) + ' IBU' : null),
+                fact(I18n.t('brew.color'), n(recipe.CALCCOLOUR) ? Math.round(recipe.CALCCOLOUR) + ' SRM' : null),
+                fact(I18n.t('brew.efficiency'), n(recipe.EFFICIENCY) ? Math.round(recipe.EFFICIENCY) + '%' : null),
+                fact(I18n.t('brew.totalTime'), c.totalMinutes ? duration(c.totalMinutes) : null)
             ].filter(Boolean),
             lists: [{
-                title: 'Cronograma',
+                title: I18n.t('brew.schedule'),
                 items: [
-                    n(recipe.timeWaterMash) ? { label: 'Calentar agua', detail: duration(n(recipe.timeWaterMash)) } : null
+                    n(recipe.timeWaterMash) ? { label: I18n.t('brew.heatWater'), detail: duration(n(recipe.timeWaterMash)) } : null
                 ].concat(mashSteps.map(function (s, i) {
-                    return n(s.STEP_TIME) ? { label: 'Macerado' + (mashSteps.length > 1 ? ' · ' + (s.NAME || 'escalón ' + (i + 1)) : ''), detail: duration(n(s.STEP_TIME)) + (n(s.STEP_TEMP) ? ' a ' + s.STEP_TEMP + ' °C' : '') } : null;
+                    return n(s.STEP_TIME) ? { label: I18n.t('brew.mash') + (mashSteps.length > 1 ? ' · ' + (s.NAME || I18n.t('brew.stepN', { n: i + 1 })) : ''), detail: duration(n(s.STEP_TIME)) + (n(s.STEP_TEMP) ? ' ' + I18n.t('brew.atTemp', { temp: s.STEP_TEMP }) : '') } : null;
                 })).concat([
-                    n(recipe.spargeDuration) ? { label: 'Lavado', detail: duration(n(recipe.spargeDuration)) } : null,
-                    n(recipe.preBoilTime) ? { label: 'Llegar a hervor', detail: duration(n(recipe.preBoilTime)) } : null,
-                    { label: 'Hervor', detail: duration(boil) },
-                    n(recipe.coolingTime) ? { label: 'Enfriado', detail: duration(n(recipe.coolingTime)) } : null
+                    n(recipe.spargeDuration) ? { label: I18n.t('brew.sparge'), detail: duration(n(recipe.spargeDuration)) } : null,
+                    n(recipe.preBoilTime) ? { label: I18n.t('brew.toBoil'), detail: duration(n(recipe.preBoilTime)) } : null,
+                    { label: I18n.t('brew.boil'), detail: duration(boil) },
+                    n(recipe.coolingTime) ? { label: I18n.t('brew.chill'), detail: duration(n(recipe.coolingTime)) } : null
                 ]).filter(Boolean)
             }]
         });
 
         // 1. Agua y molienda
-        var salts = SALTS.filter(function (s) { return recipe.water && n(recipe.water[s[0]]) > 0; }).map(function (s) {
-            return { label: s[1], detail: dec(recipe.water[s[0]]) + ' g', group: 'Sales' };
+        var salts = SALTS.filter(function (s) { return recipe.water && n(recipe.water[s]) > 0; }).map(function (s) {
+            return { label: I18n.value('salt', s), detail: dec(recipe.water[s]) + ' g', group: I18n.t('brew.salts') };
         });
-        var waterMiscs = miscs(recipe, 'Licor').map(function (m) { return { label: m.NAME, detail: miscDetail(m, 'al agua'), group: 'Al agua' }; });
+        var waterMiscs = miscs(recipe, 'Licor').map(function (m) { return { label: m.NAME, detail: miscDetail(m, I18n.t('brew.toWater')), group: I18n.t('brew.toWaterGroup') }; });
         var grains = fermentables(recipe, ['Mash', 'Recirculating']).map(function (f) {
-            return { label: f.NAME, detail: (n(f.AMOUNT) ? kgOrG(n(f.AMOUNT)) : '') + (n(f.PERCENTAGE) ? ' · ' + Math.round(f.PERCENTAGE) + '%' : '') + (f.USE === 'Recirculating' ? ' · en la recirculación' : ''), group: 'Granos' };
+            return { label: f.NAME, detail: (n(f.AMOUNT) ? kgOrG(n(f.AMOUNT)) : '') + (n(f.PERCENTAGE) ? ' · ' + Math.round(f.PERCENTAGE) + '%' : '') + (f.USE === 'Recirculating' ? ' · ' + I18n.t('brew.inRecirc') : ''), group: I18n.t('brew.grains') };
         });
         steps.push({
-            key: 'prep', icon: 'ion-clipboard', title: 'Agua y molienda',
-            subtitle: 'Pesá y molé los granos, tratá el agua y calentá la de macerado',
+            key: 'prep', icon: 'ion-clipboard', title: I18n.t('brew.prep'),
+            subtitle: I18n.t('brew.prepSub'),
             facts: [
-                fact('Agua de macerado', c.strike ? liters(c.strike) : null),
-                fact('Calentarla a', c.strike ? Math.round(c.strikeTemp) + ' °C' : null),
-                fact('Agua de lavado', c.sparge !== null && c.sparge !== undefined ? liters(c.sparge) : null),
-                fact('Agua total', c.totalWater ? liters(c.totalWater) : null),
-                fact('Granos al macerado', c.mashKg ? kgOrG(c.mashKg) : null),
-                fact('Relación agua/grano', dec(c.ratio) + ' L/kg'),
-                fact('Temp. de los granos', c.grainTemp + ' °C'),
-                fact('Agua a tratar', recipe.water && n(recipe.water.liters) ? liters(recipe.water.liters) : null)
+                fact(I18n.t('brew.strikeWater'), c.strike ? liters(c.strike) : null),
+                fact(I18n.t('brew.heatTo'), c.strike ? Math.round(c.strikeTemp) + ' °C' : null),
+                fact(I18n.t('brew.spargeWater'), c.sparge !== null && c.sparge !== undefined ? liters(c.sparge) : null),
+                fact(I18n.t('brew.totalWater'), c.totalWater ? liters(c.totalWater) : null),
+                fact(I18n.t('brew.mashGrains'), c.mashKg ? kgOrG(c.mashKg) : null),
+                fact(I18n.t('brew.ratio'), dec(c.ratio) + ' L/kg'),
+                fact(I18n.t('brew.grainTemp'), c.grainTemp + ' °C'),
+                fact(I18n.t('brew.treatWater'), recipe.water && n(recipe.water.liters) ? liters(recipe.water.liters) : null)
             ].filter(Boolean),
             checklist: grains.concat(salts, waterMiscs),
-            timer: n(recipe.timeWaterMash) ? { minutes: n(recipe.timeWaterMash), label: 'Calentar agua' } : null
+            timer: n(recipe.timeWaterMash) ? { minutes: n(recipe.timeWaterMash), label: I18n.t('brew.heatWater') } : null
         });
 
         // 2. Macerado (una tarjeta por escalón)
@@ -286,145 +282,145 @@ app.factory('BrewDay', function () {
             var first = i === 0, last = i === mashSteps.length - 1;
             var items = [];
             if (first) {
-                items = items.concat(hops(recipe, 'Mash').map(function (h) { return { label: h.NAME, detail: hopDetail(h, 'al macerado') }; }));
-                items = items.concat(miscs(recipe, 'Mash').map(function (m) { return { label: m.NAME, detail: miscDetail(m, 'al macerado') }; }));
+                items = items.concat(hops(recipe, 'Mash').map(function (h) { return { label: h.NAME, detail: hopDetail(h, I18n.t('brew.toMash')) }; }));
+                items = items.concat(miscs(recipe, 'Mash').map(function (m) { return { label: m.NAME, detail: miscDetail(m, I18n.t('brew.toMash')) }; }));
             }
             if (last) {
-                items = items.concat(fermentables(recipe, ['Recirculating']).map(function (f) { return { label: f.NAME, detail: kgOrG(n(f.AMOUNT) || 0) + ' · en la recirculación' }; }));
+                items = items.concat(fermentables(recipe, ['Recirculating']).map(function (f) { return { label: f.NAME, detail: kgOrG(n(f.AMOUNT) || 0) + ' · ' + I18n.t('brew.inRecirc') }; }));
             }
-            var action = s.infuse && n(s.INFUSE_AMOUNT) ? 'Agregá ' + liters(s.INFUSE_AMOUNT) + ' de agua a ' + (s.INFUSE_TEMP || '?') + ' °C' :
-                s.decoction && n(s.DECOCTION_AMT) ? 'Sacá ' + liters(s.DECOCTION_AMT) + ' para decocción, hervilos y devolvelos' : null;
+            var action = s.infuse && n(s.INFUSE_AMOUNT) ? I18n.t('brew.infuse', { vol: liters(s.INFUSE_AMOUNT), temp: s.INFUSE_TEMP || '?' }) :
+                s.decoction && n(s.DECOCTION_AMT) ? I18n.t('brew.decoct', { vol: liters(s.DECOCTION_AMT) }) : null;
             steps.push({
                 key: 'mash-' + i, icon: 'ion-thermometer',
-                title: 'Macerado' + (mashSteps.length > 1 ? ' · ' + (s.NAME || 'Escalón ' + (i + 1)) : ''),
-                subtitle: (first && c.strike ? 'Empastá los granos con el agua a ' + Math.round(c.strikeTemp) + ' °C. ' : '') +
-                    (n(s.STEP_TEMP) ? 'Mantené ' + s.STEP_TEMP + ' °C' : 'Escalón de macerado') + (n(s.STEP_TIME) ? ' durante ' + s.STEP_TIME + ' min' : ''),
+                title: I18n.t('brew.mash') + (mashSteps.length > 1 ? ' · ' + (s.NAME || I18n.t('brew.StepN', { n: i + 1 })) : ''),
+                subtitle: (first && c.strike ? I18n.t('brew.doughIn', { temp: Math.round(c.strikeTemp) }) + ' ' : '') +
+                    (n(s.STEP_TEMP) ? I18n.t('brew.hold', { temp: s.STEP_TEMP }) : I18n.t('brew.mashStep')) + (n(s.STEP_TIME) ? ' ' + I18n.t('brew.for', { n: s.STEP_TIME }) : ''),
                 facts: [
-                    fact('Temperatura', n(s.STEP_TEMP) ? s.STEP_TEMP + ' °C' + (n(s.END_TEMP) && s.END_TEMP != s.STEP_TEMP ? ' → ' + s.END_TEMP + ' °C' : '') : null),
-                    fact('Duración', n(s.STEP_TIME) ? s.STEP_TIME + ' min' : null),
-                    fact('Agua en el macerado', c.strike ? liters(c.mashVolume(i)) : null),
-                    fact('pH objetivo', first && n(recipe.MashDesiredPH) ? dec(recipe.MashDesiredPH) : null),
-                    fact('Recircular', s.recirculate ? 'Sí' : null)
+                    fact(I18n.t('brew.temp'), n(s.STEP_TEMP) ? s.STEP_TEMP + ' °C' + (n(s.END_TEMP) && s.END_TEMP != s.STEP_TEMP ? ' → ' + s.END_TEMP + ' °C' : '') : null),
+                    fact(I18n.t('brew.duration'), n(s.STEP_TIME) ? s.STEP_TIME + ' min' : null),
+                    fact(I18n.t('brew.mashWater'), c.strike ? liters(c.mashVolume(i)) : null),
+                    fact(I18n.t('brew.targetPH'), first && n(recipe.MashDesiredPH) ? dec(recipe.MashDesiredPH) : null),
+                    fact(I18n.t('brew.recirculate'), s.recirculate ? I18n.t('brew.yes') : null)
                 ].filter(Boolean),
                 action: action,
                 tips: first ? [
-                    'Empastá de a poco revolviendo para que no queden grumos (bolas de harina seca).',
-                    'A los 5 min medí la temperatura en varios puntos. Si te pasaste, agregá agua fría; si quedó corta, agua caliente, de a poco.',
-                    'Tapá y aislá el macerador para no perder temperatura.' + (n(recipe.MashDesiredPH) ? ' A los 10–15 min medí el pH (objetivo ' + dec(recipe.MashDesiredPH) + ').' : '')
+                    I18n.t('mash.tip1'),
+                    I18n.t('mash.tip2'),
+                    I18n.t('mash.tip3') + (n(recipe.MashDesiredPH) ? ' ' + I18n.t('mash.tip3ph', { target: I18n.t('brew.target', { v: dec(recipe.MashDesiredPH) }) }) : '')
                 ] : null,
                 note: s.DESCRIPTION,
                 checklist: items,
-                timer: n(s.STEP_TIME) ? { minutes: n(s.STEP_TIME), label: 'Macerado' } : null
+                timer: n(s.STEP_TIME) ? { minutes: n(s.STEP_TIME), label: I18n.t('brew.mash') } : null
             });
         });
 
         // 3. Lavado
         steps.push({
-            key: 'sparge', icon: 'ion-waterdrop', title: 'Lavado',
-            subtitle: 'Enjuagá el azúcar que quedó en el grano y juntá ' + (c.boilSize ? liters(c.boilSize) : 'el volumen de pre-hervor') + ' en la olla',
+            key: 'sparge', icon: 'ion-waterdrop', title: I18n.t('brew.sparge'),
+            subtitle: I18n.t('brew.spargeSub', { target: c.boilSize ? liters(c.boilSize) : I18n.t('brew.preBoilNoun') }),
             facts: [
-                fact('Agua de lavado', c.sparge !== null && c.sparge !== undefined ? liters(c.sparge) : null),
-                fact('Temp. del agua', n(recipe.SpargeTempDesired) ? recipe.SpargeTempDesired + ' °C' : null),
-                fact('pH del agua', n(recipe.SpargeWhaterDesiredPH) ? dec(recipe.SpargeWhaterDesiredPH) : null),
-                fact('Juntar en la olla', c.boilSize ? liters(c.boilSize) : null),
-                fact('Espacio muerto', n(recipe.SpargeDeadSpace) ? liters(recipe.SpargeDeadSpace) : null)
+                fact(I18n.t('brew.spargeWater'), c.sparge !== null && c.sparge !== undefined ? liters(c.sparge) : null),
+                fact(I18n.t('brew.waterTemp'), n(recipe.SpargeTempDesired) ? recipe.SpargeTempDesired + ' °C' : null),
+                fact(I18n.t('brew.waterPH'), n(recipe.SpargeWhaterDesiredPH) ? dec(recipe.SpargeWhaterDesiredPH) : null),
+                fact(I18n.t('brew.collect'), c.boilSize ? liters(c.boilSize) : null),
+                fact(I18n.t('brew.deadSpace'), n(recipe.SpargeDeadSpace) ? liters(recipe.SpargeDeadSpace) : null)
             ].filter(Boolean),
             methods: spargeMethods(recipe, c),
             tips: spargeTips(recipe),
-            checklist: hops(recipe, 'First Wort').map(function (h) { return { label: h.NAME, detail: hopDetail(h, 'first wort: a la olla antes de empezar a juntar el mosto') }; }),
-            timer: n(recipe.spargeDuration) ? { minutes: n(recipe.spargeDuration), label: 'Lavado' } : null
+            checklist: hops(recipe, 'First Wort').map(function (h) { return { label: h.NAME, detail: hopDetail(h, I18n.t('brew.firstWort')) }; }),
+            timer: n(recipe.spargeDuration) ? { minutes: n(recipe.spargeDuration), label: I18n.t('brew.sparge') } : null
         });
 
         // 4. Pre-hervor
         steps.push({
-            key: 'preboil', icon: 'ion-speedometer', title: 'Pre-hervor',
-            subtitle: 'Medí volumen y densidad antes de que rompa el hervor',
+            key: 'preboil', icon: 'ion-speedometer', title: I18n.t('brew.preBoil'),
+            subtitle: I18n.t('brew.preBoilSub'),
             facts: [
-                fact('Volumen pre-hervor', c.boilSize ? liters(c.boilSize) : null),
-                fact('Densidad pre-hervor', c.preBoilSG ? '≈ ' + c.preBoilSG : null),
-                fact('pH pre-hervor', n(recipe.phPreBoil) ? dec(recipe.phPreBoil) : null),
-                fact('Evaporación', Math.round(c.evap * 100) + '% (' + c.evapPct + '%/h)')
+                fact(I18n.t('brew.preBoilVol'), c.boilSize ? liters(c.boilSize) : null),
+                fact(I18n.t('brew.preBoilSG'), c.preBoilSG ? '≈ ' + c.preBoilSG : null),
+                fact(I18n.t('brew.preBoilPH'), n(recipe.phPreBoil) ? dec(recipe.phPreBoil) : null),
+                fact(I18n.t('brew.evap'), Math.round(c.evap * 100) + '% (' + c.evapPct + '%/h)')
             ].filter(Boolean),
-            note: c.preBoilSG ? 'Si la densidad da baja, podés hervir más tiempo para concentrar; si da alta, corregí con agua.' : null,
-            timer: n(recipe.preBoilTime) ? { minutes: n(recipe.preBoilTime), label: 'Llegar a hervor' } : null
+            note: c.preBoilSG ? I18n.t('brew.preBoilNote') : null,
+            timer: n(recipe.preBoilTime) ? { minutes: n(recipe.preBoilTime), label: I18n.t('brew.toBoil') } : null
         });
 
         // 5. Hervor
-        var boilSugars = fermentables(recipe, ['Boil']).map(function (f) { return { label: f.NAME, detail: kgOrG(n(f.AMOUNT) || 0) + ' · bajá el fuego, disolvelo revolviendo para que no se queme y volvé a hervor' }; });
+        var boilSugars = fermentables(recipe, ['Boil']).map(function (f) { return { label: f.NAME, detail: kgOrG(n(f.AMOUNT) || 0) + ' · ' + I18n.t('brew.boilSugar') }; });
         steps.push({
-            key: 'boil', icon: 'ion-flame', title: 'Hervor',
-            subtitle: boil + ' minutos de hervor vigoroso, sin tapa',
+            key: 'boil', icon: 'ion-flame', title: I18n.t('brew.boil'),
+            subtitle: I18n.t('brew.boilSub', { n: boil }),
             facts: [
-                fact('Volumen post-hervor', c.postBoil ? liters(c.postBoil) : null),
-                fact('pH post-hervor', n(recipe.phPostBoil) ? dec(recipe.phPostBoil) : null)
+                fact(I18n.t('brew.postBoilVol'), c.postBoil ? liters(c.postBoil) : null),
+                fact(I18n.t('brew.postBoilPH'), n(recipe.phPostBoil) ? dec(recipe.phPostBoil) : null)
             ].filter(Boolean),
             additions: boilAdditions(recipe, boil),
             checklist: boilSugars,
             tips: [
-                'Al romper el hervor se forma espuma (hot break): bajá el fuego un momento hasta que se asiente y recién ahí agregá el primer lúpulo.',
-                'Herví destapado y con hervor vivo: así se van el DMS (sabor a choclo) y las proteínas coagulan.',
-                'Pellets: directo a la olla o en un hop spider/bolsa grande. Flor: siempre en bolsa. Revolvé al agregar para evitar que desborde.',
-                'Los minutos de cada adición son los que faltan para terminar el hervor.'
+                I18n.t('boil.tip1'),
+                I18n.t('boil.tip2'),
+                I18n.t('boil.tip3'),
+                I18n.t('boil.tip4')
             ],
-            timer: { minutes: boil, label: 'Hervor', boil: true }
+            timer: { minutes: boil, label: I18n.t('brew.boil'), boil: true }
         });
 
         // 6. Enfriado y medición
         steps.push({
-            key: 'chill', icon: 'ion-ios-snowy', title: 'Enfriado',
-            subtitle: 'Enfriá el mosto, pasalo al fermentador y medí la densidad inicial',
+            key: 'chill', icon: 'ion-ios-snowy', title: I18n.t('brew.chill'),
+            subtitle: I18n.t('brew.chillSub'),
             facts: [
-                fact('Enfriar a', firstFermentTemp(recipe) ? firstFermentTemp(recipe) + ' °C' : null),
-                fact('OG objetivo', n(recipe.OG) ? parseFloat(recipe.OG).toFixed(3) : null),
-                fact('Al fermentador', n(recipe.BATCH_SIZE) ? liters(recipe.BATCH_SIZE) : null),
-                fact('Pérdidas (trub/chiller)', c.trub ? liters(c.trub) : null),
-                fact('Agua de reposición', c.topUp ? liters(c.topUp) : null)
+                fact(I18n.t('brew.chillTo'), firstFermentTemp(recipe) ? firstFermentTemp(recipe) + ' °C' : null),
+                fact(I18n.t('brew.targetOG'), n(recipe.OG) ? parseFloat(recipe.OG).toFixed(3) : null),
+                fact(I18n.t('brew.toFermenter'), n(recipe.BATCH_SIZE) ? liters(recipe.BATCH_SIZE) : null),
+                fact(I18n.t('brew.losses'), c.trub ? liters(c.trub) : null),
+                fact(I18n.t('brew.topUp'), c.topUp ? liters(c.topUp) : null)
             ].filter(Boolean),
-            action: c.topUp ? 'Agregá ' + liters(c.topUp) + ' de agua al fermentador antes de medir la OG.' : null,
+            action: c.topUp ? I18n.t('brew.topUpAction', { vol: liters(c.topUp) }) : null,
             tips: [
-                'Desde acá todo lo que toque el mosto tiene que estar sanitizado.',
-                'Enfriá rápido (idealmente en menos de 30 min): corta el DMS, forma el cold break y reduce el riesgo de contaminación.',
-                'Dejá el trub en la olla al pasar al fermentador. Medí la OG con el mosto ya a temperatura (o corregí la lectura).'
+                I18n.t('chill.tip1'),
+                I18n.t('chill.tip2'),
+                I18n.t('chill.tip3')
             ],
-            timer: n(recipe.coolingTime) ? { minutes: n(recipe.coolingTime), label: 'Enfriado' } : null
+            timer: n(recipe.coolingTime) ? { minutes: n(recipe.coolingTime), label: I18n.t('brew.chill') } : null
         });
 
         // 7. Inoculación y plan de fermentación
-        var later = hops(recipe, 'Dry Hop').map(function (h) { return { label: h.NAME, detail: hopDetail(h, 'dry hop' + (n(h.TIME) ? ', ' + h.TIME + ' días' : '')) }; })
-            .concat(fermentables(recipe, ['Fermentation']).map(function (f) { return { label: f.NAME, detail: kgOrG(n(f.AMOUNT) || 0) + ' · en fermentación' }; }))
-            .concat(miscs(recipe, 'Primary').map(function (m) { return { label: m.NAME, detail: miscDetail(m, 'fermentación primaria') }; }))
-            .concat(miscs(recipe, 'Secondary').map(function (m) { return { label: m.NAME, detail: miscDetail(m, 'fermentación secundaria') }; }));
+        var later = hops(recipe, 'Dry Hop').map(function (h) { return { label: h.NAME, detail: hopDetail(h, I18n.t('brew.dryHop') + (n(h.TIME) ? ', ' + I18n.t('stage.days', { n: h.TIME }) : '')) }; })
+            .concat(fermentables(recipe, ['Fermentation']).map(function (f) { return { label: f.NAME, detail: kgOrG(n(f.AMOUNT) || 0) + ' · ' + I18n.t('brew.inFerment') }; }))
+            .concat(miscs(recipe, 'Primary').map(function (m) { return { label: m.NAME, detail: miscDetail(m, I18n.t('brew.primary')) }; }))
+            .concat(miscs(recipe, 'Secondary').map(function (m) { return { label: m.NAME, detail: miscDetail(m, I18n.t('brew.secondary')) }; }));
         var lists = [];
         if (stages.length) {
             lists.push({
-                title: 'Plan de fermentación',
-                items: stages.map(function (st, i) { return { label: st.title || ('Etapa ' + (i + 1)), detail: stageLabel(st) }; })
+                title: I18n.t('brew.fermentPlan'),
+                items: stages.map(function (st, i) { return { label: st.title || I18n.t('stage.n', { n: i + 1 }), detail: stageLabel(st) }; })
             });
         }
-        if (later.length) lists.push({ title: 'Para más adelante', items: later });
+        if (later.length) lists.push({ title: I18n.t('brew.later'), items: later });
         steps.push({
-            key: 'pitch', icon: 'ion-erlenmeyer-flask', title: 'Inoculación',
-            subtitle: 'Oxigená el mosto e inoculá la levadura',
+            key: 'pitch', icon: 'ion-erlenmeyer-flask', title: I18n.t('brew.pitch'),
+            subtitle: I18n.t('brew.pitchSub'),
             facts: [
-                fact('Fermentar a', firstFermentTemp(recipe) ? firstFermentTemp(recipe) + ' °C' : null),
-                fact('FG esperada', n(recipe.FG) ? parseFloat(recipe.FG).toFixed(3) : null),
-                fact('Tasa de inoculación', n(recipe.pitchRate) ? dec(recipe.pitchRate) + ' M cél/ml/°P' : null)
+                fact(I18n.t('brew.fermentAt'), firstFermentTemp(recipe) ? firstFermentTemp(recipe) + ' °C' : null),
+                fact(I18n.t('brew.expectedFG'), n(recipe.FG) ? parseFloat(recipe.FG).toFixed(3) : null),
+                fact(I18n.t('brew.pitchRate'), n(recipe.pitchRate) ? dec(recipe.pitchRate) + ' ' + I18n.t('brew.pitchUnit') : null)
             ].filter(Boolean),
             checklist: yeasts.map(function (y) {
                 var g = n(y.AMOUNT), pkg = n(y.packageSize);
                 var parts = [];
                 if (g) parts.push(dec(g) + ' g');
-                if (g && pkg) parts.push(Math.ceil(g / pkg) + (Math.ceil(g / pkg) === 1 ? ' sobre' : ' sobres') + ' de ' + dec(pkg) + ' g');
-                if (n(y.ATTENUATION)) parts.push(Math.round(y.ATTENUATION) + '% aten.');
+                if (g && pkg) parts.push(I18n.t('brew.packets', { n: Math.ceil(g / pkg), g: dec(pkg) }));
+                if (n(y.ATTENUATION)) parts.push(I18n.t('brew.attenuation', { n: Math.round(y.ATTENUATION) }));
                 return { label: y.NAME, detail: parts.join(' · ') };
             }),
             lists: lists,
             tips: [
-                'Oxigená el mosto antes de inocular: agitá el fermentador o airealo 2–5 min.',
-                'Inoculá con el mosto a la temperatura de fermentación, no más caliente.',
-                'Levadura seca: podés rehidratarla en 10 veces su peso de agua a 30–35 °C durante 15 min, o espolvorearla directo.'
+                I18n.t('pitch.tip1'),
+                I18n.t('pitch.tip2'),
+                I18n.t('pitch.tip3')
             ],
-            note: 'Cuando termines, pasá la receta a "En curso" para seguirla desde Fermentando.',
+            note: I18n.t('brew.pitchNote'),
             last: true
         });
 

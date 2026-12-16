@@ -1,16 +1,12 @@
 /*
  * Datos de "Acerca de" y "Sugerir funcionalidad".
- * bio: un párrafo por elemento.
+ * Los textos, incluida la bio (about.bio1 a 3), están en www/i18n/.
  */
 app.constant('ABOUT', {
     author: {
         name: 'Cesar Moro',
         email: 'cesar.d.moro@gmail.com',
-        bio: [
-            'Soy Cesar, hice esta app como complemento de Brew-o-Matic. Trabajo en sistemas desde 2010 y hoy soy AI Lead en Gen IT.',
-            'Hago cerveza en casa desde 2015 y soy juez BJCP, con rango National. Si puedo elegir qué catar, me quedo con una Flanders Red o una Oud Bruin.',
-            'Soy socio de Somos Cerveceros, Nº 0977.'
-        ],
+        memberNumber: '0977',
         links: [
             { label: 'LinkedIn', icon: 'ion-social-linkedin', url: 'https://www.linkedin.com/in/cesardmoro/' },
             { label: 'Instagram', icon: 'ion-social-instagram', url: 'https://www.instagram.com/cesardmoro/' }
@@ -49,7 +45,7 @@ app.controller('infoCtrl', function ($scope, ABOUT, appVersion) {
     };
 
     $scope.writeTo = function (email) {
-        window.Native.composeMail(email, 'Consulta sobre la app Brew-o-Matic', '');
+        window.Native.composeMail(email, I18n.t('about.mailSubject'), '');
     };
 });
 
@@ -59,7 +55,6 @@ app.controller('infoCtrl', function ($scope, ABOUT, appVersion) {
  * siempre se muestra la dirección y el texto para copiar.
  */
 app.controller('suggestCtrl', function ($scope, $timeout, ABOUT, appVersion) {
-    var SUBJECT = 'Sugerencia para la app Brew-o-Matic';
     var version = null;
 
     $scope.to = ABOUT.suggestEmail;
@@ -69,17 +64,17 @@ app.controller('suggestCtrl', function ($scope, $timeout, ABOUT, appVersion) {
     appVersion().then(function (v) { version = v; });
 
     $scope.mailText = function () {
-        var text = 'Me gustaría que la app tenga:\n' + ($scope.form.what || '').trim() + '\n\n';
+        var text = I18n.t('suggest.mailWhat') + '\n' + ($scope.form.what || '').trim() + '\n\n';
         var why = ($scope.form.why || '').trim();
-        if (why) text += 'Me serviría para:\n' + why + '\n\n';
-        return text + 'Versión de la app: ' + (version || 'navegador') + '\n';
+        if (why) text += I18n.t('suggest.mailWhy') + '\n' + why + '\n\n';
+        return text + I18n.t('suggest.mailVersion', { version: version || I18n.t('suggest.browser') }) + '\n';
     };
 
     $scope.send = function () {
         if (!($scope.form.what || '').trim()) return;
         $scope.ui.tried = true;
         $scope.ui.copied = null;
-        window.Native.composeMail($scope.to, SUBJECT, $scope.mailText());
+        window.Native.composeMail($scope.to, I18n.t('suggest.subject'), $scope.mailText());
     };
 
     // Para los WebView sin navigator.clipboard o que rechazan el permiso.

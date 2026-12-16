@@ -270,7 +270,7 @@ ion-list .item, .list .item { padding-top: 14px; padding-bottom: 14px; }
   margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--bom-line); position: relative;
 }
 .bom-ferment-reading strong { font-size: 16px; font-variant-numeric: tabular-nums; }
-.bom-ferment-when { position: absolute; right: 0; top: 10px; font-size: 11px; color: var(--bom-muted); }
+.bom-ferment-when { order: -1; grid-column: 1 / -1; text-align: right; font-size: 11px; color: var(--bom-muted); }
 .bom-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 8px; margin-top: 4px; }
 .bom-stats strong { font-size: 17px; font-variant-numeric: tabular-nums; }
 
@@ -674,3 +674,18 @@ html.bom-dark .action-sheet .button.destructive { color: #F19A88; }
 html.bom-dark .bom-field textarea { background: #2A211B; }
 .bom-mail-text { white-space: pre-wrap; word-break: normal; overflow-wrap: anywhere; margin-bottom: 14px; }
 .bom-selectable { -webkit-user-select: text; user-select: text; }
+
+/* ==========================================================================
+   Selector de idioma (menú lateral y pantallas de ingreso)
+   ========================================================================== */
+.bom-language { display: flex !important; align-items: center; gap: 10px; }
+.bom-language .icon { flex: none; font-size: 20px; color: var(--bom-amber); }
+.bom-language select {
+  flex: 1; min-width: 0; height: 40px; border: 0; background: transparent; color: inherit;
+  font-family: var(--bom-font); font-size: 16px;
+}
+.bom-language select option { color: #2B2420; background: #fff; }
+.menu .list .item.bom-language { padding-top: 6px; padding-bottom: 6px; }
+/* Al costado del logo: la franja de arriba la tapa la barra del encabezado. */
+.bom-language-login { position: absolute; top: 48px; right: 8px; gap: 6px; max-width: 128px; color: #F2EAE0; }
+.bom-language-login select { height: 44px; font-size: 14px; }

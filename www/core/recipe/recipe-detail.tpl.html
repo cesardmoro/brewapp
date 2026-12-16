@@ -9,21 +9,21 @@
 <div class="list">
     <div class="item bom-recipe-title">{{recipe.NAME}}</div>
     <div class="bom-recipe-actions">
-        <button class="bom-btn bom-btn-primary" ng-click="startBrewDay()"><i class="icon ion-flame"></i> Modo cocción</button>
-        <button class="bom-btn bom-btn-ghost" ng-if="recipe.state === 'running'" ng-click="openFerment()"><i class="icon ion-beer"></i> Ver fermentación</button>
-        <button class="bom-btn bom-btn-ghost" ng-if="recipe._id && canEdit(recipe)" ng-click="editRecipe(recipe)"><i class="icon ion-edit"></i> {{hasDraft ? 'Seguir editando' : 'Editar'}}</button>
-        <button class="bom-btn bom-btn-ghost" ng-if="recipe._id" ng-click="cloneRecipe(recipe)"><i class="icon ion-ios-copy-outline"></i> Clonar</button>
+        <button class="bom-btn bom-btn-primary" ng-click="startBrewDay()"><i class="icon ion-flame"></i> {{'brew.mode' | t}}</button>
+        <button class="bom-btn bom-btn-ghost" ng-if="recipe.state === 'running'" ng-click="openFerment()"><i class="icon ion-beer"></i> {{'detail.ferment' | t}}</button>
+        <button class="bom-btn bom-btn-ghost" ng-if="recipe._id && canEdit(recipe)" ng-click="editRecipe(recipe)"><i class="icon ion-edit"></i> {{hasDraft ? ('detail.resume' | t) : ('detail.edit' | t)}}</button>
+        <button class="bom-btn bom-btn-ghost" ng-if="recipe._id" ng-click="cloneRecipe(recipe)"><i class="icon ion-ios-copy-outline"></i> {{'detail.clone' | t}}</button>
     </div>
-    <div class="bom-banner bom-draft-note" ng-if="hasDraft && canEdit(recipe)">Tenés cambios sin guardar en esta receta.</div>
+    <div class="bom-banner bom-draft-note" ng-if="hasDraft && canEdit(recipe)">{{'detail.unsaved' | t}}</div>
 
 
         <div class="item item-divider">
-        Estadisticas
+        {{'detail.stats' | t}}
        </div>
         <div class="item">
              <div class="row" >
                 <div class="col">
-                    <strong>Color:</strong> <span title="{{error.CALCCOLOUR}}" alert-input="error.CALCCOLOUR">
+                    <strong>{{'detail.color' | t}}</strong> <span title="{{error.CALCCOLOUR}}" alert-input="error.CALCCOLOUR">
                         {{recipe.CALCCOLOUR | number:1}} SRM</span>
                 </div>
                 <div class="col">
@@ -116,7 +116,7 @@
          <div class="item">
             <div class="row">
               <div class="col">
-                <b>Balance</b>: {{calulateBUGU(recipe.CALCIBU,recipe.OG)|number:2}}
+                <b>{{'detail.balance' | t}}</b>: {{calulateBUGU(recipe.CALCIBU,recipe.OG)|number:2}}
                 </div>
             <div class="col">
                 <div class="progress">
@@ -131,54 +131,54 @@
         </div>
         </div >
         <div class="item item-divider">
-        Receta
+        {{'detail.recipe' | t}}
        </div>
 
         <a ng-click="showFermentables();" class="item">
             <div class="row">
-                <div class="col">Fermentables</div>
+                <div class="col">{{'ing.fermentables' | t}}</div>
                 <div class="col icon "><img  class="barley" src="images/barley.svg" height="30px"></div>
             </div>
         </a>
         <a ui-sref="tabs.recipeLupulo" class="item">
             <div class="row">
-                <div class="col">Lúpulos</div>
+                <div class="col">{{'ing.hops' | t}}</div>
                 <div class="col icon "><img  class="hops" src="images/hops.svg" height="30px"></div>
             </div>
         </a>
          <a ui-sref="tabs.recipeLevadura" class="item">
             <div class="row">
-                <div class="col">Levadura</div>
+                <div class="col">{{'ing.yeast' | t}}</div>
                 <div class="col icon "><img  class="yeast" src="images/yeast.svg" height="30px"></div>
             </div>
         </a>
          <a ui-sref="tabs.recipeOtros" class="item">
             <div class="row">
-                <div class="col">Otros / Adjuntos</div>
+                <div class="col">{{'ing.others' | t}}</div>
                 <div class="col icon "><img  class="other" src="images/plus.svg" height="30px"></div>
             </div>
         </a>
          <a ui-sref="tabs.recipeAgua" class="item">
             <div class="row">
-                <div class="col">Agua</div>
+                <div class="col">{{'ing.water' | t}}</div>
                 <div class="col icon "><img  class="other" src="images/water.svg" height="30px"></div>
             </div>
         </a>
          <a ui-sref="tabs.recipeMash" class="item">
             <div class="row">
-                <div class="col">Macerado</div>
+                <div class="col">{{'brew.mash' | t}}</div>
                 <div class="col icon "><img  class="other" src="images/mash.svg" height="30px"></div>
             </div>
         </a>
          <a ui-sref="tabs.recipeHervido" class="item">
             <div class="row">
-                <div class="col">Hervido</div>
+                <div class="col">{{'detail.boil' | t}}</div>
                 <div class="col icon "><img  class="other" src="images/boil.svg" height="30px"></div>
             </div>
         </a>
          <a ui-sref="tabs.recipeLog({recipeId: recipe._id})" class="item">
             <div class="row">
-                <div class="col">Bitacora</div>
+                <div class="col">{{'detail.log' | t}}</div>
                 <div class="col icon "><img  class="other" src="images/bitacora.svg" height="30px"></div>
             </div>
         </a>

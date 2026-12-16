@@ -290,8 +290,8 @@ var app = angular.module('ionicApp',
           // StatusBar, teclado y notificaciones se manejan desde js/native.js (Capacitor)
           });
          $rootScope.syncError = function(title, message){
-            title = (title) ? title : "Error al sincronizar";
-            message = (message) ? message :  "Desea continuar sin conexion o reloguear?";
+            title = (title) ? title : I18n.t('sync.title');
+            message = (message) ? message :  I18n.t('sync.text');
 
              var confirmPopup = $ionicPopup.confirm({
                title: title,
@@ -361,10 +361,10 @@ var app = angular.module('ionicApp',
           if ( !angular.isDefined($scope.recipe.NAME) ) {
               $scope.notifications.push({
                   type:'danger',
-                  title:'Nombre obligatorio',
-                  text:'La receta debe tener un nombre'
+                  title:I18n.t('save.needNameTitle'),
+                  text:I18n.t('save.needNameText')
               });
-              alertFactory.create('danger','El nombre debe ser obligatorio');
+              alertFactory.create('danger',I18n.t('save.needName'));
           } else {
               if (!$scope.recipe.$save) {
                   $scope.recipe = new Recipe($scope.recipe);
@@ -382,7 +382,7 @@ var app = angular.module('ionicApp',
       };
       $rootScope.updateRecipe = function($scope){
         $ionicLoading.show({
-          template: 'Descargando Receta... <ion-spinner icon="lines"></ion-spinner>',
+          template: I18n.t('recipe.downloading') + ' <ion-spinner icon="lines"></ion-spinner>',
         });
 
         $scope.recipe = Recipe.get({id:$stateParams.recipeId},function() {
@@ -394,17 +394,17 @@ var app = angular.module('ionicApp',
                                 window.localStorage.setItem( "recipe-"+$scope.recipe._id, JSON.stringify($scope.recipe));
                         } else {
                             $scope.errorLoading = true;
-                            alertFactory.create('danger','La receta que intentas abrir no existe');
+                            alertFactory.create('danger',I18n.t('recipe.missing'));
                         }
                          $ionicLoading.hide();
 
                     }, function(d) {
                             $ionicLoading.hide();
                              var confirmPopup = $ionicPopup.confirm({
-                                     title: "Error al descargar la receta",
-                                     template: "Desea reintentar o volver al listado?",
-                                     cancelText: "Volver",
-                                     okText:"Reintentar",
+                                     title: I18n.t('recipe.downloadError'),
+                                     template: I18n.t('recipe.retryOrList'),
+                                     cancelText: I18n.t('common.back'),
+                                     okText:I18n.t('common.retry'),
                              })
                             .then(function(res) {
                                      if(res) {
@@ -424,13 +424,14 @@ var app = angular.module('ionicApp',
   $scope.showRightMenu = function () {
     $ionicSideMenuDelegate.toggleRight();
   };
-  // Cierra la sesión y borra todo lo guardado en el teléfono (menos el tema elegido).
+  // Cierra la sesión y borra todo lo guardado en el teléfono (menos el tema y el idioma elegidos).
   function clearPhone() {
      $rootScope.loginSuccess = false;
      $rootScope.user = null;
-     var keepTheme = window.localStorage.getItem('theme');
+     var keep = {};
+     ['theme', 'language'].forEach(function(k) { keep[k] = window.localStorage.getItem(k); });
      window.localStorage.clear();
-     if (keepTheme) window.localStorage.setItem('theme', keepTheme);
+     Object.keys(keep).forEach(function(k) { if (keep[k]) window.localStorage.setItem(k, keep[k]); });
      window.Native.googleLogout();
      $ionicHistory.nextViewOptions({ disableBack: true, historyRoot: true });
      $state.go('login');
@@ -450,27 +451,22 @@ var app = angular.module('ionicApp',
      $ionicSideMenuDelegate.toggleLeft(false);
 
      $ionicPopup.confirm({
-         title: "Eliminar mi cuenta",
-         template: "Se borran tu cuenta y todos tus datos de Brew-o-Matic, incluidas tus recetas, también en la web. No se puede deshacer." +
-                   "<br><br>Te abrimos un mail con el pedido listo: enviálo desde la dirección de tu cuenta. " +
-                   "Si no se abre, escribinos a <b>" + to + "</b>." +
-                   "<br><br><a class='bom-popup-link' ng-click='openDeleteInfo()'>Ver qué se borra y otras formas de pedirlo</a>",
+         title: I18n.t('menu.delete'),
+         template: I18n.t('delete.what') + "<br><br>" + I18n.t('delete.how', { to: to }) +
+                   "<br><br><a class='bom-popup-link' ng-click='openDeleteInfo()'>" + I18n.t('delete.more') + "</a>",
          scope: $scope,
-         cancelText: "Cancelar",
-         okText: "Pedir la baja",
+         cancelText: I18n.t('common.cancel'),
+         okText: I18n.t('delete.ok'),
          okType: "button-assertive"
      }).then(function(res) {
          if (!res) return;
-         window.Native.composeMail(to, "Eliminar mi cuenta de Brew-o-Matic",
-             "Hola, quiero eliminar mi cuenta de Brew-o-Matic y todos mis datos.\n\n" +
-             "Nombre: " + (user.name || '-') + "\n" +
-             "Email de la cuenta: " + (user.email || '-') + "\n" +
-             "ID de usuario: " + (user._id || '-') + "\n");
+         window.Native.composeMail(to, I18n.t('delete.mailSubject'),
+             I18n.t('delete.mailBody', { name: user.name || '-', email: user.email || '-', id: user._id || '-' }));
          return $ionicPopup.confirm({
-             title: "¿Enviaste el mail?",
-             template: "Si ya lo enviaste, cerramos la sesión y borramos lo guardado en este teléfono.",
-             cancelText: "Todavía no",
-             okText: "Sí, borrar",
+             title: I18n.t('delete.sentTitle'),
+             template: I18n.t('delete.sentText'),
+             cancelText: I18n.t('delete.notYet'),
+             okText: I18n.t('delete.sentOk'),
              okType: "button-assertive"
          }).then(function(sent) { if (sent) clearPhone(); });
      });
@@ -479,10 +475,10 @@ var app = angular.module('ionicApp',
   $scope.logout = function(){
 
      var confirmPopup = $ionicPopup.confirm({
-         title: "Cerrar sesión",
-         template: "¿Querés cerrar la sesión de tu cuenta?",
-         cancelText: "Cancelar",
-         okText: "Cerrar sesión"
+         title: I18n.t('menu.logout'),
+         template: I18n.t('logout.text'),
+         cancelText: I18n.t('common.cancel'),
+         okText: I18n.t('menu.logout')
        }).then(function(res) {
                    if(res) {
                        $ionicSideMenuDelegate.toggleLeft();

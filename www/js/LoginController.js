@@ -84,7 +84,7 @@
         function idle() { $ionicLoading.hide(); }
 
         function showError(message) {
-            $ionicPopup.alert({ title: "No se pudo ingresar", template: message, okText: "Entendido" });
+            $ionicPopup.alert({ title: I18n.t('login.failTitle'), template: message, okText: I18n.t('common.ok') });
         }
 
         // Login heredado: confía en el google_id (lo sigue aceptando el backend).
@@ -96,7 +96,7 @@
                 Session.finish(user);
             }, function() {
                 idle();
-                showError("No pudimos conectar con Brew-o-Matic. Revisá tu conexión e intentá de nuevo.");
+                showError(I18n.t('login.noServer'));
             });
         }
 
@@ -106,7 +106,7 @@
             var email = ($scope.form.email || '').trim();
             var password = $scope.form.password || '';
             if (!email || !password) {
-                $scope.error = 'Completá tu email y tu contraseña.';
+                $scope.error = I18n.t('login.needBoth');
                 return;
             }
             busy();
@@ -117,8 +117,8 @@
                     Session.finish(r.data);
                 }, function(r) {
                     idle();
-                    $scope.error = r.status === 401 ? errorText(r, 'Email o contraseña incorrectos')
-                                                   : 'No pudimos conectar con Brew-o-Matic. Revisá tu conexión.';
+                    $scope.error = r.status === 401 ? errorText(r, I18n.t('login.wrong'))
+                                                   : I18n.t('login.noServerShort');
                 });
         };
 
@@ -146,15 +146,15 @@
                             return;
                         }
                         idle();
-                        showError(r.status === 401 ? errorText(r, 'No pudimos validar tu cuenta de Google. Intentá nuevamente.')
-                                                   : 'No pudimos conectar con Brew-o-Matic. Revisá tu conexión e intentá de nuevo.');
+                        showError(r.status === 401 ? errorText(r, I18n.t('login.googleInvalid'))
+                                                   : I18n.t('login.noServer'));
                     });
             }, function(err) {
                 idle();
                 console.log('Google login error', err);
                 var msg = (err && err.message) || '';
                 if (/cancel/i.test(msg)) return;
-                showError("No se pudo ingresar con Google. Probá con tu email y contraseña.");
+                showError(I18n.t('login.googleFail'));
             });
         };
 
@@ -162,7 +162,7 @@
         $scope.loginWithCode = function() {
             var code = ($scope.form.code || '').trim();
             if (!code) {
-                showError("Ingresá el código de acceso.");
+                showError(I18n.t('login.needCode'));
                 return;
             }
             busy();
@@ -172,11 +172,11 @@
                         enterWith(r.data.google_id, r.data.name);
                     } else {
                         idle();
-                        showError("El código es incorrecto o venció. Generá uno nuevo desde la web.");
+                        showError(I18n.t('login.badCode'));
                     }
                 }, function() {
                     idle();
-                    showError("No pudimos validar el código. Revisá tu conexión.");
+                    showError(I18n.t('login.codeFail'));
                 });
         };
 
@@ -207,9 +207,9 @@
 
         $scope.submit = function() {
             $scope.error = null;
-            if ($scope.needsEmail && !($scope.form.email || '').trim()) { $scope.error = 'Ingresá tu email.'; return; }
-            if (!$scope.form.password || $scope.tooShort()) { $scope.error = 'La contraseña debe tener al menos 6 caracteres.'; return; }
-            if ($scope.form.password !== $scope.form.confirm) { $scope.error = 'Las contraseñas no coinciden.'; return; }
+            if ($scope.needsEmail && !($scope.form.email || '').trim()) { $scope.error = I18n.t('register.needEmail'); return; }
+            if (!$scope.form.password || $scope.tooShort()) { $scope.error = I18n.t('register.short'); return; }
+            if ($scope.form.password !== $scope.form.confirm) { $scope.error = I18n.t('register.mismatchDot'); return; }
 
             var body = { password: $scope.form.password };
             if ($scope.needsEmail) body.email = $scope.form.email.trim();
@@ -223,8 +223,8 @@
                     Session.finish(updated);
                 }, function(r) {
                     $ionicLoading.hide();
-                    $scope.error = r.status > 0 ? errorText(r, 'No pudimos guardar la contraseña. Intentá de nuevo.')
-                                                : 'No pudimos conectar con Brew-o-Matic. Revisá tu conexión.';
+                    $scope.error = r.status > 0 ? errorText(r, I18n.t('register.fail'))
+                                                : I18n.t('login.noServerShort');
                 });
         };
 

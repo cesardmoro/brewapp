@@ -1,4 +1,4 @@
- <ion-view title="Recetas Publicas">
+ <ion-view title="{{'public.title' | t}}">
 
 <ion-nav-buttons side="right">
 
@@ -10,34 +10,34 @@
 
 
     <i class="icon ion-ios-search placeholder-icon"></i>
-    <input ng-model="config['filter[searchCriteria]']" type="search" placeholder="Buscar">
+    <input ng-model="config['filter[searchCriteria]']" type="search" placeholder="{{'common.search' | t}}">
   </label>
   <button ng-click="updateRecipes(1)" class="button button-clear button-positive">
-    Buscar
+    {{'common.search' | t}}
     </button> 
 </div>
 <label class="item item-input item-select">
-    <div class="input-label">
-      Estilo 
+    <div class="input-label" aria-label="{{'public.style' | t}}">
+      {{'public.style' | t}} 
     </div>
     <select ng-model="config.style" ng-options="style as style._id+' ('+style.total+')' for style in styles">
-      <option value="">Todos</option>
+      <option value="">{{'public.all' | t}}</option>
     </select>
   </label>
 <label class="item item-input item-select">
-    <div class="input-label">
-      Orden 
+    <div class="input-label" aria-label="{{'list.order' | t}}">
+      {{'list.order' | t}} 
     </div>
     <select ng-model="config.sort" ng-init="config.sort='-publishDate'">
-      <option value="NAME">Nombre</option> 
-      <option value="-code">Código</option>
-      <option value="-publishDate">Fecha de publicado</option> 
+      <option value="NAME">{{'list.name' | t}}</option> 
+      <option value="-code">{{'list.code' | t}}</option>
+      <option value="-publishDate">{{'public.published' | t}}</option> 
     </select>
   </label>
   <ion-list can-swipe=false ng-if="recipes.length == 0">
       <ion-item>  
-          <a ng-if="!searched" ng-click="updateRecipes(1)">Para obtener recetas pulse buscar</a>
-          <a ng-if="searched" ng-click="updateRecipes(1)">No se encontraron resultados cambie los parametros de busqueda</a>
+          <a ng-if="!searched" ng-click="updateRecipes(1)">{{'public.tapSearch' | t}}</a>
+          <a ng-if="searched" ng-click="updateRecipes(1)">{{'public.noResults' | t}}</a>
 
       </ion-item> 
   </ion-list>
@@ -50,7 +50,7 @@
           <div class="col"><div class="item-name">{{recipe.NAME}}</div></div>
         </div>
         <div class="row">   
-          <div class="col"><div class="description-item" ng-if="recipe.code"> <label>Codigo: </label><span>{{recipe.code}}</span></div></div>
+          <div class="col"><div class="description-item" ng-if="recipe.code"> <label>{{'list.codeLabel' | t}} </label><span>{{recipe.code}}</span></div></div>
         </div> 
        <div class="row">
         <div class="col"> 
@@ -72,11 +72,11 @@
          </div>
       </div> 
         <div class="row"> 
-           <div class="col"> Estilo: <a ng-click="filterByStyle(recipe.STYLE.NAME)">{{recipe.STYLE.NAME}}</a></div>
+           <div class="col"> {{'public.style' | t}}: <a ng-click="filterByStyle(recipe.STYLE.NAME)">{{recipe.STYLE.NAME}}</a></div>
         </div> 
 
         <div class="row">   
-          <div class="col">Cervecero: <a ng-click="filterByBrewer(recipe.BREWER)"> {{recipe.BREWER}}</a></div>
+          <div class="col">{{'public.brewer' | t}}: <a ng-click="filterByBrewer(recipe.BREWER)"> {{recipe.BREWER}}</a></div>
         </div>
 
       <ion-option-button class="button-positive"

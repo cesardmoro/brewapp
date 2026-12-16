@@ -27,7 +27,7 @@ app.run(function ($rootScope, $window, $http, $q, $ionicLoading, $ionicPopup) {
         var base = window.Native.apiBaseUrl();
         var gid = $rootScope.user && $rootScope.user.google_id;
         var done = 0, failed = 0;
-        $ionicLoading.show({ template: 'Descargando recetas… <span class="bom-dl-count">0/' + recipes.length + '</span>' });
+        $ionicLoading.show({ template: I18n.t('offline.downloading') + ' <span class="bom-dl-count">0/' + recipes.length + '</span>' });
 
         // De a 3 en paralelo para no saturar el backend.
         var queue = recipes.slice();
@@ -52,10 +52,10 @@ app.run(function ($rootScope, $window, $http, $q, $ionicLoading, $ionicPopup) {
         return $q.all([worker(), worker(), worker()]).then(function () {
             $ionicLoading.hide();
             $ionicPopup.alert({
-                title: failed ? 'Descarga parcial' : 'Listo para usar sin conexión',
-                template: failed ? (recipes.length - failed) + ' de ' + recipes.length + ' recetas descargadas. Probá de nuevo con mejor señal.'
-                                 : 'Tus ' + recipes.length + ' recetas quedaron guardadas en el teléfono.',
-                okText: 'Entendido'
+                title: failed ? I18n.t('offline.partialTitle') : I18n.t('offline.doneTitle'),
+                template: failed ? I18n.t('offline.partial', { done: recipes.length - failed, total: recipes.length })
+                                 : I18n.t('offline.done', { n: recipes.length }),
+                okText: I18n.t('common.ok')
             });
             return recipes.length - failed;
         });

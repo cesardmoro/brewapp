@@ -1,4 +1,4 @@
-app.controller('RecipeLogCtrl', ['$scope','$rootScope' , '$stateParams' , function ($scope, $rootScope, $stateParams, Recipe) {
+app.controller('RecipeLogCtrl', ['$scope','$rootScope' , '$stateParams' , 'onLanguageChange' , function ($scope, $rootScope, $stateParams, onLanguageChange) {
 
   var recipe = JSON.parse( window.localStorage.getItem( "recipe-"+$stateParams.recipeId ));
   if(!recipe) {
@@ -84,38 +84,39 @@ app.controller('RecipeLogCtrl', ['$scope','$rootScope' , '$stateParams' , functi
       }
   };
 
+  // 'detail' es la clave del texto. El registro guarda el texto ya traducido, como si lo hubiera escrito la persona.
   var mashFixed = [{
       delay: 0,
-      detail: 'Encender Fuego',
+      detail: 'log.fire',
       logType: 'START'
   }];
 
   var spargeFixed = [{
       delay: $scope.recipe.spargeDuration,
-      detail: 'Comenzar Lavado',
+      detail: 'log.spargeStart',
       logType: 'SPARGE'
   }, {
       delay: 60,
-      detail: 'Finalizar Lavado',
+      detail: 'log.spargeEnd',
       logType: 'SPARGE'
   }];
 
   var boilFixed = [{
       delay: $scope.recipe.preBoilTime,
       delayUnit: 'm',
-      detail: 'Romper Hervor',
+      detail: 'log.boilStart',
       logType: 'BOIL'
   }];
 
   var coolingFixed = [{
       delay: 0,
       delayUnit: 'm',
-      detail: 'Apagar fuego y Whirpool',
+      detail: 'log.fireOff',
       logType: 'COOLING'
   },{
       delay: 10,
       delayUnit: 'm',
-      detail: 'Enfriado',
+      detail: 'brew.chill',
       logType: 'COOLING'
   }];
 
@@ -141,17 +142,52 @@ app.controller('RecipeLogCtrl', ['$scope','$rootScope' , '$stateParams' , functi
           });
           if ( filter.length != 0 ) continue;
 
-          addPending(list[i].delay,list[i].detail,list[i].logType);
+          addPending(list[i].delay,fixedText(list[i]),list[i].logType);
       }
+  }
+
+  function fixedText(item) {
+      return function() { return I18n.t(item.detail); };
   }
 
   function stepAction (STEP) {
       if (STEP.infuse) {
-          return "Agregar Agua"
+          return I18n.t('mash.addWater');
       } else if (STEP.decoction) {
-          return "Decoccion";
+          return I18n.t('mash.decoction');
       }
       return null;
+  }
+
+  // Arman el texto al pedirlo, para poder rehacerlo si cambia el idioma.
+  function mashText(step) {
+      return function() {
+          var name = step.NAME + ' - ' + step.STEP_TEMP + 'ºC ';
+          if ( step.END_TEMP != step.STEP_TEMP ) name += ' ' + I18n.t('log.toTemp', {temp: step.END_TEMP + 'ºC'});
+          name += ' - ' + step.STEP_TIME + ' min';
+          if ( stepAction(step) ) name += ' - ' + stepAction(step);
+          if ( step.recirculate ) name += ' - ' + I18n.t('log.recirculating');
+          return name;
+      };
+  }
+
+  function hopText(hop) {
+      return function() {
+          return I18n.t('log.hop', {g: hop.AMOUNT*1000, name: hop.NAME, use: I18n.value('raw.use', hop.USE), time: hop.TIME});
+      };
+  }
+
+  function stageText(stage) {
+      return function() {
+          var name = stage.title+' - '+I18n.t(stage.durationMode == 'Horas' ? 'log.hours' : 'log.days', {n: stage.duration});
+          name += ' - '+stage.temperature+'º';
+          if ( stage.temperature != stage.temperatureEnd) name += ' ' + I18n.t('log.toTemp', {temp: stage.temperatureEnd+'º'});
+          return name;
+      };
+  }
+
+  function bottleText(bottle) {
+      return function() { return bottle.bottleType+' - '+I18n.t('log.units', {n: bottle.amount}); };
   }
 
   $scope.calculatePending = function() {
@@ -172,13 +208,7 @@ app.controller('RecipeLogCtrl', ['$scope','$rootScope' , '$stateParams' , functi
               continue;
           }
 
-          var name = step.NAME + ' - ' + step.STEP_TEMP + 'ºC ';
-          if ( step.END_TEMP != step.STEP_TEMP ) name += ' a ' + step.END_TEMP + 'ºC';
-          name += ' - ' + step.STEP_TIME + ' min';
-          if ( stepAction(step) ) name += ' - ' + stepAction(step);
-          if ( step.recirculate ) name += ' - Recirculando';
-
-          addPending(delay,name,'MASH_STEP',step._id.toString());
+          addPending(delay,mashText(step),'MASH_STEP',step._id.toString());
           delay = step.STEP_TIME;
       };
       //Sparge
@@ -191,7 +221,7 @@ app.controller('RecipeLogCtrl', ['$scope','$rootScope' , '$stateParams' , functi
               delay = f.delay;
               continue;
           }
-          addPending(delay, f.detail, f.logType);
+          addPending(delay, fixedText(f), f.logType);
           delay = f.delay;
       };
 
@@ -219,8 +249,7 @@ for (var i=0; i<boilFixed.length; i++) {
       prevDelay = hopTime;
                 continue;
             }
-            var name = hop.AMOUNT*1000 + 'g de ' + hop.NAME + ' (' + hop.USE + ' '+hop.TIME+'\')';
-            addPending(prevDelay - hopTime,name,'BOIL_HOP',hop._id.toString());
+            addPending(prevDelay - hopTime,hopText(hop),'BOIL_HOP',hop._id.toString());
     prevDelay = hopTime;
   }
       }
@@ -242,13 +271,7 @@ coolingFixed[0].delay = prevDelay;
               continue;
           }
 
-          var name =  stage.title+' - '+stage.duration+' '+stage.durationMode;
-          name += ' - '+stage.temperature+'º';
-          if ( stage.temperature != stage.temperatureEnd) {
-            name += ' a '+stage.temperatureEnd+'º';
-          }
-
-          addPending(prevDelay,name,'FERM_STAGE',stage._id.toString());
+          addPending(prevDelay,stageText(stage),'FERM_STAGE',stage._id.toString());
           prevDelay = convert2Minutes(stage);
       }
 
@@ -263,8 +286,7 @@ coolingFixed[0].delay = prevDelay;
                 prevDelay = hop.TIME;
                 continue;
             }
-            var name = hop.AMOUNT*1000 + 'g de ' + hop.NAME + ' (' + hop.USE + ' '+hop.TIME+'\')';
-            addPending(prevDelay - hop.TIME,name,'BOIL_HOP',hop._id.toString());
+            addPending(prevDelay - hop.TIME,hopText(hop),'BOIL_HOP',hop._id.toString());
             prevDelay = hop.TIME;
   }
       }
@@ -281,9 +303,7 @@ coolingFixed[0].delay = prevDelay;
               prevDelay = 0;
               continue;
           }
-          var name =  bottle.bottleType+' - '+bottle.amount+' Unidades';
-
-          addPending(prevDelay,name,'BOTTLING',bottle._id.toString());
+          addPending(prevDelay,bottleText(bottle),'BOTTLING',bottle._id.toString());
           prevDelay = 0;
       }
 
@@ -297,20 +317,25 @@ coolingFixed[0].delay = prevDelay;
       }
   }
 
-  function addPending(delay,detail,type,ref) {
+  function addPending(delay,text,type,ref) {
       $scope.pendingLogs.push({
           prev: prevTime(),
           time: function() {
               return addMinutes(this.prev,this.delay);
           },
           delay: delay,
-          detail: detail,
+          detail: text(),
+          text: text,
           logType: type,
           logRef: ref
       });
   }
 
   $scope.calculatePending();
+
+  onLanguageChange($scope, function() {
+      $scope.pendingLogs.forEach(function(log) { log.detail = log.text(); });
+  });
 
   function updatePendingTime() {
       if ( $scope.pendingLogs != 0 ) {

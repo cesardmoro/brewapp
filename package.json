@@ -6,6 +6,7 @@
   "license": "MIT",
   "scripts": {
     "serve": "npx http-server www -p 8765 -c-1",
+    "check:i18n": "node scripts/check-i18n.js",
     "sync": "npx cap sync android",
     "open:android": "npx cap open android",
     "build:android": "npx cap sync android && cd android && ./gradlew bundleRelease",

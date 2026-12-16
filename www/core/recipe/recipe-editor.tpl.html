@@ -1,6 +1,6 @@
-<ion-view view-title="{{title}}" cache-view="false" class="bom-editor">
+<ion-view view-title="{{title | t}}" cache-view="false" class="bom-editor">
   <ion-nav-buttons side="right">
-    <button class="button button-clear bom-save" ng-click="save()" ng-disabled="!recipe || ui.saving">Guardar</button>
+    <button class="button button-clear bom-save" ng-click="save()" ng-disabled="!recipe || ui.saving">{{'common.save' | t}}</button>
   </ion-nav-buttons>
 
   <!-- Resultado de la receta: siempre a la vista mientras se edita -->
@@ -15,49 +15,49 @@
     <div ng-if="recipe">
 
       <div class="bom-banner bom-banner-row" ng-if="ui.recovered">
-        <span>Retomaste un borrador sin guardar.</span>
-        <button ng-click="discardDraft()">Descartar</button>
+        <span>{{'ed.recovered' | t}}</span>
+        <button ng-click="discardDraft()">{{'ed.discard' | t}}</button>
       </div>
-      <div class="bom-banner" ng-if="ui.offline">Sin conexión: podés editar, y guardar cuando vuelva la señal.</div>
-      <div class="bom-banner" ng-if="ui.draftFailed">El teléfono no tiene lugar para el borrador. Guardá seguido para no perder cambios.</div>
+      <div class="bom-banner" ng-if="ui.offline">{{'ed.offlineBanner' | t}}</div>
+      <div class="bom-banner" ng-if="ui.draftFailed">{{'ed.noSpace' | t}}</div>
 
       <!-- Datos -->
       <div class="bom-card">
         <label class="bom-field">
-          <span>Nombre</span>
-          <input type="text" ng-model="recipe.NAME" ng-change="touch()" placeholder="Ej.: Golden de verano" autocapitalize="sentences" maxlength="120">
+          <span>{{'list.name' | t}}</span>
+          <input type="text" ng-model="recipe.NAME" ng-change="touch()" placeholder="{{'ed.nameHint' | t}}" autocapitalize="sentences" maxlength="120">
         </label>
         <div class="bom-field">
-          <span>Estilo</span>
+          <span>{{'public.style' | t}}</span>
           <div class="bom-pick-row">
-            <button class="bom-pick" ng-click="pickStyle()" ng-class="{'is-empty': !recipe.STYLE.NAME}">{{recipe.STYLE.NAME || 'Elegir estilo'}} <i class="icon ion-chevron-right"></i></button>
-            <button class="bom-pick-clear" ng-if="recipe.STYLE.NAME" ng-click="clearStyle()" aria-label="Quitar estilo"><i class="icon ion-close-round"></i></button>
+            <button class="bom-pick" ng-click="pickStyle()" ng-class="{'is-empty': !recipe.STYLE.NAME}">{{recipe.STYLE.NAME || ('ed.pickStyle' | t)}} <i class="icon ion-chevron-right"></i></button>
+            <button class="bom-pick-clear" ng-if="recipe.STYLE.NAME" ng-click="clearStyle()" aria-label="{{'ed.clearStyle' | t}}"><i class="icon ion-close-round"></i></button>
           </div>
         </div>
         <div class="bom-row-3">
           <label class="bom-field">
-            <span>Litros</span>
+            <span>{{'calc.liters' | t}}</span>
             <input type="number" inputmode="decimal" step="any" min="0" ng-model="recipe.BATCH_SIZE" ng-model-options="{updateOn: 'blur'}" ng-change="changeBatch()">
           </label>
           <label class="bom-field">
-            <span>Eficiencia %</span>
+            <span>{{'ed.eff' | t}}</span>
             <input type="number" inputmode="decimal" step="any" min="0" ng-model="recipe.EFFICIENCY" ng-model-options="{updateOn: 'blur'}" ng-change="changeEfficiency()">
           </label>
           <label class="bom-field">
-            <span>Hervor (min)</span>
+            <span>{{'ed.boil' | t}}</span>
             <input type="number" inputmode="numeric" step="any" min="0" ng-model="recipe.BOIL_TIME" ng-change="touch()">
           </label>
         </div>
         <div class="bom-field">
-          <span>Al cambiar los litros</span>
+          <span>{{'ed.onLiters' | t}}</span>
           <div class="bom-segment">
-            <button ng-class="{'is-active': keepsOG(recipe)}" ng-click="setKeepsOG(true)">Ajustar ingredientes</button>
-            <button ng-class="{'is-active': !keepsOG(recipe)}" ng-click="setKeepsOG(false)">Dejarlos igual</button>
+            <button ng-class="{'is-active': keepsOG(recipe)}" ng-click="setKeepsOG(true)">{{'ed.adjust' | t}}</button>
+            <button ng-class="{'is-active': !keepsOG(recipe)}" ng-click="setKeepsOG(false)">{{'ed.leave' | t}}</button>
           </div>
-          <div class="bom-field-note">{{keepsOG(recipe) ? 'Se mantiene la OG.' : 'Cambia la OG.'}}</div>
+          <div class="bom-field-note">{{keepsOG(recipe) ? ('ed.keepsOG' | t) : ('ed.changesOG' | t)}}</div>
         </div>
         <label class="bom-field bom-field-last">
-          <span>Estado</span>
+          <span>{{'ed.state' | t}}</span>
           <select ng-model="recipe.state" ng-options="s.value as s.name for s in states" ng-change="touch()"></select>
         </label>
       </div>
@@ -65,8 +65,8 @@
       <!-- Comparación con el estilo -->
       <div class="bom-card" ng-if="style">
         <div class="bom-card-head">
-          <h2>Dentro del estilo</h2>
-          <span class="bom-chip" ng-class="{'ok bom-chip-flat': !outOfStyle}">{{outOfStyle ? outOfStyle + (outOfStyle === 1 ? ' valor afuera' : ' valores afuera') : 'Todo en rango'}}</span>
+          <h2>{{'ed.inStyle' | t}}</h2>
+          <span class="bom-chip" ng-class="{'ok bom-chip-flat': !outOfStyle}">{{outOfStyle ? ('ed.outOfRange' | t:{n: outOfStyle}) : ('ed.inRange' | t)}}</span>
         </div>
         <div class="bom-range" ng-repeat="m in metrics track by m.key" ng-if="m.state" ng-class="'is-' + m.state">
           <span class="bom-range-label">{{m.label}}</span>
@@ -77,62 +77,62 @@
 
       <!-- Fermentables -->
       <div class="bom-card">
-        <div class="bom-card-head"><h2>Fermentables</h2><span class="bom-muted" ng-if="recipe.totalAmount">{{amount(recipe.totalAmount)}}</span></div>
+        <div class="bom-card-head"><h2>{{'ing.fermentables' | t}}</h2><span class="bom-muted" ng-if="recipe.totalAmount">{{amount(recipe.totalAmount)}}</span></div>
         <button class="bom-ing" ng-repeat="f in recipe.FERMENTABLES.FERMENTABLE" ng-click="edit('grain', f)">
           <span class="bom-ing-dot" ng-style="{background: BrewHelper.convertColor(f.COLOR || 1)}"></span>
-          <span class="bom-ing-body"><strong>{{f.NAME || 'Sin nombre'}}</strong><em>{{join(L.grainUse[f.USE] || f.USE, f.POTENTIAL, f.COLOR && f.COLOR + ' SRM')}}</em></span>
+          <span class="bom-ing-body"><strong>{{f.NAME || ('ed.noName' | t)}}</strong><em>{{join(L.grainUse[f.USE] || f.USE, f.POTENTIAL, f.COLOR && f.COLOR + ' SRM')}}</em></span>
           <span class="bom-ing-end" ng-class="{'is-missing': !f.AMOUNT}"><strong>{{amount(f.AMOUNT)}}</strong><em ng-if="f.AMOUNT">{{f.PERCENTAGE}}%</em></span>
         </button>
-        <p class="bom-ing-empty" ng-if="!recipe.FERMENTABLES.FERMENTABLE.length">Agregá las maltas para calcular OG y color.</p>
-        <button class="bom-btn bom-btn-ghost bom-ing-add" ng-click="add('grain')"><i class="icon ion-plus"></i> Agregar fermentable</button>
+        <p class="bom-ing-empty" ng-if="!recipe.FERMENTABLES.FERMENTABLE.length">{{'ed.noGrain' | t}}</p>
+        <button class="bom-btn bom-btn-ghost bom-ing-add" ng-click="add('grain')"><i class="icon ion-plus"></i> {{'ed.addGrain' | t}}</button>
       </div>
 
       <!-- Lúpulos -->
       <div class="bom-card">
-        <div class="bom-card-head"><h2>Lúpulos</h2><span class="bom-muted" ng-if="recipe.totalHop">{{grams(recipe.totalHop)}} · {{recipe.CALCIBU}} IBU</span></div>
+        <div class="bom-card-head"><h2>{{'ing.hops' | t}}</h2><span class="bom-muted" ng-if="recipe.totalHop">{{grams(recipe.totalHop)}} · {{recipe.CALCIBU}} IBU</span></div>
         <button class="bom-ing" ng-repeat="h in recipe.HOPS.HOP" ng-click="edit('hop', h)">
-          <span class="bom-ing-body"><strong>{{h.NAME || 'Sin nombre'}}</strong><em>{{join(hopWhen(h), L.hopForm[h.FORM] || h.FORM, h.ALPHA && h.ALPHA + '% AA')}}</em></span>
+          <span class="bom-ing-body"><strong>{{h.NAME || ('ed.noName' | t)}}</strong><em>{{join(hopWhen(h), L.hopForm[h.FORM] || h.FORM, h.ALPHA && h.ALPHA + '% AA')}}</em></span>
           <span class="bom-ing-end" ng-class="{'is-missing': !h.AMOUNT}"><strong>{{grams(h.AMOUNT)}}</strong><em ng-if="h.AMOUNT && h.USE !== 'Dry Hop'">{{hopIBU(h)}} IBU</em></span>
         </button>
-        <p class="bom-ing-empty" ng-if="!recipe.HOPS.HOP.length">Agregá los lúpulos para calcular el IBU.</p>
-        <button class="bom-btn bom-btn-ghost bom-ing-add" ng-click="add('hop')"><i class="icon ion-plus"></i> Agregar lúpulo</button>
+        <p class="bom-ing-empty" ng-if="!recipe.HOPS.HOP.length">{{'ed.noHops' | t}}</p>
+        <button class="bom-btn bom-btn-ghost bom-ing-add" ng-click="add('hop')"><i class="icon ion-plus"></i> {{'ed.addHop' | t}}</button>
       </div>
 
       <!-- Levadura -->
       <div class="bom-card">
-        <div class="bom-card-head"><h2>Levadura</h2></div>
+        <div class="bom-card-head"><h2>{{'ing.yeast' | t}}</h2></div>
         <button class="bom-ing" ng-repeat="y in recipe.YEASTS.YEAST" ng-click="edit('yeast', y)">
-          <span class="bom-ing-body"><strong>{{y.NAME || 'Elegir levadura'}}</strong><em>Atenuación {{y.ATTENUATION || '—'}}%</em></span>
-          <span class="bom-ing-end" ng-class="{'is-missing': !y.AMOUNT}"><strong>{{y.AMOUNT ? y.AMOUNT + ' g' : 'Sin cantidad'}}</strong></span>
+          <span class="bom-ing-body"><strong>{{y.NAME || ('ed.pickYeast' | t)}}</strong><em>{{'ed.attenuation' | t:{n: y.ATTENUATION || '—'} }}</em></span>
+          <span class="bom-ing-end" ng-class="{'is-missing': !y.AMOUNT}"><strong>{{y.AMOUNT ? y.AMOUNT + ' g' : ('ed.noAmount' | t)}}</strong></span>
         </button>
         <div class="bom-yeast" ng-if="yeastNeeded">
-          <span>Recomendado: <strong>{{yeastNeeded}} g</strong><span ng-if="recipe.YEASTS.YEAST[0].packageSize"> ({{yeastNeeded / recipe.YEASTS.YEAST[0].packageSize | numberCeil}} {{yeastNeeded > recipe.YEASTS.YEAST[0].packageSize ? 'sobres' : 'sobre'}} de {{recipe.YEASTS.YEAST[0].packageSize}} g)</span></span>
-          <button class="bom-btn bom-btn-ghost bom-btn-sm" ng-if="recipe.YEASTS.YEAST[0].AMOUNT !== yeastNeeded" ng-click="fixYeast()">Usar</button>
+          <span>{{'ed.recommended' | t}} <strong>{{yeastNeeded}} g</strong><span ng-if="recipe.YEASTS.YEAST[0].packageSize"> ({{'brew.packets' | t:{n: (yeastNeeded / recipe.YEASTS.YEAST[0].packageSize | numberCeil), g: recipe.YEASTS.YEAST[0].packageSize} }})</span></span>
+          <button class="bom-btn bom-btn-ghost bom-btn-sm" ng-if="recipe.YEASTS.YEAST[0].AMOUNT !== yeastNeeded" ng-click="fixYeast()">{{'ed.use' | t}}</button>
         </div>
       </div>
 
       <!-- Otros -->
       <div class="bom-card">
-        <div class="bom-card-head"><h2>Otros</h2></div>
+        <div class="bom-card-head"><h2>{{'ed.others' | t}}</h2></div>
         <button class="bom-ing" ng-repeat="m in recipe.MISCS.MISC" ng-click="edit('misc', m)">
-          <span class="bom-ing-body"><strong>{{m.NAME || 'Sin nombre'}}</strong><em>{{join(L.miscType[m.TYPE] || m.TYPE, L.miscUse[m.USE] || m.USE, m.TIME && m.TIME + ' min')}}</em></span>
+          <span class="bom-ing-body"><strong>{{m.NAME || ('ed.noName' | t)}}</strong><em>{{join(L.miscType[m.TYPE] || m.TYPE, L.miscUse[m.USE] || (m.USE | tv:'raw.use'), m.TIME && m.TIME + ' min')}}</em></span>
           <span class="bom-ing-end" ng-class="{'is-missing': !m.AMOUNT}"><strong>{{grams(m.AMOUNT)}}</strong></span>
         </button>
-        <p class="bom-ing-empty" ng-if="!recipe.MISCS.MISC.length">Clarificantes, especias, sales.</p>
-        <button class="bom-btn bom-btn-ghost bom-ing-add" ng-click="add('misc')"><i class="icon ion-plus"></i> Agregar otro</button>
+        <p class="bom-ing-empty" ng-if="!recipe.MISCS.MISC.length">{{'ed.noOthers' | t}}</p>
+        <button class="bom-btn bom-btn-ghost bom-ing-add" ng-click="add('misc')"><i class="icon ion-plus"></i> {{'ed.addOther' | t}}</button>
       </div>
 
       <!-- Lo que todavía se edita en la web -->
       <div class="bom-card" ng-if="mode === 'edit'">
-        <div class="bom-card-head"><h2>Proceso</h2></div>
-        <p class="bom-text">Macerado, agua, hervido, fermentación y embotellado se editan por ahora en la versión web.</p>
-        <button class="bom-btn bom-btn-ghost" ng-click="openWeb()"><i class="icon ion-ios-world-outline"></i> Edición avanzada</button>
+        <div class="bom-card-head"><h2>{{'ed.process' | t}}</h2></div>
+        <p class="bom-text">{{'ed.processText' | t}}</p>
+        <button class="bom-btn bom-btn-ghost" ng-click="openWeb()"><i class="icon ion-ios-world-outline"></i> {{'ed.advanced' | t}}</button>
       </div>
-      <p class="bom-hint bom-editor-hint" ng-if="mode !== 'edit'">Cuando la guardes vas a poder cargar macerado, agua y fermentación.</p>
+      <p class="bom-hint bom-editor-hint" ng-if="mode !== 'edit'">{{'ed.afterSave' | t}}</p>
 
       <div class="bom-error bom-editor-error" ng-if="ui.error">{{ui.error}}</div>
       <div class="bom-editor-save">
-        <button class="bom-btn bom-btn-primary" ng-click="save()" ng-disabled="ui.saving">Guardar receta</button>
+        <button class="bom-btn bom-btn-primary" ng-click="save()" ng-disabled="ui.saving">{{'ed.saveRecipe' | t}}</button>
       </div>
     </div>
   </ion-content>

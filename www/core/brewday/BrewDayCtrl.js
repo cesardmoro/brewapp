@@ -1,11 +1,11 @@
-app.controller('BrewDayCtrl', function ($scope, $rootScope, $stateParams, $state, $interval, $ionicPopup, BrewDay, Fermentation, BrewMonitor, BrewAlarm) {
+app.controller('BrewDayCtrl', function ($scope, $rootScope, $stateParams, $state, $interval, $ionicPopup, BrewDay, Fermentation, BrewMonitor, BrewAlarm, onLanguageChange) {
 
     var id = $stateParams.recipeId;
     var recipe = Fermentation.cached(id) || JSON.parse(window.localStorage.getItem('recipe-' + id) || 'null') || $rootScope.recipe;
     var N = window.Native.notifications;
 
     if (!recipe) {
-        $ionicPopup.alert({ title: 'Receta no disponible', template: 'Abrí la receta una vez con conexión para poder usarla en el modo cocción.', okText: 'Volver' })
+        $ionicPopup.alert({ title: I18n.t('brew.noRecipeTitle'), template: I18n.t('brew.noRecipeText'), okText: I18n.t('common.back') })
             .then(function () { $state.go('tabs.recipe'); });
         return;
     }
@@ -74,16 +74,16 @@ app.controller('BrewDayCtrl', function ($scope, $rootScope, $stateParams, $state
     }
 
     function statusBody(step, end, now) {
-        var body = 'Termina a las ' + clock(end);
+        var body = I18n.t('brew.endsAt', { h: clock(end) });
         var next = nextAddition(step, end, now);
-        if (next) body += ' · próxima: ' + next.name + ' ' + next.amount.split(' · ')[0] + ' a las ' + clock(end - next.at * 60000);
+        if (next) body += ' · ' + I18n.t('brew.nextAt', { name: next.name + ' ' + next.amount.split(' · ')[0], h: clock(end - next.at * 60000) });
         return body;
     }
 
     function postStatus(idx) {
         var step = $scope.steps[idx], end = $scope.state.timers[step.key];
         if (!end || end <= Date.now()) return;
-        N.status(statusId(idx), '⏱ ' + step.timer.label + ' en curso · ' + recipe.NAME, statusBody(step, end, Date.now()), extra);
+        N.status(statusId(idx), '⏱ ' + I18n.t('brew.timerRunning', { timer: step.timer.label }) + ' · ' + recipe.NAME, statusBody(step, end, Date.now()), extra);
     }
 
     // Una sola vez: explicar el permiso de alarmas exactas antes de que Android lo pida.
@@ -93,10 +93,10 @@ app.controller('BrewDayCtrl', function ($scope, $rootScope, $stateParams, $state
             if (ok || window.localStorage.getItem('exact-asked')) return;
             window.localStorage.setItem('exact-asked', '1');
             return $ionicPopup.confirm({
-                title: 'Avisos a tiempo',
-                template: 'Para que los avisos de lúpulo y fin de timer lleguen al minuto exacto, activá <b>Alarmas y recordatorios</b> para Brew-o-Matic en la próxima pantalla. Si no, Android los puede demorar unos minutos.',
-                cancelText: 'Ahora no',
-                okText: 'Activar'
+                title: I18n.t('perm.exactTitle'),
+                template: I18n.t('perm.exactText'),
+                cancelText: I18n.t('perm.notNow'),
+                okText: I18n.t('perm.enable')
             }).then(function (go) { if (go) return N.openExactSettings(); });
         });
     }
@@ -117,11 +117,11 @@ app.controller('BrewDayCtrl', function ($scope, $rootScope, $stateParams, $state
         tick();
 
         ensureExact().then(function () {
-            var items = [{ id: notifId(idx), title: recipe.NAME + ': terminó ' + step.timer.label.toLowerCase(), body: 'Pasá al siguiente paso.', at: new Date(end), extra: extra }];
+            var items = [{ id: notifId(idx), title: I18n.t('brew.timerDone', { name: recipe.NAME, timer: step.timer.label.toLowerCase() }), body: I18n.t('alarm.next'), at: new Date(end), extra: extra }];
             (step.additions || []).forEach(function (a, k) {
                 var at = end - a.at * 60000;
                 if (at > Date.now() + 5000) {
-                    items.push({ id: notifId(idx, k + 1), title: 'Agregá ' + a.name + ' · ' + a.amount.split(' · ')[0], body: a.kind + ' · quedan ' + a.at + ' min de hervor', at: new Date(at), extra: extra });
+                    items.push({ id: notifId(idx, k + 1), title: I18n.t('alarm.add', { name: a.name }) + ' · ' + a.amount.split(' · ')[0], body: a.kind + ' · ' + I18n.t('brew.boilLeft', { n: a.at }), at: new Date(at), extra: extra });
                 }
             });
             N.scheduleMany(items);
@@ -161,7 +161,7 @@ app.controller('BrewDayCtrl', function ($scope, $rootScope, $stateParams, $state
                 if (lastNext[idx] !== undefined && lastNext[idx] !== key) postStatus(idx);
                 lastNext[idx] = key;
             }
-            $scope.running.push({ idx: idx, label: s.timer.label, icon: s.icon, done: done, left: done ? '¡Listo!' : fmt(end - now), current: idx === $scope.state.step });
+            $scope.running.push({ idx: idx, label: s.timer.label, icon: s.icon, done: done, left: done ? I18n.t('common.ready') : fmt(end - now), current: idx === $scope.state.step });
         });
 
         var end = step && $scope.state.timers[step.key];
@@ -181,7 +181,7 @@ app.controller('BrewDayCtrl', function ($scope, $rootScope, $stateParams, $state
                 step.additions.forEach(function (a) {
                     a.due = minsLeft <= a.at;
                     a.clock = clock(end - a.at * 60000);
-                    a.inLabel = a.due ? (a.at - minsLeft < 1 ? '¡Ahora!' : 'Hecho') : 'en ' + fmt((minsLeft - a.at) * 60000);
+                    a.inLabel = a.due ? (a.at - minsLeft < 1 ? I18n.t('alarm.now') : I18n.t('brew.added')) : I18n.t('brew.inTime', { t: fmt((minsLeft - a.at) * 60000) });
                 });
                 var nx = nextAddition(step, end, now);
                 $scope.view.next = nx ? { name: nx.name, amount: nx.amount.split(' · ')[0], inLabel: fmt((minsLeft - nx.at) * 60000), clock: nx.clock } : null;
@@ -210,9 +210,9 @@ app.controller('BrewDayCtrl', function ($scope, $rootScope, $stateParams, $state
             N.requestDisplay().then(function (r) {
                 if (r.display !== 'granted') {
                     $ionicPopup.alert({
-                        title: 'Notificaciones desactivadas',
-                        template: 'Activalas desde <b>Ajustes › Apps › Brew-o-Matic › Notificaciones</b>. Sin ellas no te podemos avisar con la app cerrada.',
-                        okText: 'Entendido'
+                        title: I18n.t('perm.offTitle'),
+                        template: I18n.t('perm.offText'),
+                        okText: I18n.t('common.ok')
                     });
                 }
                 checkPerm();
@@ -241,10 +241,10 @@ app.controller('BrewDayCtrl', function ($scope, $rootScope, $stateParams, $state
 
     $scope.finish = function () {
         $ionicPopup.confirm({
-            title: '¡Cocción terminada!',
-            template: '¿Cerramos el modo cocción? Se borra el progreso guardado de esta sesión.',
-            cancelText: 'Seguir acá',
-            okText: 'Terminar'
+            title: I18n.t('brew.finishTitle'),
+            template: I18n.t('brew.finishText'),
+            cancelText: I18n.t('brew.stay'),
+            okText: I18n.t('brew.finish')
         }).then(function (ok) {
             if (!ok) return;
             cancelAll();
@@ -255,7 +255,7 @@ app.controller('BrewDayCtrl', function ($scope, $rootScope, $stateParams, $state
     };
 
     $scope.reset = function () {
-        $ionicPopup.confirm({ title: 'Reiniciar', template: '¿Empezamos la cocción de cero?', cancelText: 'No', okText: 'Reiniciar' })
+        $ionicPopup.confirm({ title: I18n.t('brew.reset'), template: I18n.t('brew.resetText'), cancelText: I18n.t('common.no'), okText: I18n.t('brew.reset') })
             .then(function (ok) {
                 if (!ok) return;
                 cancelAll();
@@ -268,6 +268,9 @@ app.controller('BrewDayCtrl', function ($scope, $rootScope, $stateParams, $state
                 tick();
             });
     };
+
+    // Los pasos llevan los textos armados: se rearman en el idioma nuevo (los timers y los tildes se guardan aparte).
+    onLanguageChange($scope, function () { $scope.steps = BrewDay.build(recipe); tick(); });
 
     tick();
 });

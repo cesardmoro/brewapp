@@ -26,6 +26,7 @@ var imports = [
                 "common/alerts.factory.js",
                 "common/responsive.factory.js",
                 "ionicApp.js",
+                "common/language.js",
                 "common/fermentation.service.js",
                 "common/chart.directive.js",
                 "common/brewday.service.js",

@@ -1,4 +1,4 @@
- <ion-view title="{{title}}">
+ <ion-view title="{{title | t}}">
  
   <ion-nav-buttons side="right">
   <button class="button" ng-click="updateRecipes()">
@@ -12,35 +12,35 @@
 
 
     <i class="icon ion-ios-search placeholder-icon"></i>
-    <input ng-model="search" type="search" placeholder="Buscar">
+    <input ng-model="search" type="search" placeholder="{{'common.search' | t}}">
   </label>
   <button ng-click="search=''" class="button button-clear button-assertive">
-    Cancelar
+    {{'common.cancel' | t}}
     </button> 
 </div>
 <div class="bom-offline-card" ng-if="recipes.length && !colaborate">
   <div>
-    <strong>{{offlineCount(recipes)}} de {{recipes.length}}</strong> recetas disponibles sin conexión
+    <strong>{{'list.available' | t:{done: offlineCount(recipes), total: recipes.length} }}</strong> {{'list.availableText' | t}}
   </div>
   <button class="bom-btn bom-btn-ghost bom-btn-sm" ng-if="offlineCount(recipes) < recipes.length" ng-click="downloadAllRecipes(recipes)" ng-disabled="isOffline">
-    <i class="icon ion-ios-cloud-download-outline"></i> Descargar
+    <i class="icon ion-ios-cloud-download-outline"></i> {{'list.download' | t}}
   </button>
   <i class="icon ion-checkmark-circled bom-ok-icon" ng-if="offlineCount(recipes) === recipes.length"></i>
 </div>
 <label class="item item-input item-select">
-    <div class="input-label">
-      Orden 
+    <div class="input-label" aria-label="{{'list.order' | t}}">
+      {{'list.order' | t}} 
     </div>
     <select ng-model="order" ng-init="order='-modificationDate'">
-      <option value="NAME">Nombre</option> 
-      <option value="-code">Código</option>
-      <option  value="-modificationDate">Fecha de modificación</option> 
-      <option value="-download_date">Fecha de descarga</option>
+      <option value="NAME">{{'list.name' | t}}</option> 
+      <option value="-code">{{'list.code' | t}}</option>
+      <option  value="-modificationDate">{{'list.modified' | t}}</option> 
+      <option value="-download_date">{{'list.downloaded' | t}}</option>
     </select>
   </label>
   <ion-list can-swipe=false ng-if="!recipes">
       <ion-item> 
-          <a ng-click="updateRecipes()">No tienes recetas - Pulsa aqui para sincronizar</a>
+          <a ng-click="updateRecipes()">{{'list.none' | t}}</a>
 
       </ion-item> 
   </ion-list>
@@ -53,7 +53,7 @@
           <div class="col"><div class="item-name">{{recipe.NAME}}</div></div>
         </div>
         <div class="row">   
-          <div class="col"><div class="description-item" ng-if="recipe.code"> <label>Codigo: </label><span>{{recipe.code}}</span></div></div>
+          <div class="col"><div class="description-item" ng-if="recipe.code"> <label>{{'list.codeLabel' | t}} </label><span>{{recipe.code}}</span></div></div>
         </div> 
        <div class="row">
         <div class="col"> 
@@ -79,7 +79,7 @@
         </div--> 
 
         <div class="row">   
-          <div class="col"><div class="download" ng-class="(recipe.download_date) ? 'positive' : 'assertive' ">{{(recipe.download_date) ? 'Ultima vez descargada: '+ (recipe.download_date| date:'dd/MM H:mm') : 'No disponible sin conexión'}}</div></div>
+          <div class="col"><div class="download" ng-class="(recipe.download_date) ? 'positive' : 'assertive' ">{{(recipe.download_date) ? ('list.lastDownload' | t) + ' ' + (recipe.download_date| date:('fmt.download' | t)) : ('list.notOffline' | t)}}</div></div>
         </div>
 
       <ion-option-button class="button-positive"

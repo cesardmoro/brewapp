@@ -1,37 +1,41 @@
-<ion-view title="Completá tu registro" hide-nav-bar="true" class="bom-login">
+<ion-view title="{{'register.title' | t}}" hide-nav-bar="true" class="bom-login">
   <ion-content scroll="true">
+    <label class="bom-language bom-language-login">
+      <i class="icon ion-ios-world-outline"></i>
+      <select ng-model="$root.language" ng-options="l.code as l.name for l in languages" ng-change="setLanguage($root.language)" aria-label="{{'menu.language' | t}}"></select>
+    </label>
     <div class="bom-login-hero">
       <img src="images/logo.jpg" alt="" class="bom-login-logo">
-      <h1>¡Ya casi estás{{firstName ? ', ' + firstName : ''}}!</h1>
-      <p>Creá una contraseña para tu cuenta.</p>
+      <h1>{{'register.hello' | t:{name: firstName ? ', ' + firstName : ''} }}</h1>
+      <p>{{'register.intro' | t}}</p>
     </div>
 
     <div class="bom-card">
-      <p class="bom-note bom-note-top">Pronto el acceso con Google va a dejar de estar disponible. Con tu email y esta contraseña vas a poder seguir entrando a tus recetas.</p>
+      <p class="bom-note bom-note-top">{{'register.note' | t}}</p>
 
       <form ng-submit="submit()" novalidate>
         <label class="bom-field" ng-if="!needsEmail">
-          <span>Email</span>
+          <span>{{'login.email' | t}}</span>
           <input type="email" ng-value="user.email" readonly class="bom-readonly">
         </label>
         <label class="bom-field" ng-if="needsEmail">
-          <span>Email</span>
-          <input type="email" ng-model="form.email" autocomplete="username" autocapitalize="off" inputmode="email" placeholder="tu@email.com">
+          <span>{{'login.email' | t}}</span>
+          <input type="email" ng-model="form.email" autocomplete="username" autocapitalize="off" inputmode="email" placeholder="{{'login.emailHint' | t}}">
         </label>
         <label class="bom-field">
-          <span>Contraseña</span>
-          <input type="password" ng-model="form.password" autocomplete="new-password" placeholder="Mínimo 6 caracteres">
+          <span>{{'login.password' | t}}</span>
+          <input type="password" ng-model="form.password" autocomplete="new-password" placeholder="{{'register.min' | t}}">
         </label>
-        <p class="bom-field-hint" ng-if="tooShort()">Mínimo 6 caracteres.</p>
+        <p class="bom-field-hint" ng-if="tooShort()">{{'register.minDot' | t}}</p>
         <label class="bom-field">
-          <span>Repetí la contraseña</span>
-          <input type="password" ng-model="form.confirm" autocomplete="new-password" placeholder="Otra vez">
+          <span>{{'register.repeat' | t}}</span>
+          <input type="password" ng-model="form.confirm" autocomplete="new-password" placeholder="{{'register.again' | t}}">
         </label>
-        <p class="bom-field-hint is-error" ng-if="mismatch()">Las contraseñas no coinciden</p>
+        <p class="bom-field-hint is-error" ng-if="mismatch()">{{'register.mismatch' | t}}</p>
         <p class="bom-error" ng-if="error" role="alert">{{error}}</p>
-        <button type="submit" class="bom-btn bom-btn-primary">Crear contraseña y entrar</button>
+        <button type="submit" class="bom-btn bom-btn-primary">{{'register.submit' | t}}</button>
       </form>
-      <p class="bom-hint bom-center"><a href="" ng-click="logout()">Salir</a></p>
+      <p class="bom-hint bom-center"><a href="" ng-click="logout()">{{'register.exit' | t}}</a></p>
     </div>
   </ion-content>
 </ion-view>

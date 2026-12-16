@@ -1,9 +1,9 @@
-<ion-view title="Densímetro">
+<ion-view title="{{'calc.hydro' | t}}">
 <ion-content class="has-header">
 <div class="item-list">
     <div class="item item-input">
         <div class="row">
-            <div class="col">  <label class="control-label">Densidad</label></div>
+            <div class="col">  <label class="control-label">{{'calc.gravity' | t}}</label></div>
             <div class="col"> 
                 <input type="number" step="0.001" ng-model="hydrometer.gravity" class="form-control input-sm"/>
 
@@ -21,7 +21,7 @@
     </div>  
      <div class="item item-input">
         <div class="row">
-            <div class="col">  <label class="control-label">Tº Medicion Max 70°</label></div>
+            <div class="col">  <label class="control-label">{{'calc.readTemp' | t}}</label></div>
             <div class="col">  
                     <input type="number" ng-model="hydrometer.reading" class="form-control input-sm"/>
 
@@ -30,7 +30,7 @@
     </div>  
      <div class="item item-input">
         <div class="row">
-            <div class="col">  <label class="control-label">Tº Calibracion</label></div>
+            <div class="col">  <label class="control-label">{{'calc.calTemp' | t}}</label></div>
             <div class="col"> 
                     <input type="number" ng-model="hydrometer.calibration" class="form-control input-sm"/>
             </div>
@@ -38,7 +38,7 @@
     </div>  
      <div class="item item-input">
         <div class="row">
-            <div class="col"> <label class="col-sm-4 control-label" title="valor ajustado">Valor</label></div>
+            <div class="col"> <label class="col-sm-4 control-label" title="{{'calc.adjusted' | t}}">{{'calc.value' | t}}</label></div>
             <div class="col"> 
                 <input type="text" disabled="disabled"  ng-model="hydrometer.value" class="gt-calculated form-control input-sm"/>
             </div>
@@ -46,7 +46,7 @@
     </div>  
      <div class="item item-input">
         <div class="row">
-            <div class="col"> <label class="col-sm-4 control-label" title="valor ajustado">Valor Plato</label></div>
+            <div class="col"> <label class="col-sm-4 control-label" title="{{'calc.adjusted' | t}}">{{'calc.valueP' | t}}</label></div>
             <div class="col"> 
                 <input type="text" disabled="disabled" ng-model="hydrometer.valueP" class="gt-calculated form-control input-sm"/>
             </div>

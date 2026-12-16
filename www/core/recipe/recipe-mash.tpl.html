@@ -2,19 +2,19 @@
 <ion-content class="has-header">
 
 <div class="list">
-    <div class="item item-divider">Empaste</div>
+    <div class="item item-divider">{{'mash.doughIn' | t}}</div>
     <div class="item">
         <div class="row">
             <div class="col">
-                Batch: 
+                {{'mash.batch' | t}} 
             </div>
             <div class="col">
-                {{recipe.BATCH_SIZE}} Lts
+                {{recipe.BATCH_SIZE}} {{'unit.l' | t}}
             </div>
         </div>
         <div class="row">
             <div class="col">
-                 Primer Mosto:
+                 {{'mash.firstRun' | t}}
             </div>
             <div class="col">
                 <span class="form-control input-sm" id="firstRun"
@@ -24,16 +24,16 @@
         <div class="row">
 
             <div class="col">
-               Agua total
+               {{'mash.totalWater' | t}}
             </div>
             <div class="col">
                  <span class="form-control input-sm" id="totalWater"
-                                  ng-bind="round1(totalWater()) + ' Lts'" />
+                                  ng-bind="round1(totalWater()) + ' ' + ('unit.l' | t)" />
             </div>
         </div>
         <div class="row">
             <div class="col">
-                pH Deseado: 
+                {{'mash.ph' | t}} 
             </div>
             <div class="col"><input type="number" step="0.01" class="form-control input-sm gt-preset" id="phMash" ng-model="recipe.MashDesiredPH" />
             </div>
@@ -41,7 +41,7 @@
         <div class="row">
             <div class="col">
                
-                 Total Granos:  
+                 {{'mash.totalGrain' | t}}  
             </div>
             <div class="col">
                
@@ -50,7 +50,7 @@
         </div>
         <div class="row">
             <div class="col">
-                 Temp granos (Cº):
+                 {{'mash.grainTemp' | t}}
                 
             </div>
             <div class="col">
@@ -60,7 +60,7 @@
         </div>
         <div class="row">
             <div class="col">
-               Agua inicial (L):               
+               {{'mash.strike' | t}}               
             </div>
             <div class="col">
                <input ng-change="recipe.WatertoGrainRatio=round1(recipe.StrikeWater/recipe.totalAmountMash)"
@@ -71,7 +71,7 @@
         </div>
         <div class="row">
             <div class="col">
-              Empaste (L/Kg):
+              {{'mash.ratio' | t}}
             </div>
             <div class="col">
                <input ng-change="recipe.StrikeWater=round1(recipe.WatertoGrainRatio*recipe.totalAmountMash)" type="number" class="form-control input-sm" id="watertoGrainRatio" step="0.1" ng-model="recipe.WatertoGrainRatio" />
@@ -79,7 +79,7 @@
         </div>
         <div class="row">
             <div class="col">
-             T. Macerado:
+             {{'mash.temp' | t}}
             </div>
             <div class="col">
               <input type="number" class="form-control input-sm" id="initMashTemp" ng-model="recipe.mashTemp" />
@@ -87,7 +87,7 @@
         </div>
         <div class="row">
             <div class="col">
-             T. Agua Inicial:
+             {{'mash.strikeTemp' | t}}
             </div>
             <div class="col">
                <span class="form-control input-sm" id="tempStrikeWater"  >
@@ -97,7 +97,7 @@
         </div>
         <div class="row">
             <div class="col">
-             Perdida (ºC):
+             {{'mash.loss' | t}}
             </div>
             <div class="col">
               <input type="number" class="form-control input-sm gt-preset" id="lossMashTemp" ng-model="recipe.lossMashTemp" />
@@ -105,51 +105,51 @@
         </div>
         <div class="row">
             <div class="col">
-             Volumen Total:
+             {{'mash.volume' | t}}
             </div>
             <div class="col">
-              <span class="form-control input-sm" id="mashVolume" title="Valor Aproximado que ocupa la malta mas el agua en el macerador">
-                            {{BrewCalc.initialMashVolume(recipe.StrikeWater,recipe.totalAmountMash)|number:1}} Lts
+              <span class="form-control input-sm" id="mashVolume" title="{{'mash.volumeInfo' | t}}">
+                            {{BrewCalc.initialMashVolume(recipe.StrikeWater,recipe.totalAmountMash)|number:1}} {{'unit.l' | t}}
                         </span>
 
             </div>
         </div>
         <div class="row">
             <div class="col">
-            Tiempo agua (min):
+            {{'mash.waterTime' | t}}
             </div>
             <div class="col">
                  <input type="number" class="form-control input-sm gt-preset" ng-model="recipe.timeWaterMash" />
             </div>
         </div>
     </div>
-    <div class="item item-divider">Escalones</div>
+    <div class="item item-divider">{{'mash.steps' | t}}</div>
     <div class="item"  ng-hide="recipe.MASH.MASH_STEPS.MASH_STEP.length!=0">
         <div class="row">
             <div class="col">
                 <div class="alert alert-info">
-                    No ha creado ningun escalon.
-                    <a href="" ng-click="addMashStep()" class="alert-link">Agrega el primero!</a>
+                    {{'mash.noSteps' | t}}
+                    <a href="" ng-click="addMashStep()" class="alert-link">{{'mash.addFirst' | t}}</a>
                 </div>
             </div>
         </div>
     </div>
     <div class="item"  ng-repeat="STEP in recipe.MASH.MASH_STEPS.MASH_STEP" ng-show="recipe.MASH.MASH_STEPS.MASH_STEP.length!=0">
-        <div style="cursor: pointer" ng-init="STEP.compact=true" ng-show="STEP.compact" ng-click="STEP.compact=!STEP.compact" title="Expandir los datos del escalon"> 
+        <div style="cursor: pointer" ng-init="STEP.compact=true" ng-show="STEP.compact" ng-click="STEP.compact=!STEP.compact" title="{{'mash.expand' | t}}"> 
             <div class="row">
                 <div class="col">
                      {{BrewHelper.pad(moment($index),2)}} min -
-                     <strong style="width: 10em">{{ STEP.NAME||'(click para editar)' }}:</strong>
+                     <strong style="width: 10em">{{ STEP.NAME||('mash.clickEdit' | t) }}:</strong>
                     {{ STEP.STEP_TEMP }}ºC  
-                        <span ng-hide="STEP.STEP_TEMP == STEP.END_TEMP">a {{ STEP.END_TEMP }}ºC</span>
+                        <span ng-hide="STEP.STEP_TEMP == STEP.END_TEMP">{{'mash.toTemp' | t:{temp: STEP.END_TEMP} }}</span>
                     - {{ STEP.STEP_TIME }} min              
                 </div>
             </div>
              <div class="row">
                 <div class="col">
                     <span ng-show="stepAction(STEP)">{{ stepAction(STEP) }}</span>
-                    <span ng-show="STEP.recirculate">- Recirculando -</span>
-                    ({{ calculateVolume($index) | number:1 }} Lts)
+                    <span ng-show="STEP.recirculate">{{'mash.recirculating' | t}}</span>
+                    ({{ calculateVolume($index) | number:1 }} {{'unit.l' | t}})
                 </div>            
             </div>    
         </div>    
@@ -159,7 +159,7 @@
             <div class="row">
                 <div class="col">
                    <input ng-focus="onFocus=true"
-                                       title="Haga click para editar el titulo"
+                                       title="{{'mash.titleInfo' | t}}"
                                        ng-blur="onFocus=false;updateChart();"
                                        id="step_title"
                                        style="padding-left: 5px;margin-left: -5px;margin-bottom: 1em"
@@ -167,42 +167,42 @@
                                        class="form-control gt-fermentation-stage-title"
                                        type="text"
                                        ng-model="STEP.NAME"
-                                       placeholder="(Clic para ingresar un titulo)"/>
+                                       placeholder="{{'mash.titleHint' | t}}"/>
                 </div> 
             </div>
                  
                             
             <div class="row">
                 <div class="col">
-                    <label for="temp">Temp (Cº): </label>
+                    <label for="temp">{{'mash.stepTemp' | t}} </label>
                 </div>
                 <div class="col">
-                    <input ng-change="addWaterVol(STEP,$index)" id="temp" ng-blur="updateChart();" class="form-control input-sm" type="number" ng-model="STEP.STEP_TEMP" placeholder="Temperatura"/>
+                    <input ng-change="addWaterVol(STEP,$index)" id="temp" ng-blur="updateChart();" class="form-control input-sm" type="number" ng-model="STEP.STEP_TEMP" placeholder="{{'brew.temp' | t}}"/>
                 </div>
             </div>
             <div class="row">
                 <div class="col">
-                    <label for="temp_fin">Final (Cº): 
+                    <label for="temp_fin">{{'mash.endTemp' | t}} 
                     </label>
                 </div>
                 <div class="col">
-                    <input ng-change="addWaterVol(STEP,$index)" id="temp_fin" ng-blur="updateChart();" class="form-control input-sm" type="number" ng-model="STEP.END_TEMP" placeholder="Temperatura Final"/>
+                    <input ng-change="addWaterVol(STEP,$index)" id="temp_fin" ng-blur="updateChart();" class="form-control input-sm" type="number" ng-model="STEP.END_TEMP" placeholder="{{'mash.endTempHint' | t}}"/>
                 </div>
             </div>
             <div class="row">
                 <div class="col">
-                    <label for="temp_fin">Duracion (min): 
+                    <label for="temp_fin">{{'mash.stepTime' | t}} 
                     </label>
                 </div>
                 <div class="col">
-                     <input id="duration" ng-blur="updateChart();" class="form-control input-sm" type="number" ng-model="STEP.STEP_TIME" placeholder="Duracion"/></label>
+                     <input id="duration" ng-blur="updateChart();" class="form-control input-sm" type="number" ng-model="STEP.STEP_TIME" placeholder="{{'mash.duration' | t}}"/></label>
                 </div>
             </div>
             <div class="row">
                 <div class="col">
-                    <label title="Volumen final del escalon (malta+agua)" for="finalVol">Vol. final (Lts): </label>
+                    <label title="{{'mash.finalVolInfo' | t}}" for="finalVol">{{'mash.finalVol' | t}} </label>
                     <span class="form-control input-sm" >
-                        {{ calculateVolume($index) | number:1 }} Lts
+                        {{ calculateVolume($index) | number:1 }} {{'unit.l' | t}}
                     </span>
                 </div>
             </div>
@@ -211,43 +211,43 @@
                     <div class="checkbox ctm-check">
                     <label>
                         <input ng-change="updateChart()" type="checkbox" ng-model="STEP.recirculate" />
-                        Recircula?
+                        {{'mash.recirc' | t}}
                     </label>
                     </div> 
                 </div>
             </div>
             <div class="row">
                 <div class="col">
-                    <label>Modo: </label>
+                    <label>{{'mash.mode' | t}} </label>
                 </div>
                  <div class="col">
                     <select class="form-control input-sm" ng-change="changeAction(STEP, actionValue)" ng-model="actionValue" ng-init="actionValue=initActionValue(STEP)">
-                        <option value="0">(Sin accion)</option>
-                        <option value="1">Agregar Agua</option>
-                        <option value="2">Decoccion</option>
+                        <option value="0">{{'mash.noAction' | t}}</option>
+                        <option value="1">{{'mash.addWater' | t}}</option>
+                        <option value="2">{{'mash.decoction' | t}}</option>
                     </select>
                 </div>
             </div>
             <div class="row">
                 <div class="col">
-                    <strong ng-show="STEP.infuse" >Agregar agua</strong>
-                    <strong ng-show="STEP.decoction" >Decoccion</strong>
+                    <strong ng-show="STEP.infuse" >{{'mash.addWater2' | t}}</strong>
+                    <strong ng-show="STEP.decoction" >{{'mash.decoction' | t}}</strong>
                 </div>
             </div>
             <div class="row">
                 
                 <div class="col">
-                    <label ng-show="STEP.infuse||STEP.decoction" >Volumen: </label>
+                    <label ng-show="STEP.infuse||STEP.decoction" >{{'mash.vol' | t}} </label>
                 </div>
                 <div class="col">
-                    <input id="infuse_amount{{$index}}" ng-show="STEP.infuse" ng-blur="updateChart();" class="form-control input-sm" type="number" ng-model="STEP.INFUSE_AMOUNT" placeholder="(Litros)"/>
-                    <input ng-show="STEP.decoction" ng-blur="updateChart();" class="form-control input-sm" type="number" ng-model="STEP.DECOCTION_AMT" placeholder="(Litros)"/>
+                    <input id="infuse_amount{{$index}}" ng-show="STEP.infuse" ng-blur="updateChart();" class="form-control input-sm" type="number" ng-model="STEP.INFUSE_AMOUNT" placeholder="{{'mash.litersHint' | t}}"/>
+                    <input ng-show="STEP.decoction" ng-blur="updateChart();" class="form-control input-sm" type="number" ng-model="STEP.DECOCTION_AMT" placeholder="{{'mash.litersHint' | t}}"/>
                     
                 </div>
             </div>
             <div class="row">
                 <div class="col">
-                    <label ng-show="STEP.infuse" for="INFUSE_TEMP">Temp (Cº):</label>
+                    <label ng-show="STEP.infuse" for="INFUSE_TEMP">{{'mash.stepTemp' | t}}</label>
                 </div>
                 <div class="col">
                     <input ng-change="addWaterVol(STEP,$index)" id="INFUSE_TEMP" ng-show="STEP.infuse" ng-blur="updateChart();" class="form-control input-sm" type="number" ng-model="STEP.INFUSE_TEMP" placeholder="(C°)"/>
@@ -263,7 +263,7 @@
 
                 <div class="col">
                    <button ng-click="STEP.compact=!STEP.compact"
-                                        title="Colapsar los datos del escalon"
+                                        title="{{'mash.collapse' | t}}"
                                         type="button"   
                                         class="button button-balanced ion-chevron-up pull-right"></button>
                 </div> 
@@ -273,24 +273,24 @@
     </div>
     <div class="item">
         <button type="button button-positive" ng-click="addMashStep()" class="button button-positive pull-right">
-            <span class="glyphicon glyphicon-plus"></span> Agregar Escalon
+            <span class="glyphicon glyphicon-plus"></span> {{'mash.addStep' | t}}
         </button>
     </div>  
     <div class="item">
         <div class="col">
-            <strong>Duracion Total: </strong>{{totalTime()}} minutos
+            <strong>{{'mash.totalTime' | t}} </strong>{{'mash.minutes' | t:{n: totalTime()} }}
         </div>
     </div>  
     <div class="item">
         <div class="col">
-              <strong>Litros agregados: </strong>{{BrewCalc.actualMashVolume(recipe.MASH.MASH_STEPS.MASH_STEP.length-1,0,recipe.MASH.MASH_STEPS.MASH_STEP)|number:1}} Litros
+              <strong>{{'mash.added' | t}} </strong>{{BrewCalc.actualMashVolume(recipe.MASH.MASH_STEPS.MASH_STEP.length-1,0,recipe.MASH.MASH_STEPS.MASH_STEP)|number:1}} {{'calc.liters' | t}}
         </div>
     </div>  
-    <div class="item item-divider">Lavado</div>
+    <div class="item item-divider">{{'brew.sparge' | t}}</div>
     
     <div class="item">
         <div class="row">
-            <div class="col">Temperatura</div>
+            <div class="col">{{'brew.temp' | t}}</div>
             <div class="col"> 
                 <input type="number"  class="form-control input-sm" id="spargeTempDesired" step="0.1" ng-model="recipe.SpargeTempDesired" />
             </div>
@@ -298,20 +298,20 @@
     </div>  
     <div class="item">
         <div class="row">
-            <div class="col">pH Deseado</div>
+            <div class="col">{{'mash.phPlain' | t}}</div>
             <div class="col"><input type="number"  class="form-control input-sm gt-preset" id="spargeWhaterDesiredPH" step="0.01" ng-model="recipe.SpargeWhaterDesiredPH" /></div>
         </div>
     </div>  
     <div class="item">
         <div class="row">
-            <div class="col">Agua</div>
+            <div class="col">{{'ing.water' | t}}</div>
             <div class="col"> <span class="form-control input-sm" id="spargeWater"
-                              ng-bind="round1(spargeWater()) + ' Lts'" /></div>
+                              ng-bind="round1(spargeWater()) + ' ' + ('unit.l' | t)" /></div>
         </div>
     </div>  
     <div class="item">
         <div class="row">
-            <div class="col">Espacio Muerto</div>
+            <div class="col">{{'mash.dead' | t}}</div>
             <div class="col">             
                        <input type="number"  class="form-control input-sm gt-preset" id="spargeDeadSpace" step="0.1" ng-model="recipe.SpargeDeadSpace" />
             </div>
@@ -319,7 +319,7 @@
     </div>  
     <div class="item">
         <div class="row">
-            <div class="col">Absorcion (L/Kg)</div>
+            <div class="col">{{'mash.absorb' | t}}</div>
             <div class="col">    
                  <input type="number"  class="form-control input-sm gt-preset" id="grainAbsorbtion" step="0.1" ng-model="recipe.GrainAbsorbtion" />
             </div>
@@ -327,7 +327,7 @@
     </div>  
     <div class="item">
         <div class="row">
-            <div class="col">Duracion</div>
+            <div class="col">{{'mash.duration' | t}}</div>
             <div class="col">                  
                   <input type="number" class="form-control input-sm gt-preset" step="1" ng-model="recipe.spargeDuration" />
             </div>

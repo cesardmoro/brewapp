@@ -2,11 +2,11 @@
  * Editor de recetas dentro de la app: crear, editar y clonar.
  * Los cálculos y el guardado están en core/common/recipe-editor.service.js.
  *
- * Todo cambio se guarda como borrador en el teléfono; recién con "Guardar" va al servidor.
+ * Todo cambio se guarda como borrador en el teléfono; recién con I18n.t('common.save') va al servidor.
  * Macerado, agua, hervido, fermentación y embotellado todavía se editan en la web (tabs.recipeEditWeb).
  */
 app.controller('RecipeEditorCtrl', function ($scope, $rootScope, $state, $stateParams, $timeout, $q, $ionicModal, $ionicPopup, $ionicActionSheet,
-                                             $ionicLoading, $ionicHistory, FermentableUses, HopUse, HopForm, MiscType, MiscUse, PitchRate, State, RecipeEditor) {
+                                             $ionicLoading, $ionicHistory, FermentableUses, HopUse, HopForm, MiscType, MiscUse, PitchRate, State, RecipeEditor, onLanguageChange) {
     var E = RecipeEditor;
     var mode = { 'tabs.newRecipe': 'new', 'tabs.recipeClone': 'clone' }[$state.current.name] || 'edit';
     var id = $stateParams.recipeId;
@@ -14,29 +14,34 @@ app.controller('RecipeEditorCtrl', function ($scope, $rootScope, $state, $stateP
     var original = null;      // lo que había antes de editar, para poder descartar
     var leaving = false, writeTimer = null, styles = [];
 
-    $scope.title = { 'new': 'Nueva receta', clone: 'Clonar receta', edit: 'Editar receta' }[mode];
+    $scope.title = { 'new': 'ed.new', clone: 'ed.clone', edit: 'ed.edit' }[mode]; // clave del texto
     $scope.mode = mode;
     $scope.ui = { recovered: false, offline: false, saving: false, error: null };
     $scope.keepsOG = E.keepsOG;
-    $scope.states = State.query();
 
-    $scope.L = {
-        grainUse: { 'Mash': 'Macerado', 'Recirculating': 'Recirculado', 'Boil': 'Hervor', 'Fermentation': 'Fermentación' },
-        hopUse: { 'Boil': 'Hervor', 'First Wort': 'Primer mosto', 'Dry Hop': 'Dry hop', 'Aroma': 'Aroma / whirlpool', 'Mash': 'Macerado' },
-        hopForm: { 'Pellet': 'Pellet', 'Whole Leaf': 'Flor', 'Plug': 'Plug' },
-        miscType: { 'Fining': 'Clarificante', 'Water Agent': 'Corrector de agua', 'Spice': 'Especia', 'Other': 'Otro', 'Herb': 'Hierba', 'Flavor': 'Saborizante' },
-        miscUse: { 'Boil': 'Hervor', 'Mash': 'Macerado', 'Secondary': 'Fermentación' }
-    };
-    function options(values, labels) { return values.map(function (v) { return { value: v, label: labels[v] || v }; }); }
     function names(list) { return list.map(function (x) { return x.name; }); }
-    $scope.opts = {
-        grainUse: options(names(FermentableUses.query()), $scope.L.grainUse),
-        hopUse: options(names(HopUse.query()), $scope.L.hopUse),
-        hopForm: options(names(HopForm.query()), $scope.L.hopForm),
-        miscType: options(MiscType.query(), $scope.L.miscType),
-        miscUse: options(MiscUse.query(), $scope.L.miscUse),
-        pitchRate: PitchRate.query()
-    };
+    // Arma { valor guardado: texto } para mostrar. El valor es el de la receta y no se traduce.
+    function labels(group, values) {
+        var out = {};
+        values.forEach(function (v) { out[v] = I18n.value(group, v); });
+        return out;
+    }
+    function options(texts, values) { return values.map(function (v) { return { value: v, label: texts[v] }; }); }
+    function buildLabels() {
+        var grainUse = names(FermentableUses.query()), hopUse = names(HopUse.query()), hopForm = names(HopForm.query());
+        var L = $scope.L = {
+            grainUse: labels('ed.grainUse', grainUse), hopUse: labels('ed.hopUse', hopUse), hopForm: labels('ed.hopForm', hopForm),
+            miscType: labels('ed.miscType', MiscType.query()), miscUse: labels('ed.miscUse', MiscUse.query())
+        };
+        $scope.opts = {
+            grainUse: options(L.grainUse, grainUse), hopUse: options(L.hopUse, hopUse), hopForm: options(L.hopForm, hopForm),
+            miscType: options(L.miscType, MiscType.query()), miscUse: options(L.miscUse, MiscUse.query()),
+            pitchRate: PitchRate.query().map(function (p) { return { value: p.value, name: I18n.value('pitch', p.value) }; })
+        };
+        $scope.states = State.query().map(function (s) { return { value: s.value, name: I18n.value('state', s.value) }; });
+    }
+    buildLabels();
+    onLanguageChange($scope, buildLabels);
 
     function toast(text) { $ionicLoading.show({ template: text, noBackdrop: true, duration: 1800 }); }
     function styleOf(r) { return styles.filter(function (s) { return s.name === r.STYLE.NAME; })[0]; }
@@ -58,14 +63,14 @@ app.controller('RecipeEditorCtrl', function ($scope, $rootScope, $state, $stateP
     }
 
     function fail(title, text) {
-        $ionicPopup.alert({ title: title, template: text, okText: 'Volver' }).then(leave);
+        $ionicPopup.alert({ title: title, template: text, okText: I18n.t('common.back') }).then(leave);
     }
 
     function askClone(recipe) {
         $ionicPopup.confirm({
-            title: 'Esta receta no es tuya',
-            template: 'Podés hacer una copia en tu cuenta y editarla como quieras.',
-            cancelText: 'Volver', okText: 'Clonar'
+            title: I18n.t('ed.notYours'),
+            template: I18n.t('ed.notYoursText'),
+            cancelText: I18n.t('common.back'), okText: I18n.t('detail.clone')
         }).then(function (yes) {
             if (!yes) return leave();
             leaving = true;
@@ -83,12 +88,12 @@ app.controller('RecipeEditorCtrl', function ($scope, $rootScope, $state, $stateP
         }
         // Había un borrador, pero la receta se guardó desde otro lado después de empezarlo.
         sheet({
-            title: 'La receta cambió en otro lado desde que empezaste a editarla',
-            actions: [{ text: 'Seguir con mi borrador', run: function () {
+            title: I18n.t('ed.changed'),
+            actions: [{ text: I18n.t('ed.keepDraft'), run: function () {
                 draft.recipe.version = original.version;
                 begin(draft.recipe, { recovered: true });
             } }],
-            danger: { text: 'Usar la versión nueva', run: function () { E.dropDraft(draftId); begin(angular.copy(original)); } },
+            danger: { text: I18n.t('ed.useNew'), run: function () { E.dropDraft(draftId); begin(angular.copy(original)); } },
             cancel: leave
         });
     }
@@ -99,7 +104,7 @@ app.controller('RecipeEditorCtrl', function ($scope, $rootScope, $state, $stateP
             var draft = E.readDraft(draftId);
             return draft ? begin(draft.recipe, { recovered: true }) : begin(angular.copy(original));
         }
-        $ionicLoading.show({ template: 'Abriendo la receta… <ion-spinner icon="lines"></ion-spinner>' });
+        $ionicLoading.show({ template: I18n.t('ed.opening') + ' <ion-spinner icon="lines"></ion-spinner>' });
         E.fetch(id).then(function (recipe) {
             $ionicLoading.hide();
             if (mode === 'edit' && E.canEdit(recipe)) E.remember(recipe);
@@ -107,8 +112,8 @@ app.controller('RecipeEditorCtrl', function ($scope, $rootScope, $state, $stateP
         }, function (err) {
             $ionicLoading.hide();
             var local = E.cached(id);
-            if (err && err.missing) return fail('No encontramos la receta', 'Puede que la hayan borrado.');
-            if (!local) return fail('No pudimos abrir la receta', 'Necesitás conexión la primera vez que la editás.');
+            if (err && err.missing) return fail(I18n.t('ed.notFound'), I18n.t('ed.notFoundText'));
+            if (!local) return fail(I18n.t('ed.openFail'), I18n.t('ed.openFailText'));
             $scope.ui.offline = true;
             openExisting(local, false);
         });
@@ -151,8 +156,8 @@ app.controller('RecipeEditorCtrl', function ($scope, $rootScope, $state, $stateP
 
     $scope.discardDraft = function () {
         $ionicPopup.confirm({
-            title: 'Descartar el borrador', template: mode === 'new' ? 'Se borra lo que cargaste.' : 'La receta vuelve a como estaba guardada.',
-            cancelText: 'Cancelar', okText: 'Descartar', okType: 'button-assertive'
+            title: I18n.t('ed.discardTitle'), template: mode === 'new' ? I18n.t('ed.discardNew') : I18n.t('ed.discardEdit'),
+            cancelText: I18n.t('common.cancel'), okText: I18n.t('ed.discard'), okType: 'button-assertive'
         }).then(function (yes) {
             if (!yes) return;
             E.dropDraft(draftId);
@@ -164,13 +169,13 @@ app.controller('RecipeEditorCtrl', function ($scope, $rootScope, $state, $stateP
 
     $scope.amount = function (kg) {
         var v = E.num(kg);
-        if (!v) return 'Sin cantidad';
+        if (!v) return I18n.t('ed.noAmount');
         return v < 1 ? Math.round(v * 10000) / 10 + ' g' : Math.round(v * 1000) / 1000 + ' kg';
     };
-    $scope.grams = function (kg) { return E.num(kg) ? Math.round(kg * 10000) / 10 + ' g' : 'Sin cantidad'; };
+    $scope.grams = function (kg) { return E.num(kg) ? Math.round(kg * 10000) / 10 + ' g' : I18n.t('ed.noAmount'); };
     $scope.hopWhen = function (h) {
         var use = $scope.L.hopUse[h.USE] || h.USE;
-        if (h.USE === 'Dry Hop') return use + (E.num(h.TIME) ? ' ' + h.TIME + (h.TIME === 1 ? ' día' : ' días') : '');
+        if (h.USE === 'Dry Hop') return use + (E.num(h.TIME) ? ' ' + I18n.t('ed.dryDays', { n: h.TIME }) : '');
         return h.TIME + ' min · ' + use;
     };
     $scope.hopIBU = function (h) { return E.hopIBU($scope.recipe, h).toFixed(1); };
@@ -181,19 +186,11 @@ app.controller('RecipeEditorCtrl', function ($scope, $rootScope, $state, $stateP
     // Sin tildes, espacios ni signos: así "us05" encuentra "US-05".
     var plain = function (s) { return (s || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, ''); };
 
-    var PICKER = {
-        grain: { title: 'Fermentables', hint: 'Buscar malta o fermentable' },
-        hop: { title: 'Lúpulos', hint: 'Buscar lúpulo' },
-        yeast: { title: 'Levaduras', hint: 'Buscar levadura' },
-        misc: { title: 'Otros', hint: 'Buscar clarificante, especia…' },
-        style: { title: 'Estilos', hint: 'Buscar estilo' }
-    };
-
     function describe(kind, it) {
         if (kind === 'grain') return $scope.join(it.potential, it.colour !== undefined && it.colour + ' SRM', $scope.L.grainUse[it.use]);
         if (kind === 'hop') return it.alpha ? it.alpha + '% AA' : '';
-        if (kind === 'yeast') return it.aa ? 'Atenuación ' + it.aa + '%' : '';
-        if (kind === 'misc') return $scope.join($scope.L.miscType[it.type] || it.type, $scope.L.miscUse[it.use] || it.use);
+        if (kind === 'yeast') return it.aa ? I18n.t('ed.attenuation', { n: it.aa }) : '';
+        if (kind === 'misc') return $scope.join($scope.L.miscType[it.type] || it.type, $scope.L.miscUse[it.use] || I18n.value('raw.use', it.use));
         return $scope.join(it.OG_Max && 'OG ' + it.OG_Min + '–' + it.OG_Max, it.IBU_Max && 'IBU ' + it.IBU_Min + '–' + it.IBU_Max);
     }
 
@@ -207,7 +204,7 @@ app.controller('RecipeEditorCtrl', function ($scope, $rootScope, $state, $stateP
     };
 
     $scope.openPicker = function (kind, onPick) {
-        var p = $scope.picker = { kind: kind, title: PICKER[kind].title, hint: PICKER[kind].hint, query: '', all: [], items: [], fits: [], loading: true, onPick: onPick };
+        var p = $scope.picker = { kind: kind, title: I18n.t('ed.picker.' + kind), hint: I18n.t('ed.pickerHint.' + kind), query: '', all: [], items: [], fits: [], loading: true, onPick: onPick };
         E.catalog(kind).then(function (list) {
             p.all = list.map(function (it) { return { name: it.name, key: plain(it.name), detail: describe(kind, it), data: it }; });
             if (kind === 'style' && $scope.recipe.FERMENTABLES.FERMENTABLE.length) {
@@ -288,7 +285,7 @@ app.controller('RecipeEditorCtrl', function ($scope, $rootScope, $state, $stateP
     $scope.edit = function (kind, item, isNew) {
         $scope.form = {
             kind: kind, item: item, isNew: !!isNew,
-            title: { grain: 'Fermentable', hop: 'Lúpulo', yeast: 'Levadura', misc: 'Otro ingrediente' }[kind],
+            title: I18n.t('ed.item.' + kind),
             grams: E.num(item.AMOUNT) ? Math.round(item.AMOUNT * 10000) / 10 : null,
             times: kind === 'hop' ? hopTimes(item) : null
         };
@@ -319,7 +316,7 @@ app.controller('RecipeEditorCtrl', function ($scope, $rootScope, $state, $stateP
         list.splice(list.indexOf(f.item) + 1, 0, twin);
         recalc(f.kind);
         $scope.edit(f.kind, twin, true);
-        toast('Duplicado: ahora editás la copia');
+        toast(I18n.t('ed.duplicated'));
     };
     $scope.remove = function () {
         var f = $scope.form, list = listOf(f.kind);
@@ -344,7 +341,7 @@ app.controller('RecipeEditorCtrl', function ($scope, $rootScope, $state, $stateP
             buttonClicked: function (i) { $timeout(o.actions[i].run); return true; },
             destructiveText: o.danger && o.danger.text,
             destructiveButtonClicked: function () { $timeout(o.danger.run); return true; },
-            cancelText: o.cancelText || 'Cancelar',
+            cancelText: o.cancelText || I18n.t('common.cancel'),
             cancel: o.cancel || angular.noop
         });
     }
@@ -356,35 +353,35 @@ app.controller('RecipeEditorCtrl', function ($scope, $rootScope, $state, $stateP
     }
 
     function invalid(r) {
-        if (!(r.NAME || '').trim()) return 'Ponele un nombre a la receta.';
-        if (!(E.num(r.BATCH_SIZE) > 0)) return 'Cargá los litros del lote.';
-        if (!(E.num(r.EFFICIENCY) > 0)) return 'Cargá la eficiencia.';
+        if (!(r.NAME || '').trim()) return I18n.t('ed.needName');
+        if (!(E.num(r.BATCH_SIZE) > 0)) return I18n.t('ed.needLiters');
+        if (!(E.num(r.EFFICIENCY) > 0)) return I18n.t('ed.needEff');
         return null;
     }
 
     function conflict(after) {
         sheet({
-            title: 'Alguien guardó otra versión de esta receta mientras la editabas',
-            actions: [{ text: 'Guardar la mía y reemplazar la otra', run: function () {
+            title: I18n.t('ed.conflict'),
+            actions: [{ text: I18n.t('ed.conflictMine'), run: function () {
                 E.fetch(id).then(function (server) {
                     $scope.recipe.version = server.version;
                     persist(after);
-                }, function () { $scope.ui.error = 'Sin conexión. Tu borrador sigue guardado en el teléfono.'; });
+                }, function () { $scope.ui.error = I18n.t('ed.conflictOffline'); });
             } }],
-            danger: { text: 'Descartar lo mío y ver la nueva', run: function () { E.dropDraft(draftId); $scope.ui.dirty = false; open(); } },
-            cancelText: 'Seguir editando'
+            danger: { text: I18n.t('ed.conflictOther'), run: function () { E.dropDraft(draftId); $scope.ui.dirty = false; open(); } },
+            cancelText: I18n.t('ed.keepEditing')
         });
     }
 
     function persist(after) {
         $scope.ui.saving = true;
-        $ionicLoading.show({ template: 'Guardando… <ion-spinner icon="lines"></ion-spinner>' });
+        $ionicLoading.show({ template: I18n.t('ed.saving') + ' <ion-spinner icon="lines"></ion-spinner>' });
         E.save($scope.recipe).then(function (saved) {
             $ionicLoading.hide();
             $scope.ui.saving = $scope.ui.dirty = false;
             $timeout.cancel(writeTimer);
             E.dropDraft(draftId);
-            toast('Receta guardada');
+            toast(I18n.t('ed.saved'));
             after(saved);
         }, function (err) {
             $ionicLoading.hide();
@@ -392,10 +389,10 @@ app.controller('RecipeEditorCtrl', function ($scope, $rootScope, $state, $stateP
             writeDraft();
             if (err.type === 'conflict') return conflict(after);
             $scope.ui.error = {
-                offline: 'No pudimos guardar: no hay conexión con el servidor. Tu borrador queda en el teléfono; probá de nuevo cuando tengas señal.',
-                denied: 'No tenés permiso para modificar esta receta. Podés clonarla.'
-            }[err.type] || (err.message || 'El servidor no pudo guardar la receta.') + ' Tu borrador queda en el teléfono.';
-            $ionicPopup.alert({ title: 'No se guardó', template: $scope.ui.error, okText: 'Entendido' });
+                offline: I18n.t('ed.failOffline'),
+                denied: I18n.t('ed.failDenied')
+            }[err.type] || (err.message || I18n.t('ed.failServer')) + ' ' + I18n.t('ed.draftKept');
+            $ionicPopup.alert({ title: I18n.t('ed.notSaved'), template: $scope.ui.error, okText: I18n.t('common.ok') });
         });
     }
 
@@ -405,7 +402,7 @@ app.controller('RecipeEditorCtrl', function ($scope, $rootScope, $state, $stateP
         if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
         $scope.recipe.NAME = ($scope.recipe.NAME || '').trim();
         $scope.ui.error = invalid($scope.recipe);
-        if ($scope.ui.error) return $ionicPopup.alert({ title: 'Falta un dato', template: $scope.ui.error, okText: 'Entendido' });
+        if ($scope.ui.error) return $ionicPopup.alert({ title: I18n.t('ed.missing'), template: $scope.ui.error, okText: I18n.t('common.ok') });
         persist(after);
     }
 
@@ -419,11 +416,11 @@ app.controller('RecipeEditorCtrl', function ($scope, $rootScope, $state, $stateP
 
     $scope.openWeb = function () {
         function go() { leaving = true; $state.go('tabs.recipeEditWeb', { recipeId: id }); }
-        if (!$rootScope.checkConection()) return $ionicPopup.alert({ title: 'Sin conexión', template: 'La edición avanzada usa la web y necesita conexión.' });
+        if (!$rootScope.checkConection()) return $ionicPopup.alert({ title: I18n.t('ed.offlineTitle'), template: I18n.t('ed.offlineText') });
         if (!$scope.ui.dirty) return go();
         $ionicPopup.confirm({
-            title: 'Guardá antes de seguir', template: 'La edición avanzada abre la receta desde el servidor. Si no guardás, no vas a ver estos cambios.',
-            cancelText: 'Cancelar', okText: 'Guardar'
+            title: I18n.t('ed.saveFirst'), template: I18n.t('ed.saveFirstText'),
+            cancelText: I18n.t('common.cancel'), okText: I18n.t('common.save')
         }).then(function (yes) { if (yes) save(go); });
     };
 
@@ -441,13 +438,13 @@ app.controller('RecipeEditorCtrl', function ($scope, $rootScope, $state, $stateP
             if (isBack) $ionicHistory.goBack(); else $state.go(toState, toParams);
         }
         sheet({
-            title: 'Tenés cambios sin guardar',
+            title: I18n.t('ed.unsaved'),
             actions: [
-                { text: 'Guardar', run: function () { save(go); } },
-                { text: 'Salir y seguir después', run: function () { writeDraft(); go(); } }
+                { text: I18n.t('common.save'), run: function () { save(go); } },
+                { text: I18n.t('ed.exitLater'), run: function () { writeDraft(); go(); } }
             ],
-            danger: { text: 'Descartar los cambios', run: function () { $scope.ui.dirty = false; E.dropDraft(draftId); go(); } },
-            cancelText: 'Seguir editando'
+            danger: { text: I18n.t('ed.discardChanges'), run: function () { $scope.ui.dirty = false; E.dropDraft(draftId); go(); } },
+            cancelText: I18n.t('ed.keepEditing')
         });
     });
 

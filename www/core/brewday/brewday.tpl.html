@@ -1,6 +1,6 @@
-<ion-view title="Cocción · {{recipe.NAME}}">
+<ion-view title="{{'brew.title' | t}} · {{recipe.NAME}}">
   <ion-nav-buttons side="right">
-    <button class="button button-icon ion-refresh" ng-click="reset()" aria-label="Reiniciar"></button>
+    <button class="button button-icon ion-refresh" ng-click="reset()" aria-label="{{'brew.reset' | t}}"></button>
   </ion-nav-buttons>
   <!-- Timers en curso (de cualquier paso): barra fija bajo el encabezado -->
   <div class="bar bar-subheader bom-running" ng-if="running.length">
@@ -17,11 +17,11 @@
     <div class="bom-perm" ng-if="perm && (perm.display !== 'granted' || !perm.exact)">
       <i class="icon ion-alert-circled"></i>
       <div class="bom-perm-body">
-        <strong>{{perm.display !== 'granted' ? 'Las notificaciones están desactivadas' : 'Los avisos pueden llegar tarde'}}</strong>
-        <span ng-if="perm.display !== 'granted'">Sin notificaciones no te podemos avisar con la app minimizada o cerrada.</span>
-        <span ng-if="perm.display === 'granted' && !perm.exact">Activá «Alarmas y recordatorios» para Brew-o-Matic: sin eso Android puede demorar los avisos varios minutos.</span>
+        <strong>{{perm.display !== 'granted' ? ('perm.off' | t) : ('perm.late' | t)}}</strong>
+        <span ng-if="perm.display !== 'granted'">{{'perm.offInfo' | t}}</span>
+        <span ng-if="perm.display === 'granted' && !perm.exact">{{'perm.lateInfo' | t}}</span>
       </div>
-      <button class="bom-btn bom-btn-primary" ng-click="fixPerm()">Activar</button>
+      <button class="bom-btn bom-btn-primary" ng-click="fixPerm()">{{'perm.enable' | t}}</button>
     </div>
 
     <!-- Progreso de pasos -->
@@ -34,7 +34,7 @@
     </div>
 
     <div class="bom-card bom-brew-step">
-      <div class="bom-brew-kicker">Paso {{state.step + 1}} de {{steps.length}}</div>
+      <div class="bom-brew-kicker">{{'brew.stepOf' | t:{n: state.step + 1, total: steps.length} }}</div>
       <h2 class="bom-brew-title"><i class="icon {{current().icon}}"></i> {{current().title}}</h2>
       <p class="bom-brew-sub">{{current().subtitle}}</p>
 
@@ -46,7 +46,7 @@
 
       <!-- Método (lavado) -->
       <div class="bom-method" ng-if="current().methods">
-        <div class="bom-subtitle">Método</div>
+        <div class="bom-subtitle">{{'brew.method' | t}}</div>
         <div class="bom-segment">
           <button ng-repeat="m in current().methods" ng-class="{'is-active': method(current()).key === m.key}" ng-click="setMethod(current(), m.key)">{{m.label}}</button>
         </div>
@@ -54,7 +54,7 @@
           <li ng-repeat="h in method(current()).howto">{{h}}</li>
         </ol>
         <div class="bom-cut">
-          <div class="bom-cut-title"><i class="icon ion-android-alert"></i> Cortá cuando</div>
+          <div class="bom-cut-title"><i class="icon ion-android-alert"></i> {{'brew.stopWhen' | t}}</div>
           <ul><li ng-repeat="c in method(current()).cut">{{c}}</li></ul>
         </div>
       </div>
@@ -63,26 +63,26 @@
       <div class="bom-brew-timer" ng-if="current().timer" ng-class="{'is-running': view.running, 'is-done': view.done}">
         <div class="bom-ring" ng-attr-style="--pct: {{view.pct}}">
           <div class="bom-ring-inner">
-            <div class="bom-ring-time">{{view.done ? '¡Listo!' : view.left}}</div>
+            <div class="bom-ring-time">{{view.done ? ('common.ready' | t) : view.left}}</div>
             <div class="bom-ring-label">{{current().timer.label}}</div>
           </div>
         </div>
         <div class="bom-timer-meta" ng-if="view.running || view.done">
-          <span>Empezó {{view.startClock}}</span><span>·</span><span>{{view.done ? 'Terminó' : 'Termina'}} {{view.endClock}}</span>
+          <span>{{'brew.started' | t:{h: view.startClock} }}</span><span>·</span><span>{{view.done ? ('brew.ended' | t) : ('brew.ends' | t)}} {{view.endClock}}</span>
         </div>
         <div class="bom-next" ng-if="view.running && view.next">
-          <span>Próxima adición</span>
+          <span>{{'brew.nextAddition' | t}}</span>
           <strong>{{view.next.name}} · {{view.next.amount}}</strong>
-          <em>en {{view.next.inLabel}} ({{view.next.clock}})</em>
+          <em>{{'brew.inTime' | t:{t: view.next.inLabel} }} ({{view.next.clock}})</em>
         </div>
-        <button class="bom-btn bom-btn-primary" ng-if="!view.running && !view.done" ng-click="startTimer()"><i class="icon ion-play"></i> Iniciar {{current().timer.minutes}} min</button>
-        <button class="bom-btn bom-btn-ghost" ng-if="view.running || view.done" ng-click="stopTimer()"><i class="icon ion-stop"></i> {{view.done ? 'Cerrar timer' : 'Detener timer'}}</button>
-        <p class="bom-hint" ng-if="view.running">Te avisamos con una notificación aunque minimices o cierres la app.</p>
+        <button class="bom-btn bom-btn-primary" ng-if="!view.running && !view.done" ng-click="startTimer()"><i class="icon ion-play"></i> {{'brew.start' | t:{n: current().timer.minutes} }}</button>
+        <button class="bom-btn bom-btn-ghost" ng-if="view.running || view.done" ng-click="stopTimer()"><i class="icon ion-stop"></i> {{view.done ? ('brew.closeTimer' | t) : ('brew.stopTimer' | t)}}</button>
+        <p class="bom-hint" ng-if="view.running">{{'brew.willNotify' | t}}</p>
       </div>
 
       <!-- Adiciones del hervor -->
       <div class="bom-additions" ng-if="current().additions.length">
-        <div class="bom-subtitle">Adiciones</div>
+        <div class="bom-subtitle">{{'brew.additions' | t}}</div>
         <div class="bom-addition" ng-repeat="a in current().additions" ng-class="{'is-due': a.due}">
           <div class="bom-addition-at">{{a.at}}'<small ng-if="a.clock">{{a.clock}}</small></div>
           <div class="bom-addition-body">
@@ -96,7 +96,7 @@
 
       <!-- Checklist -->
       <div class="bom-checklist" ng-if="current().checklist.length">
-        <div class="bom-subtitle">Checklist</div>
+        <div class="bom-subtitle">{{'brew.checklist' | t}}</div>
         <label class="bom-check" ng-repeat="c in current().checklist" ng-class="{'is-checked': isChecked(current().key, $index)}">
           <input type="checkbox" ng-checked="isChecked(current().key, $index)" ng-click="toggleCheck(current().key, $index)">
           <span class="bom-check-box"><i class="icon ion-checkmark"></i></span>
@@ -113,7 +113,7 @@
 
       <!-- Técnica y tips -->
       <details class="bom-tips" ng-if="current().tips.length" ng-attr-open="{{current().methods ? 'open' : undefined}}">
-        <summary><i class="icon ion-lightbulb"></i> {{current().methods ? 'Objetivo, temperatura y pH' : 'Cómo hacerlo bien'}}</summary>
+        <summary><i class="icon ion-lightbulb"></i> {{current().methods ? ('brew.tipsSparge' | t) : ('brew.tips' | t)}}</summary>
         <ul><li ng-repeat="t in current().tips">{{t}}</li></ul>
       </details>
 
@@ -121,9 +121,9 @@
     </div>
 
     <div class="bom-brew-nav">
-      <button class="bom-btn bom-btn-ghost" ng-disabled="state.step === 0" ng-click="go(state.step - 1)"><i class="icon ion-chevron-left"></i> Anterior</button>
-      <button class="bom-btn bom-btn-primary" ng-if="!current().last" ng-click="go(state.step + 1)">Siguiente <i class="icon ion-chevron-right"></i></button>
-      <button class="bom-btn bom-btn-primary" ng-if="current().last" ng-click="finish()"><i class="icon ion-checkmark-round"></i> Terminar</button>
+      <button class="bom-btn bom-btn-ghost" ng-disabled="state.step === 0" ng-click="go(state.step - 1)"><i class="icon ion-chevron-left"></i> {{'brew.prev' | t}}</button>
+      <button class="bom-btn bom-btn-primary" ng-if="!current().last" ng-click="go(state.step + 1)">{{'brew.next' | t}} <i class="icon ion-chevron-right"></i></button>
+      <button class="bom-btn bom-btn-primary" ng-if="current().last" ng-click="finish()"><i class="icon ion-checkmark-round"></i> {{'brew.finish' | t}}</button>
     </div>
   </ion-content>
 </ion-view>

@@ -1,4 +1,4 @@
-<ion-view title="Mezclas">
+<ion-view title="{{'calc.mix' | t}}">
 <ion-content class="has-header">
 
 <div class="list"> 
@@ -6,8 +6,8 @@
             <table class="table table-condensed">
                 <thead>
                     <tr>
-                        <th>Densidad</th>
-                        <th>Litros</th>
+                        <th>{{'calc.gravity' | t}}</th>
+                        <th>{{'calc.liters' | t}}</th>
                         <th></th>
                     </tr>
                 </thead>
@@ -39,7 +39,7 @@
      <div class="item">
           <div class="row">
             <div class="col">
-                 Densidad:
+                 {{'calc.gravityColon' | t}}
             </div>
             <div class="col">
                 {{gravity}}
@@ -54,7 +54,7 @@
             </div>
             <div class="col">
                 <button type="button" class="button button-positive pull-right" ng-click="add()">
-                    <span>Agregar Otro</span>
+                    <span>{{'calc.addAnother' | t}}</span>
                 </button>
             </div>
         </div>

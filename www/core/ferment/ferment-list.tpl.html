@@ -1,9 +1,9 @@
-<ion-view title="Fermentando">
+<ion-view title="{{'menu.ferment' | t}}">
   <ion-nav-buttons side="right">
-    <button class="button button-icon ion-refresh" ng-click="refresh()" aria-label="Actualizar"></button>
+    <button class="button button-icon ion-refresh" ng-click="refresh()" aria-label="{{'common.refresh' | t}}"></button>
   </ion-nav-buttons>
   <ion-content class="has-header bom-page">
-    <ion-refresher pulling-text="Actualizar" on-refresh="refresh()"></ion-refresher>
+    <ion-refresher pulling-text="{{'common.refresh' | t}}" on-refresh="refresh()"></ion-refresher>
 
     <div class="bom-banner" ng-if="error">{{error}}</div>
 
@@ -15,38 +15,38 @@
           <div class="bom-ferment-style">{{item.recipe.STYLE.NAME}}<span ng-if="item.recipe.code"> · #{{item.recipe.code}}</span></div>
         </div>
         <div class="bom-ferment-day" ng-if="item.status.started && !item.status.finished">
-          <strong>Día {{item.status.day}}</strong><span>de {{item.status.totalDays}}</span>
+          <strong>{{'ferment.day' | t:{n: item.status.day} }}</strong><span>{{'ferment.of' | t:{n: item.status.totalDays} }}</span>
         </div>
-        <div class="bom-ferment-day is-done" ng-if="item.status.finished"><strong>Lista</strong><span>para envasar</span></div>
-        <div class="bom-ferment-day" ng-if="item.status.hasPlan && !item.status.started"><strong>En {{item.status.daysToStart}} d</strong><span>arranca</span></div>
+        <div class="bom-ferment-day is-done" ng-if="item.status.finished"><strong>{{'ferment.ready' | t}}</strong><span>{{'ferment.toPackage' | t}}</span></div>
+        <div class="bom-ferment-day" ng-if="item.status.hasPlan && !item.status.started"><strong>{{'ferment.inDays' | t:{n: item.status.daysToStart} }}</strong><span>{{'ferment.starts' | t}}</span></div>
       </div>
 
       <div class="bom-progress" ng-if="item.status.hasPlan"><div ng-style="{width: item.status.progress + '%'}"></div></div>
 
       <div class="bom-ferment-meta">
         <div ng-if="item.status.current">
-          <span class="bom-label">Etapa</span>
+          <span class="bom-label">{{'stage.generic' | t}}</span>
           {{item.status.current.title}}<span ng-if="item.status.current.temperature"> · {{item.status.current.temperature}}°C</span>
         </div>
         <div ng-if="item.status.next">
-          <span class="bom-label">Próximo</span>
-          {{item.status.next.action}} · {{item.status.next.from | date:'d/M HH:mm'}}
+          <span class="bom-label">{{'ferment.nextUp' | t}}</span>
+          {{item.status.next.action}} · {{item.status.next.from | date:('fmt.dayTime' | t)}}
         </div>
-        <div ng-if="!item.status.hasPlan" class="bom-muted">Sin plan de fermentación cargado en la receta.</div>
+        <div ng-if="!item.status.hasPlan" class="bom-muted">{{'ferment.noPlan' | t}}</div>
       </div>
 
       <div class="bom-ferment-reading" ng-if="item.last">
-        <div><span class="bom-label">Densidad</span><strong>{{item.last.sg | number:3}}</strong></div>
-        <div><span class="bom-label">Temp.</span><strong>{{item.last.temp | number:1}}°C</strong></div>
-        <div ng-if="item.abv !== null"><span class="bom-label">ABV actual</span><strong>{{item.abv | number:1}}%</strong></div>
-        <div class="bom-ferment-when">{{item.last.date | date:'d/M HH:mm'}}</div>
+        <div><span class="bom-label">{{'ferment.gravity' | t}}</span><strong>{{item.last.sg | number:3}}</strong></div>
+        <div><span class="bom-label">{{'ferment.temp' | t}}</span><strong>{{item.last.temp | number:1}}°C</strong></div>
+        <div ng-if="item.abv !== null"><span class="bom-label">{{'ferment.abvNow' | t}}</span><strong>{{item.abv | number:1}}%</strong></div>
+        <div class="bom-ferment-when">{{item.last.date | date:('fmt.dayTime' | t)}}</div>
       </div>
     </div>
 
     <div class="bom-empty" ng-if="!items.length && !loading">
       <i class="icon ion-beer"></i>
-      <p><strong>No tenés birras fermentando.</strong></p>
-      <p>Cuando pases una receta a <em>En curso</em> en Brew-o-Matic, la vas a ver acá con su plan, días y lecturas del Tilt.</p>
+      <p><strong>{{'ferment.empty' | t}}</strong></p>
+      <p>{{'ferment.empty1' | t}} <em>{{'ferment.emptyState' | t}}</em> {{'ferment.empty2' | t}}</p>
     </div>
   </ion-content>
 </ion-view>

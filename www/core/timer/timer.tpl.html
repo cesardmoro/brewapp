@@ -1,37 +1,37 @@
-<ion-view title="Alertas">
+<ion-view title="{{'menu.alerts' | t}}">
 <ion-content class="has-header bom-page">
 
   <div class="bom-card">
-    <h2>Nueva alerta</h2>
+    <h2>{{'timer.new' | t}}</h2>
     <label class="bom-field">
-      <span>Nombre</span>
-      <input type="text" ng-model="newAlert.name" placeholder="Ej: Macerado">
+      <span>{{'timer.name' | t}}</span>
+      <input type="text" ng-model="newAlert.name" placeholder="{{'timer.nameHint' | t}}">
     </label>
     <label class="bom-field">
-      <span>Minutos</span>
-      <input type="number" inputmode="decimal" ng-model="newAlert.time" placeholder="Ej: 60">
+      <span>{{'timer.minutes' | t}}</span>
+      <input type="number" inputmode="decimal" ng-model="newAlert.time" placeholder="{{'timer.minutesHint' | t}}">
     </label>
     <button class="bom-btn bom-btn-primary" ng-click="addAlert()" ng-disabled="!newAlert.name || !newAlert.time">
-      <i class="icon ion-plus-round"></i> Agregar alerta
+      <i class="icon ion-plus-round"></i> {{'timer.add' | t}}
     </button>
-    <p class="bom-hint">Te avisamos con una notificación aunque cierres la app.</p>
+    <p class="bom-hint">{{'timer.willNotify' | t}}</p>
   </div>
 
-  <div class="bom-section-title" ng-show="alerts.length">Alertas</div>
+  <div class="bom-section-title" ng-show="alerts.length">{{'menu.alerts' | t}}</div>
   <div class="bom-timer" ng-repeat="alert in alerts | orderBy:'end'"
        ng-class="{'is-expired': alert.expired, 'is-cancelled': alert.cancelled}">
     <div class="bom-timer-info">
       <div class="bom-timer-name">{{alert.name}}</div>
       <div class="bom-timer-left">{{alert.left}}</div>
     </div>
-    <button class="bom-icon-btn" ng-hide="alert.cancelled || alert.expired" ng-click="cancelNotification(alert)" aria-label="Cancelar alerta">
+    <button class="bom-icon-btn" ng-hide="alert.cancelled || alert.expired" ng-click="cancelNotification(alert)" aria-label="{{'timer.cancel' | t}}">
       <i class="icon ion-close-round"></i>
     </button>
   </div>
 
   <div class="bom-empty" ng-hide="alerts.length">
     <i class="icon ion-ios-timer-outline"></i>
-    <p>No tenés alertas activas.</p>
+    <p>{{'timer.empty' | t}}</p>
   </div>
 </ion-content>
 </ion-view>

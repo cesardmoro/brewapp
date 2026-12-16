@@ -136,26 +136,26 @@
 
         if ( diffSec < 0 ) { //En el futuro
             if ( diffSec>-10) {
-                return "Ahora";
+                return I18n.t('time.now');
             } else if ( diffSec>-60) {
-                return "En menos de un minuto";
+                return I18n.t('time.inLessMinute');
             } else if (diffSec > -(60*60)) { // Si es menos de una hora
-                return "En " + Math.round(-diffSec/60) + " minutos";
+                return I18n.t('time.inMinutes', {n: Math.round(-diffSec/60)});
             } else if ( date.getDate() == new Date().getDate() &&
                 date.getMonth() == new Date().getMonth() &&
                 date.getYear() == new Date().getYear()) { //si aun es el mismo dia, pero mas adelante
-                return "En " + Math.floor(-diffSec/60/60) + ":" + exports.pad(Math.floor((-diffSec/60) % 60),2) + " Horas";
+                return I18n.t('time.inHours', {h: Math.floor(-diffSec/60/60) + ":" + exports.pad(Math.floor((-diffSec/60) % 60),2)});
             } else if (date.getDate() == tomorroy.getDate() &&
                 date.getMonth() == tomorroy.getMonth() &&
                 date.getYear() == tomorroy.getYear()) { // Si sera mañana
-                return "Mañana " + defaultFormatter(date,'HH:mm');
+                return I18n.t('time.tomorrow', {h: defaultFormatter(date,'HH:mm')});
             }  else {
                 var days = -diffSec/60/60/24;
                 var years = Math.floor(days / 365);
                 var daysLeft = Math.floor(days % 365);
                 var months = Math.floor(daysLeft / 30);
                 var daysLeftMonth = Math.floor(daysLeft % 30);
-                return 'En $years$months$days$hours'
+                return I18n.t('time.future', {x: '$years$months$days$hours'})
                 .replace('$years', yearText(years))
                 .replace('$months', monthsText(months,years))
                 .replace('$days', daysText(daysLeftMonth, months, years))
@@ -163,27 +163,26 @@
             }
         } else {// en el pasado
             if (diffSec<10) { // Si es menos de un minuto
-                return "Ahora";
+                return I18n.t('time.now');
             } else if (diffSec<60) { // Si es menos de un minuto
-                return "Hace menos de un minuto";
+                return I18n.t('time.lessMinuteAgo');
             } else if (diffSec < (60*60)) { // Si es menos de una hora
-                return "Hace " + Math.round(diffSec/60) + " minutos";
+                return I18n.t('time.minutesAgo', {n: Math.round(diffSec/60)});
             } else if (date.getDate() == new Date().getDate() &&
                 date.getMonth() == new Date().getMonth() &&
                 date.getYear() == new Date().getYear()) { //si aun es el mismo dia
-                // return "Hoy" + " hace " + Math.round(diffSec/60/60) + " horas";
-                return "Hoy" + " hace " + Math.floor(diffSec/60/60) + ":" + exports.pad(Math.floor((diffSec/60) % 60),2) + " Horas";
+                return I18n.t('time.todayAgo', {h: Math.floor(diffSec/60/60) + ":" + exports.pad(Math.floor((diffSec/60) % 60),2)});
             } else if (date.getDate() == yesterday.getDate() &&
                 date.getMonth() == yesterday.getMonth() &&
                 date.getYear() == yesterday.getYear()) { // Si fue durane el dia de ayer
-                return "Ayer " + defaultFormatter(date,'HH:mm');
+                return I18n.t('time.yesterday', {h: defaultFormatter(date,'HH:mm')});
             } else {
                 var days = diffSec/60/60/24;
                 var years = Math.floor(days / 365);
                 var daysLeft = Math.floor(days % 365);
                 var months = Math.floor(daysLeft / 30);
                 var daysLeftMonth = Math.floor(daysLeft % 30);
-                return 'Hace $years$months$days$hours'
+                return I18n.t('time.past', {x: '$years$months$days$hours'})
                     .replace('$years', yearText(years))
                     .replace('$months', monthsText(months,years))
                     .replace('$days', daysText(daysLeftMonth, months, years))
@@ -197,9 +196,9 @@
         if ( months > 0 || years > 0 ) return '';
         //FIXME, ver si conviene solo mostar la hora cuando son menos de 10 dias
         if ( hours > 1 ) {
-            return ', ' + hours + ' horas';
+            return ', ' + I18n.t('time.hours', {n: hours});
         } else if ( hours === 1 ) {
-            return ', 1 hora';
+            return ', ' + I18n.t('time.hours', {n: hours});
         } else {
             return '';
         }
@@ -207,9 +206,9 @@
 
     function yearText(years) {
         if ( years > 1 ) {
-            return years + ' años';
+            return I18n.t('time.years', {n: years});
         } else if ( years === 1 ) {
-            return '1 año';
+            return I18n.t('time.years', {n: years});
         } else {
             return '';
         }
@@ -217,9 +216,9 @@
 
     function daysText(days, months, years) {
         if ( days > 1 ) {
-            return colon(months, years) + days + ' dias';
+            return colon(months, years) + I18n.t('time.days', {n: days});
         } else if ( days === 1 ) {
-            return colon(months, years) + '1 dia';
+            return colon(months, years) + I18n.t('time.days', {n: days});
         } else {
             return '';
         }
@@ -235,9 +234,9 @@
 
     function monthsText(months,years) {
         if ( months > 1 ) {
-            return colon(years) + months + ' meses';
+            return colon(years) + I18n.t('time.months', {n: months});
         } else if ( months === 1 ) {
-            return colon(years) + '1 mes';
+            return colon(years) + I18n.t('time.months', {n: months});
         } else {
             return '';
         }
