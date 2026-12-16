@@ -371,7 +371,8 @@
                 }
                 var diff = M-m;
                 var p = (g-m)/diff; //proporcion
-                if ( p == Infinity || isNaN(p) ) {
+                // Por debajo de 1.030 da -Infinity: se usa la utilización de 1.030, la primera de la tabla.
+                if ( !isFinite(p) ) {
                     p = 0;
                 }
 

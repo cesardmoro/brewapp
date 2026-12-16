@@ -1,0 +1,26 @@
+<ion-modal-view class="bom-editor-modal">
+  <ion-header-bar class="bar-dark">
+    <h1 class="title">{{picker.title}}</h1>
+    <button class="button button-clear bom-save" ng-click="closePicker()">Cerrar</button>
+  </ion-header-bar>
+  <div class="bar bar-subheader bom-search">
+    <i class="icon ion-ios-search"></i>
+    <input type="text" ng-model="picker.query" ng-change="search()" placeholder="{{picker.hint}}" autocomplete="off" autocorrect="off" spellcheck="false">
+    <button ng-if="picker.query" ng-click="picker.query = ''; search()" aria-label="Borrar"><i class="icon ion-close-circled"></i></button>
+  </div>
+  <ion-content class="has-header has-subheader bom-page">
+    <div class="bom-pick-list">
+      <div class="bom-section-title" ng-if="picker.suggested.length">Encajan con tu receta</div>
+      <button class="bom-pick-item" ng-repeat="it in picker.suggested track by it.name" ng-click="pick(it)"><strong>{{it.name}}</strong><em>{{it.detail}}</em></button>
+      <div class="bom-section-title" ng-if="picker.suggested.length">Todos</div>
+      <button class="bom-pick-item" ng-repeat="it in picker.items track by it.name" ng-click="pick(it)"><strong>{{it.name}}</strong><em ng-if="it.detail">{{it.detail}}</em></button>
+      <p class="bom-empty" ng-if="picker.loading"><ion-spinner></ion-spinner></p>
+      <p class="bom-empty" ng-if="picker.failed">No pudimos bajar la lista.{{picker.kind === 'style' ? ' Probá de nuevo con conexión.' : ' Escribí el nombre y cargá los datos a mano.'}}</p>
+      <p class="bom-empty" ng-if="!picker.loading && !picker.failed && !picker.items.length">No hay resultados.</p>
+      <button class="bom-pick-item is-custom" ng-if="picker.query.trim() && !picker.exact && picker.kind !== 'style'" ng-click="pick()">
+        <strong>Usar «{{picker.query.trim()}}»</strong><em>No está en la lista: cargás los datos a mano</em>
+      </button>
+      <p class="bom-hint" ng-if="picker.more">Hay {{picker.more}} más: escribí para achicar la lista.</p>
+    </div>
+  </ion-content>
+</ion-modal-view>

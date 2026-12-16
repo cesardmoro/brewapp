@@ -9,6 +9,10 @@ app.run(function ($rootScope, $window, $http, $q, $ionicLoading, $ionicPopup) {
     // ---------- Conectividad ----------
     $rootScope.isOffline = navigator.onLine === false;
     function setOnline(online) { $rootScope.$evalAsync(function () { $rootScope.isOffline = !online; }); }
+    // Hace lugar para la barra de aviso, así no tapa el contenido.
+    $rootScope.$watch(function () { return !!($rootScope.isOffline && $rootScope.loginSuccess); }, function (on) {
+        document.body.classList.toggle('bom-has-offline', on);
+    });
     $window.addEventListener('online', function () { setOnline(true); });
     $window.addEventListener('offline', function () { setOnline(false); });
 

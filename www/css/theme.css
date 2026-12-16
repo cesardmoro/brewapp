@@ -228,8 +228,9 @@ ion-list .item, .list .item { padding-top: 14px; padding-bottom: 14px; }
 
 /* Barra offline */
 .bom-offline-bar {
-  position: absolute; left: 0; right: 0; top: 44px; z-index: 11;
-  background: #3A2E26; color: #F2EAE0; font-size: 12px; text-align: center; padding: 5px 10px;
+  position: absolute; left: 0; right: 0; top: var(--bom-head); z-index: 11; height: 28px; line-height: 28px;
+  background: #3A2E26; color: #F2EAE0; font-size: 12px; text-align: center; padding: 0 10px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .bom-offline-card {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -430,12 +431,22 @@ ion-list .item, .list .item { padding-top: 14px; padding-bottom: 14px; }
 .bom-perm-body span { color: var(--bom-muted); }
 .bom-perm .bom-btn { flex: none; width: auto; padding: 8px 14px; min-height: 0; }
 .bom-brew-bar {
-  position: absolute; left: 10px; right: 10px; top: 52px; z-index: 12;
+  position: absolute; left: 10px; right: 10px; top: calc(var(--bom-head) + var(--bom-brewtop)); z-index: 12; height: 44px;
   display: flex; align-items: center; gap: 8px; border: 0; border-radius: 12px; padding: 9px 12px;
   background: var(--bom-amber); color: var(--bom-stout); font-size: 13.5px; text-align: left;
   box-shadow: 0 4px 14px rgba(0,0,0,.25);
 }
-body.bom-has-brewbar ion-side-menu-content ion-content > .scroll { padding-top: 50px; }
+/* Barras fijas bajo el encabezado ("Sin conexión" y "Cocción en curso"): cada una reserva su lugar.
+   --bom-head: dónde termina el encabezado (en Android las pestañas van arriba, entre 44 y 93 px).
+   --bom-bars: alto que ocupan las barras que se estén viendo. */
+body { --bom-head: 44px; --bom-bars: 0px; --bom-brewtop: 4px; }
+body.platform-android { --bom-head: 93px; }
+body.bom-has-offline { --bom-bars: 28px; --bom-brewtop: 32px; }
+body.bom-has-brewbar { --bom-bars: 52px; }
+body.bom-has-offline.bom-has-brewbar { --bom-bars: 80px; }
+body.bom-has-offline ion-side-menu-content ion-content > .scroll,
+body.bom-has-brewbar ion-side-menu-content ion-content > .scroll { padding-top: var(--bom-bars); }
+ion-side-menu-content .bar.bar-subheader.bom-running { top: calc(var(--bom-head) + var(--bom-bars)); }
 .bom-brew-bar .icon { font-size: 18px; }
 .bom-brew-bar-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bom-brew-bar strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -534,3 +545,116 @@ html.bom-dark .bom-error { background: rgba(200,68,47,.18); color: #F19A88; }
 /* Menú: acción que borra datos */
 /* más claro que --bom-danger porque el menú siempre es oscuro */
 .menu .item.bom-item-danger { color: #F08A75; }
+
+/* ==========================================================================
+   Editor de recetas
+   ========================================================================== */
+.bar .button.bom-save { color: var(--bom-amber) !important; font-weight: 700; font-size: 16px; padding: 0 10px; }
+.bar .button.bom-save[disabled] { opacity: .4; }
+
+/* Números de la receta, fijos bajo el encabezado */
+.bar.bar-subheader.bom-metrics {
+  display: flex; align-items: stretch; height: 56px; padding: 6px 8px; gap: 4px;
+  background: var(--bom-stout) !important; background-image: none !important; border: 0 !important; box-shadow: 0 2px 8px rgba(0,0,0,.18);
+}
+html.bom-dark .bar.bar-subheader.bom-metrics { background: #0F0B09 !important; }
+.bom-editor .bar.bar-subheader.bom-metrics { top: calc(var(--bom-head) + var(--bom-bars)); }
+.bom-editor .scroll-content.has-header.has-subheader { top: calc(var(--bom-head) + var(--bom-bars) + 56px); }
+body .bom-editor .scroll-content > .scroll { padding-top: 0 !important; }
+.bom-editor-modal .bom-metrics ~ .scroll-content.has-subheader { top: 100px; }
+.bom-metric { flex: 1; min-width: 0; text-align: center; border-radius: 10px; padding: 5px 2px 0; background: rgba(255,255,255,.06); }
+.bom-metric span { display: block; font-size: 10.5px; line-height: 1.2; font-weight: 600; letter-spacing: .05em; color: rgba(255,255,255,.6); }
+.bom-metric strong { display: block; font-size: 15px; line-height: 1.45; color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bom-metric.is-ok { box-shadow: inset 0 -3px 0 #5FB57F; }
+.bom-metric.is-low, .bom-metric.is-high { box-shadow: inset 0 -3px 0 #F08A75; }
+.bom-metric-color { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; box-shadow: 0 0 0 1px rgba(255,255,255,.35); }
+
+/* Campos */
+.bom-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.bom-row-2 .bom-field, .bom-row-3 .bom-field { display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; }
+.bom-field select, .bom-pick {
+  width: 100%; height: 48px; padding: 0 14px; border: 1px solid var(--bom-line); border-radius: 12px;
+  background: var(--bom-foam); font-size: 16px; color: var(--bom-ink); font-family: var(--bom-font); text-align: left;
+}
+.bom-field select { -webkit-appearance: none; appearance: none; padding-right: 32px; text-overflow: ellipsis;
+  background-image: linear-gradient(45deg, transparent 50%, var(--bom-muted) 50%), linear-gradient(135deg, var(--bom-muted) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 21px, calc(100% - 13px) 21px; background-size: 5px 5px; background-repeat: no-repeat; }
+html.bom-dark .bom-field select, html.bom-dark .bom-pick { background-color: #2A211B; color: var(--bom-ink); }
+.bom-field-last { margin-bottom: 0; }
+.bom-field-note { margin: 6px 0 0; font-size: 13px; color: var(--bom-muted); }
+.bom-pick { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: 1; min-width: 0; line-height: 1.25; }
+.bom-pick .icon { color: var(--bom-muted); flex: none; }
+.bom-pick.is-empty { color: var(--bom-muted); }
+.bom-pick-row { display: flex; gap: 8px; }
+.bom-pick-clear { width: 48px; flex: none; border: 0; border-radius: 12px; background: var(--bom-foam); color: var(--bom-muted); box-shadow: inset 0 0 0 1px var(--bom-line); }
+.bom-check-text { flex: 1; font-size: 14.5px; line-height: 1.35; }
+.bom-check-text small { display: block; font-size: 12.5px; color: var(--bom-muted); }
+.bom-editor-modal .bom-check { border-bottom: 0; padding-bottom: 0; }
+
+.bom-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.bom-card-head h2 { margin: 0; }
+.bom-card-head .bom-muted { font-size: 14px; font-variant-numeric: tabular-nums; }
+.bom-chip.bom-chip-flat { margin: 0; padding: 2px 8px; font-size: 11px; }
+.bom-banner-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.bom-banner-row button { border: 0; background: transparent; color: inherit; font-weight: 700; text-decoration: underline; padding: 8px 4px; margin: -8px 0; }
+
+/* Franja del estilo */
+.bom-range { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px; padding: 7px 0; font-size: 13px; }
+.bom-range-label { font-weight: 700; color: var(--bom-muted); font-size: 12px; }
+.bom-range-bar { position: relative; height: 8px; border-radius: 99px;
+  background: linear-gradient(90deg, var(--bom-line) 33.3%, rgba(60,141,90,.45) 33.3% 66.6%, var(--bom-line) 66.6%); }
+.bom-range-bar i { position: absolute; top: -3px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--bom-ok); box-shadow: 0 0 0 2px var(--bom-surface); transition: left .25s ease; }
+.bom-range.is-low .bom-range-bar i, .bom-range.is-high .bom-range-bar i { background: var(--bom-danger); }
+.bom-range-text { color: var(--bom-muted); font-variant-numeric: tabular-nums; text-align: right; min-width: 128px; }
+.bom-range-text strong { color: var(--bom-ink); margin-right: 4px; }
+.bom-range.is-low .bom-range-text strong, .bom-range.is-high .bom-range-text strong { color: var(--bom-danger); }
+html.bom-dark .bom-range.is-low .bom-range-text strong, html.bom-dark .bom-range.is-high .bom-range-text strong { color: #F19A88; }
+
+/* Ingredientes */
+.bom-ing { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 9px 0; border: 0; border-bottom: 1px solid var(--bom-line); background: transparent; color: var(--bom-ink); text-align: left; font-family: var(--bom-font); }
+.bom-ing:active { opacity: .6; }
+.bom-ing-dot { width: 16px; height: 16px; flex: none; border-radius: 50%; box-shadow: 0 0 0 1px var(--bom-line); }
+.bom-ing-body { flex: 1; min-width: 0; }
+.bom-ing strong { display: block; font-size: 15.5px; font-weight: 600; line-height: 1.3; }
+.bom-ing em { display: block; font-style: normal; font-size: 13px; line-height: 1.35; color: var(--bom-muted); }
+.bom-ing-end { flex: none; text-align: right; font-variant-numeric: tabular-nums; }
+.bom-ing-end.is-missing strong { color: var(--bom-danger); font-size: 13px; }
+html.bom-dark .bom-ing-end.is-missing strong { color: #F19A88; }
+.bom-ing-empty { margin: 4px 0 0; color: var(--bom-muted); font-size: 14px; }
+.bom-ing-add { margin-top: 14px; min-height: 46px; font-size: 15px; }
+.bom-yeast { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--bom-foam); font-size: 14px; line-height: 1.35; }
+.bom-yeast .bom-btn { flex: none; }
+.bom-editor-save { padding: 4px 16px 24px; }
+.bom-editor-save .bom-btn + .bom-btn { margin-top: 10px; }
+.bom-editor-error { margin: 4px 16px 12px; }
+.bom-editor-hint { margin: 0 24px 16px; }
+
+/* Buscador de ingredientes y estilos */
+.modal-backdrop.bom-picker-modal { z-index: 11; }
+.bar.bar-subheader.bom-search { display: flex; align-items: center; gap: 10px; height: 56px; padding: 6px 16px; background: var(--bom-surface) !important; background-image: none !important; border: 0 !important; box-shadow: 0 1px 0 var(--bom-line); }
+.bom-search .icon { font-size: 20px; color: var(--bom-muted); }
+.bom-search input { flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; background: transparent !important; font-size: 17px; line-height: 1.3; color: var(--bom-ink); }
+.bom-search button { border: 0; background: transparent; padding: 8px; }
+.bom-editor-modal .bom-search ~ .scroll-content.has-subheader { top: 100px; background: var(--bom-surface); }
+.bom-pick-item { display: block; width: 100%; padding: 13px 16px; border: 0; border-bottom: 1px solid var(--bom-line); background: transparent; color: var(--bom-ink); text-align: left; font-family: var(--bom-font); }
+.bom-pick-item:active { background: var(--bom-foam); }
+.bom-pick-item strong { display: block; font-size: 16px; font-weight: 600; line-height: 1.3; }
+.bom-pick-item em { display: block; margin-top: 2px; font-style: normal; font-size: 13px; color: var(--bom-muted); }
+.bom-pick-item.is-custom strong { color: var(--bom-amber-dark); }
+.bom-pick-list .bom-section-title { margin: 16px 16px 4px; }
+
+/* Opciones al salir o ante un conflicto */
+.action-sheet-backdrop.active, .platform-android .action-sheet-backdrop.active { background-color: rgba(0, 0, 0, .55); }
+.action-sheet-group, .platform-android .action-sheet-group { background-color: var(--bom-surface); }
+.action-sheet .action-sheet-title, .platform-android .action-sheet .action-sheet-title { color: var(--bom-ink); background: var(--bom-surface); font-size: 14px; font-weight: 600; line-height: 1.35; white-space: normal; }
+.action-sheet .button, .platform-android .action-sheet .button { padding: 0 16px; min-height: 52px; line-height: 52px; color: var(--bom-ink); border-color: var(--bom-line); background: var(--bom-surface); }
+.action-sheet .button.activated, .platform-android .action-sheet .button.activated { background: var(--bom-line); }
+.action-sheet .button.destructive, .platform-android .action-sheet .button.destructive { color: var(--bom-danger); }
+html.bom-dark .action-sheet .button.destructive { color: #F19A88; }
+/* Ionic oculta "cancelar" en Android; acá es la salida más clara. */
+.platform-android .action-sheet-cancel { display: block; border-top: 1px solid var(--bom-line); }
+.bom-recipe-title { font-size: 18px; font-weight: 700; }
+.bom-recipe-actions { flex-wrap: wrap; }
+.bom-recipe-actions .bom-btn { flex: 1 1 40%; width: auto; }
+.bom-recipe-actions .bom-btn-primary { flex-basis: 100%; }
+.bom-draft-note { margin-bottom: 12px; }

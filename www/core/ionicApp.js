@@ -73,8 +73,8 @@ var app = angular.module('ionicApp',
       url: '/newrecipe',
       views: {
         'home-tab': {
-           templateUrl: 'core/recipe/recipe-new.tpl.html',
-           controller: 'RecipeNewCtrl'
+           templateUrl: 'core/recipe/recipe-editor.tpl.html',
+           controller: 'RecipeEditorCtrl'
         }
       }
     })
@@ -113,6 +113,24 @@ var app = angular.module('ionicApp',
       }
     }).state('tabs.recipeEdit', {
       url: '/recipe/edit/:recipeId',
+      views: {
+        'home-tab': {
+          templateUrl: 'core/recipe/recipe-editor.tpl.html',
+          controller: 'RecipeEditorCtrl'
+        }
+      }
+    }).state('tabs.recipeClone', {
+      url: '/recipe/clone/:recipeId',
+      views: {
+        'home-tab': {
+          templateUrl: 'core/recipe/recipe-editor.tpl.html',
+          controller: 'RecipeEditorCtrl'
+        }
+      }
+    })
+    // Edición avanzada (macerado, agua, hervido, fermentación, embotellado): la web embebida
+    .state('tabs.recipeEditWeb', {
+      url: '/recipe/edit-web/:recipeId',
       views: {
         'home-tab': {
           templateUrl: 'core/recipe/recipe-edit.tpl.html',

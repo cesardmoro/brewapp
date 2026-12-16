@@ -1,4 +1,4 @@
-app.controller('RecipeDetailCtrl', function ($scope, Recipe, $stateParams,$state,  BrewHelper, $rootScope, $ionicLoading, $ionicPopup) {
+app.controller('RecipeDetailCtrl', function ($scope, Recipe, $stateParams,$state,  BrewHelper, $rootScope, RecipeEditor) {
 
 
     $scope.init = function(){
@@ -14,21 +14,18 @@ app.controller('RecipeDetailCtrl', function ($scope, Recipe, $stateParams,$state
         $rootScope.updateRecipe($scope);
     }
     $scope.editRecipe = function(recipe){
-        if($rootScope.checkConection()){
-            $scope.refresh=true;
-            $state.go('tabs.recipeEdit', {"recipeId":recipe._id});
-        }else{
-            var confirmPopup = $ionicPopup.alert({
-                                     title: "Error Editar",
-                                     template: "Para editar la receta necesita tener conexion a internet"
-                             })
-        }
+        $state.go('tabs.recipeEdit', {"recipeId":recipe._id});
     }
+    $scope.cloneRecipe = function(recipe){
+        $state.go('tabs.recipeClone', {"recipeId":recipe._id});
+    }
+    $scope.canEdit = RecipeEditor.canEdit;
+    $scope.hasDraft = false;
+    // Al volver del editor, la receta guardada en el teléfono ya es la nueva.
     $scope.$on('$ionicView.enter', function() {
-        if($scope.refresh){
-            $scope.refresh = false;
-            $scope.updateRecipe();
-        }
+        var saved = RecipeEditor.cached($stateParams.recipeId);
+        if(saved) $scope.recipe = $rootScope.recipe = saved;
+        $scope.hasDraft = !!RecipeEditor.readDraft($stateParams.recipeId);
     });
     $scope.startBrewDay = function(){
       $state.go('tabs.brewday', {recipeId: $scope.recipe._id});

@@ -76,15 +76,13 @@ app.controller('RecipeListCtrl', function($scope, $ionicSideMenuDelegate, Recipe
 		}); 
 
 	}
+	// El editor actualiza la lista guardada en el teléfono: al volver se relee, sin bajarla de nuevo.
 	$scope.$on('$ionicView.enter', function() {
-	    $scope.refreshRecipeDownloadDate();
-	    if($scope.new){
-	    	$scope.new = false;
-	    	$scope.updateRecipes();
-	    }
-	});	
+		var recipes = JSON.parse( window.localStorage.getItem( "recipes"+$scope.colaborate ));
+		if(recipes && recipes.length) $scope.recipes = recipes;
+		$scope.refreshRecipeDownloadDate();
+	});
 
-	
    $scope.convertColor = function(srm) {
 	    return BrewHelper.convertColor(srm);
 	};
@@ -95,16 +93,7 @@ app.controller('RecipeListCtrl', function($scope, $ionicSideMenuDelegate, Recipe
 	}
 
 	$scope.newRecipe = function(){
-		if($rootScope.checkConection()){
-           	$scope.new = true;
-			$state.go('tabs.newRecipe'); 
-        }else{
-            var confirmPopup = $ionicPopup.alert({
-                                     title: "Error Editar",
-                                     template: "Para editar la receta necesita tener conexion a internet"
-                             })   
-        }
-	
+		$state.go('tabs.newRecipe');
 	}
 	$scope.init();//go
 })

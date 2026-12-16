@@ -7,11 +7,14 @@
 
 <ion-content class="has-header">
 <div class="list">
-    <div class="item">{{recipe.NAME}}<a class="pull-right" ng-click="editRecipe(recipe)">Editar receta</a></div>
+    <div class="item bom-recipe-title">{{recipe.NAME}}</div>
     <div class="bom-recipe-actions">
         <button class="bom-btn bom-btn-primary" ng-click="startBrewDay()"><i class="icon ion-flame"></i> Modo cocción</button>
         <button class="bom-btn bom-btn-ghost" ng-if="recipe.state === 'running'" ng-click="openFerment()"><i class="icon ion-beer"></i> Ver fermentación</button>
+        <button class="bom-btn bom-btn-ghost" ng-if="recipe._id && canEdit(recipe)" ng-click="editRecipe(recipe)"><i class="icon ion-edit"></i> {{hasDraft ? 'Seguir editando' : 'Editar'}}</button>
+        <button class="bom-btn bom-btn-ghost" ng-if="recipe._id" ng-click="cloneRecipe(recipe)"><i class="icon ion-ios-copy-outline"></i> Clonar</button>
     </div>
+    <div class="bom-banner bom-draft-note" ng-if="hasDraft && canEdit(recipe)">Tenés cambios sin guardar en esta receta.</div>
 
 
         <div class="item item-divider">
