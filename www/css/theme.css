@@ -538,6 +538,14 @@ bom-ferment-chart { display: block; width: 100%; }
 .bom-field-hint { margin: -6px 0 12px; font-size: 12px; color: var(--bom-muted); }
 .bom-field-hint.is-error { color: var(--bom-danger); }
 .bom-center { text-align: center; }
+.bom-sent { margin: 0; color: var(--bom-ink); font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+.bom-spam { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 0; padding: 12px; border-radius: 10px; border: 1px solid var(--bom-amber); background: rgba(232,163,61,.16); color: var(--bom-ink); font-size: 14.5px; line-height: 1.4; text-align: left; }
+.bom-spam .icon { color: var(--bom-amber); font-size: 20px; line-height: 1; }
+.bom-error a { display: inline-block; color: inherit; font-weight: 700; text-decoration: underline; }
+.bom-sent-ok { margin: 14px 0 0; color: var(--bom-ok); font-size: 14px; font-weight: 600; text-align: center; }
+.bom-sent ~ .bom-btn { margin-top: 14px; }
+.bom-sent ~ .bom-btn + .bom-btn { margin-top: 10px; }
+.bom-sent ~ .bom-error { margin: 14px 0 0; }
 .bom-note-top { margin: 0 0 16px; }
 .bom-readonly { opacity: .75; }
 html.bom-dark .bom-error { background: rgba(200,68,47,.18); color: #F19A88; }

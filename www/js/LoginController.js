@@ -72,9 +72,10 @@
         }, 500);
     });
 
-    index.controller("LoginController", function($scope, $rootScope, User, $state, $ionicPopup, $http, $ionicLoading, Session) {
+    index.controller("LoginController", function($scope, $rootScope, User, $state, $ionicPopup, $http, $ionicLoading, Session, EmailAccounts) {
 
         $scope.form = { code: '', email: '', password: '' };
+        $scope.accounts = EmailAccounts;
         $scope.error = null;
         $scope.googleAvailable = window.Native.googleAvailable();
         $scope.webAppUrl = window.APP_CONFIG.webAppUrl;
@@ -117,13 +118,28 @@
                     Session.finish(r.data);
                 }, function(r) {
                     idle();
-                    $scope.error = r.status === 401 ? errorText(r, I18n.t('login.wrong'))
+                    $scope.error = r.status === 401 ? errorText(r, I18n.t('login.wrong')).replace(/\.$/, '') + '.'
                                                    : I18n.t('login.noServerShort');
                 });
         };
 
+        // ---- Cuentas con email (registro y recuperar contraseña) ----
+        $scope.$on('$ionicView.enter', function() {
+            EmailAccounts.check();
+            if (EmailAccounts.email) $scope.form.email = EmailAccounts.email;
+        });
+
+        function goWithEmail(state) {
+            EmailAccounts.email = ($scope.form.email || '').trim();
+            $scope.error = null;
+            $state.go(state);
+        }
+
+        $scope.createAccount = function() { goWithEmail('signup'); };
+
         $scope.forgotPassword = function() {
-            window.Native.openExternal(window.APP_CONFIG.webAppUrl);
+            if (EmailAccounts.enabled) goWithEmail('forgot');
+            else window.Native.openExternal(window.APP_CONFIG.webAppUrl);
         };
 
         // ---- Google ----

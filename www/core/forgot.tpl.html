@@ -1,0 +1,31 @@
+<ion-view title="{{'forgot.title' | t}}" hide-nav-bar="true" cache-view="false" class="bom-login">
+  <ion-content scroll="true">
+    <div class="bom-login-hero">
+      <img src="images/logo.jpg" alt="" class="bom-login-logo">
+      <h1>{{(sent ? 'signup.checkMail' : 'forgot.heading') | t}}</h1>
+      <p>{{(sent ? 'forgot.sentIntro' : 'forgot.intro') | t}}</p>
+    </div>
+
+    <div class="bom-card" ng-if="!sent">
+      <form ng-submit="submit()" novalidate>
+        <label class="bom-field">
+          <span>{{'forgot.email' | t}}</span>
+          <input type="text" ng-model="form.email" autocomplete="email" autocapitalize="off" inputmode="email" placeholder="{{'login.emailHint' | t}}">
+        </label>
+        <p class="bom-error" ng-if="error" role="alert">{{error}} <a href="" ng-if="offer" ng-click="goOffer()">{{'forgot.create' | t}}</a></p>
+        <button type="submit" class="bom-btn bom-btn-primary">{{'forgot.send' | t}}</button>
+      </form>
+      <p class="bom-hint"><a href="" ng-click="backToLogin()">{{'forgot.back' | t}}</a></p>
+    </div>
+
+    <div class="bom-card" ng-if="sent">
+      <p class="bom-sent">{{'forgot.sentTo' | t}} <b>{{form.email}}</b>. {{'forgot.sentThen' | t}}</p>
+      <p class="bom-spam"><i class="icon ion-alert-circled"></i><span><b>{{'signup.spam' | t}}</b> {{'signup.spamWhy' | t}}</span></p>
+      <p class="bom-sent-ok" ng-if="resent" role="status">{{'signup.resent' | t}}</p>
+      <p class="bom-error" ng-if="error" role="alert">{{error}}</p>
+      <button class="bom-btn bom-btn-primary" ng-click="backToLogin()">{{'forgot.changed' | t}}</button>
+      <button class="bom-btn bom-btn-ghost" ng-click="resend()" ng-disabled="wait">{{(wait ? 'signup.resendIn' : 'signup.resend') | t:{s: wait} }}</button>
+      <p class="bom-hint"><a href="" ng-click="edit()">{{'signup.wrongEmail' | t}}</a></p>
+    </div>
+  </ion-content>
+</ion-view>

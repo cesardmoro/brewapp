@@ -23,7 +23,7 @@
         <p class="bom-error" ng-if="error" role="alert">{{error}}</p>
         <button type="submit" class="bom-btn bom-btn-primary">{{'login.title' | t}}</button>
       </form>
-      <p class="bom-hint bom-center"><a href="" ng-click="forgotPassword()">{{'login.forgot' | t}}</a></p>
+      <p class="bom-hint bom-center"><a href="" ng-click="forgotPassword()">{{(accounts.enabled ? 'signup.forgot' : 'login.forgot') | t}}</a></p>
 
       <div ng-if="googleAvailable">
         <div class="bom-divider"><span>{{'login.or' | t}}</span></div>
@@ -33,9 +33,24 @@
         </button>
       </div>
 
+      <div ng-if="accounts.enabled">
+        <div class="bom-divider"><span>{{'login.noAccount' | t}}</span></div>
+        <button class="bom-btn bom-btn-ghost" ng-click="createAccount()">{{'login.createWithEmail' | t}}</button>
+      </div>
+
       <div class="bom-divider"><span>{{'login.haveCode' | t}}</span></div>
       <button class="bom-btn bom-btn-ghost" ng-if="!showCode" ng-click="showCode = true">{{'login.withCode' | t}}</button>
-      <ng-include src="'login-code.html'" ng-if="showCode"></ng-include>
+      <div ng-if="showCode">
+        <ol class="bom-steps">
+          <li>{{'login.step1a' | t}} <a href="" ng-click="openSettings()">{{'login.step1b' | t}}</a>.</li>
+          <li>{{'login.step2' | t}}</li>
+        </ol>
+        <label class="bom-field">
+          <span>{{'login.code' | t}}</span>
+          <input type="text" ng-model="form.code" autocomplete="off" autocapitalize="off" placeholder="{{'login.codeHint' | t}}">
+        </label>
+        <button class="bom-btn bom-btn-ghost" ng-click="loginWithCode()">{{'login.withCode' | t}}</button>
+      </div>
     </div>
 
     <p class="bom-login-footer">
@@ -45,15 +60,3 @@
     </p>
   </ion-content>
 </ion-view>
-
-<script type="text/ng-template" id="login-code.html">
-  <ol class="bom-steps">
-    <li>{{'login.step1a' | t}} <a href="" ng-click="openSettings()">{{'login.step1b' | t}}</a>.</li>
-    <li>{{'login.step2' | t}}</li>
-  </ol>
-  <label class="bom-field">
-    <span>{{'login.code' | t}}</span>
-    <input type="text" ng-model="form.code" autocomplete="off" autocapitalize="off" placeholder="{{'login.codeHint' | t}}">
-  </label>
-  <button class="bom-btn bom-btn-ghost" ng-click="loginWithCode()">{{'login.withCode' | t}}</button>
-</script>

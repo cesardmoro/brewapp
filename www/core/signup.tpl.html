@@ -1,0 +1,45 @@
+<ion-view title="{{'signup.title' | t}}" hide-nav-bar="true" cache-view="false" class="bom-login">
+  <ion-content scroll="true">
+    <div class="bom-login-hero">
+      <img src="images/logo.jpg" alt="" class="bom-login-logo">
+      <h1>{{(sent ? 'signup.checkMail' : 'signup.heading') | t}}</h1>
+      <p>{{(sent ? 'signup.oneStep' : 'signup.intro') | t}}</p>
+    </div>
+
+    <div class="bom-card" ng-if="!sent">
+      <form ng-submit="submit()" novalidate>
+        <label class="bom-field">
+          <span>{{'signup.name' | t}}</span>
+          <input type="text" ng-model="form.name" maxlength="60" autocomplete="name" autocapitalize="words" placeholder="{{'signup.nameHint' | t}}">
+        </label>
+        <label class="bom-field">
+          <span>{{'login.email' | t}}</span>
+          <input type="text" ng-model="form.email" autocomplete="email" autocapitalize="off" inputmode="email" placeholder="{{'login.emailHint' | t}}">
+        </label>
+        <label class="bom-field">
+          <span>{{'login.password' | t}}</span>
+          <input type="password" ng-model="form.password" maxlength="200" autocomplete="new-password" placeholder="{{'register.min' | t}}">
+        </label>
+        <p class="bom-field-hint" ng-if="tooShort()">{{'register.minDot' | t}}</p>
+        <label class="bom-field">
+          <span>{{'register.repeat' | t}}</span>
+          <input type="password" ng-model="form.confirm" maxlength="200" autocomplete="new-password" placeholder="{{'register.again' | t}}">
+        </label>
+        <p class="bom-field-hint is-error" ng-if="mismatch()">{{'register.mismatch' | t}}</p>
+        <p class="bom-error" ng-if="error" role="alert">{{error}} <a href="" ng-if="offer" ng-click="goOffer()">{{'signup.forgot' | t}}</a></p>
+        <button type="submit" class="bom-btn bom-btn-primary">{{'signup.title' | t}}</button>
+      </form>
+      <p class="bom-hint"><a href="" ng-click="backToLogin()">{{'signup.haveAccount' | t}}</a></p>
+    </div>
+
+    <div class="bom-card" ng-if="sent">
+      <p class="bom-sent">{{'signup.sentTo' | t}} <b>{{form.email}}</b>. {{'signup.sentThen' | t}}</p>
+      <p class="bom-spam"><i class="icon ion-alert-circled"></i><span><b>{{'signup.spam' | t}}</b> {{'signup.spamWhy' | t}}</span></p>
+      <p class="bom-sent-ok" ng-if="resent" role="status">{{'signup.resent' | t}}</p>
+      <p class="bom-error" ng-if="error" role="alert">{{error}}</p>
+      <button class="bom-btn bom-btn-primary" ng-click="backToLogin()">{{'signup.activated' | t}}</button>
+      <button class="bom-btn bom-btn-ghost" ng-click="resend()" ng-disabled="wait">{{(wait ? 'signup.resendIn' : 'signup.resend') | t:{s: wait} }}</button>
+      <p class="bom-hint"><a href="" ng-click="edit()">{{'signup.wrongEmail' | t}}</a></p>
+    </div>
+  </ion-content>
+</ion-view>

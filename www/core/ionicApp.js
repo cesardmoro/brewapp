@@ -28,6 +28,16 @@ var app = angular.module('ionicApp',
       templateUrl: 'core/register.tpl.html',
       controller: 'RegisterController'
     })
+  .state('signup', {
+      url: '/signup',
+      templateUrl: 'core/signup.tpl.html',
+      controller: 'SignupController'
+    })
+  .state('forgot', {
+      url: '/forgot',
+      templateUrl: 'core/forgot.tpl.html',
+      controller: 'ForgotController'
+    })
    .state('tabs', {
       url: "/tab",
       abstract: true,

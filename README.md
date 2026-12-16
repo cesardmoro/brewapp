@@ -42,11 +42,6 @@ Para sumar un idioma:
 2. Agregar su `<script>` en `www/index.html`, al lado de los otros.
 3. Correr `npm run check:i18n`: avisa si falta o sobra alguna clave, y si quedó texto fijo en un template.
 
-Pendiente de traducir, porque se cambia en otras ramas. Hacerlo al juntarlas:
-
-- El registro con email (`feature/registro-con-email`): `www/core/signup.tpl.html`,
-  `www/core/forgot.tpl.html`, `www/js/AccountController.js` y lo que cambia en `www/js/LoginController.js`.
-
 ### Mensajes del servidor: `T()`
 
 Lo que no escribe la app (errores del servidor, nombres de envases, acciones de fermentación) pasa por
