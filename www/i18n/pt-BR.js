@@ -1170,6 +1170,7 @@ I18n.add('pt-BR', {
         // Etapas de fermentación
         'Inoculacion': 'Inoculação',
         'Dry-Hop': 'Dry hop',
+        'Otro': 'Outro',
 
         // Envases
         'Porron {ml}cc (Ambar)': 'Garrafa {ml} ml (âmbar)',

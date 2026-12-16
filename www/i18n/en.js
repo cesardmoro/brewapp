@@ -1039,7 +1039,7 @@ I18n.add('en', {
         'pr.mash.absorption': 'Absorption (L/kg)',
         'pr.mash.spargeWater': 'Sparge water',
         'pr.mash.totalWater': 'Total water',
-        'pr.mash.tooMuch': 'The mash already uses more water than the recipe total: lower the mash thickness (L/kg).',
+        'pr.mash.tooMuch': 'The mash already uses more water than the recipe total: use fewer liters per kg of grain.',
 
         // core/recipe/process/boil.tpl.html
         'pr.boil.before': 'Pre-boil',
@@ -1170,6 +1170,7 @@ I18n.add('en', {
         // Etapas de fermentación
         'Inoculacion': 'Pitching',
         'Dry-Hop': 'Dry hop',
+        'Otro': 'Other',
 
         // Envases
         'Porron {ml}cc (Ambar)': '{ml} ml bottle (amber)',
