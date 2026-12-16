@@ -700,6 +700,22 @@ html.bom-dark .action-sheet .button.destructive { color: #F19A88; }
 .bom-recipe-actions .bom-btn-primary { flex-basis: 100%; }
 .bom-draft-note { margin-bottom: 12px; }
 
+/* ---------- Acerca de y sugerencias ---------- */
+.bom-about-head { display: flex; align-items: center; gap: 14px; }
+.bom-about-head img { width: 60px; height: 60px; border-radius: 16px; object-fit: cover; flex: none; }
+.bom-about-head h2 { margin: 0 0 2px; }
+.bom-about-link { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.bom-about-link .icon { font-size: 20px; width: 22px; text-align: center; flex: none; }
+.bom-field textarea {
+  display: block; width: 100%; padding: 12px 14px; resize: none;
+  border: 1px solid var(--bom-line); border-radius: 12px;
+  background: var(--bom-foam); font: 16px/1.4 var(--bom-font); color: var(--bom-ink);
+}
+.bom-field textarea:focus { outline: none; border-color: var(--bom-amber); box-shadow: 0 0 0 3px rgba(232,163,61,.2); }
+html.bom-dark .bom-field textarea { background: #2A211B; }
+.bom-mail-text { white-space: pre-wrap; word-break: normal; overflow-wrap: anywhere; margin-bottom: 14px; }
+.bom-selectable { -webkit-user-select: text; user-select: text; }
+
 /* ==========================================================================
    Selector de idioma (menú lateral y pantallas de ingreso)
    ========================================================================== */

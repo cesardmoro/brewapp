@@ -266,6 +266,11 @@ var app = angular.module('ionicApp',
            controller: 'infoCtrl'
 
     })
+    .state('suggest', {
+      url: '/suggest',
+      templateUrl: 'core/info/suggest.tpl.html',
+      controller: 'suggestCtrl'
+    })
     ;
 
       var user = JSON.parse( window.localStorage.getItem( "user" ));

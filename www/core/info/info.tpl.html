@@ -1,24 +1,43 @@
-<ion-view title="Info">
-<ion-content class="has-header">
-   <div class="card">
-   <div class="row"> 
- 	<div class="col">
-	  <h1> Esperamos que disfrutes la aplicación!</h1>
+<ion-view title="{{'menu.about' | t}}">
+  <ion-content class="has-header bom-page">
+    <div class="bom-card bom-about-head">
+      <img src="images/logo.jpg" alt="">
+      <div>
+        <h2>Brew-o-Matic Mobile</h2>
+        <span class="bom-muted" ng-if="version">{{'about.version' | t:{version: version} }}</span>
+        <span class="bom-muted" ng-if="!isNative">{{'about.browser' | t}}</span>
+      </div>
+    </div>
 
-<p>
-	Desarrollado por <b>Cesar Moro</b> - licencia MIT.</br>
-	Socio de Somos Cerveceos Nº <b>0977</b>.
-	cesar.d.moro@gmail.com</br>
-	</p>
-<p>
-	Como complemento del <b>Brew-o-Matic</b>.</br>
-	Desarrollado por <b>Lautaro Cozzani</b> bajo licencia MIT.</br>
-	Socio de Somos Cerveceos Nº <b>0618</b></br>
+    <div class="bom-section-title">{{'about.app' | t}}</div>
+    <div class="bom-card">
+      <p class="bom-text">{{'about.appWhat' | t}}</p>
+      <p class="bom-text">{{'about.appHow' | t}}</p>
+      <p class="bom-text">{{'about.appLicense' | t}}</p>
+    </div>
 
-	Cualquier duda, problema o sugerencia <a href="mailto:brewomatic@gmail.com">brewomatic@gmail.com</a>
-	</p>
-	<div>
-	<div>
-	<div>
-</ion-content>
+    <div class="bom-section-title">{{'about.author' | t}}</div>
+    <div class="bom-card">
+      <h2>{{about.author.name}}</h2>
+      <p class="bom-text">{{'about.bio1' | t}}</p>
+      <p class="bom-text">{{'about.bio2' | t}}</p>
+      <p class="bom-text">{{'about.bio3' | t:{number: about.author.memberNumber} }}</p>
+      <a class="bom-about-link" href="" ng-click="writeTo(about.author.email)"><i class="icon ion-email"></i> {{about.author.email}}</a>
+      <a class="bom-about-link" href="" ng-repeat="link in about.author.links" ng-click="open(link.url)"><i class="icon" ng-class="link.icon"></i> {{link.label}}</a>
+    </div>
+
+    <div class="bom-section-title">{{'about.backend' | t}}</div>
+    <div class="bom-card">
+      <h2>{{about.backend.name}}</h2>
+      <p class="bom-text">{{'about.backendText' | t:{number: about.backend.memberNumber} }}</p>
+      <a class="bom-about-link" href="" ng-click="open(about.backend.url)"><i class="icon ion-earth"></i> {{siteLabel}}</a>
+      <a class="bom-about-link" href="" ng-click="writeTo(supportEmail)"><i class="icon ion-email"></i> {{supportEmail}}</a>
+    </div>
+
+    <div class="bom-section-title">{{'about.missing' | t}}</div>
+    <div class="bom-card">
+      <p class="bom-text">{{'about.missingText' | t}}</p>
+      <button class="bom-btn bom-btn-primary" ui-sref="suggest">{{'menu.suggest' | t}}</button>
+    </div>
+  </ion-content>
 </ion-view>

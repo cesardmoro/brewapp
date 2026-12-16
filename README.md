@@ -44,7 +44,6 @@ Para sumar un idioma:
 
 Pendiente de traducir, porque se cambia en otras ramas. Hacerlo al juntarlas:
 
-- `www/core/info/` y su entrada "Información" en el menú de `www/index.html`.
 - El registro con email (`feature/registro-con-email`): `www/core/signup.tpl.html`,
   `www/core/forgot.tpl.html`, `www/js/AccountController.js` y lo que cambia en `www/js/LoginController.js`.
 

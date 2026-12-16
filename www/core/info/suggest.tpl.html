@@ -1,0 +1,27 @@
+<ion-view title="{{'suggest.title' | t}}">
+  <ion-content class="has-header bom-page">
+    <form class="bom-card" ng-submit="send()" novalidate>
+      <label class="bom-field">
+        <span>{{'suggest.what' | t}}</span>
+        <textarea rows="5" ng-model="form.what" maxlength="1000" autocapitalize="sentences"></textarea>
+      </label>
+      <label class="bom-field">
+        <span>{{'suggest.why' | t}}</span>
+        <textarea rows="3" ng-model="form.why" maxlength="500" autocapitalize="sentences"></textarea>
+      </label>
+      <button type="submit" class="bom-btn bom-btn-primary" ng-disabled="!form.what">{{'suggest.write' | t}}</button>
+      <p class="bom-hint">{{'suggest.hint' | t:{email: to} }}</p>
+    </form>
+
+    <div class="bom-card" ng-if="ui.tried">
+      <h2>{{'suggest.notOpened' | t}}</h2>
+      <p class="bom-text">{{'suggest.copyHelp' | t}} <b class="bom-selectable">{{to}}</b></p>
+      <div class="bom-code bom-mail-text bom-selectable">{{mailText()}}</div>
+      <div class="bom-actions">
+        <button class="bom-btn bom-btn-ghost" ng-click="copy('text')">{{(ui.copied === 'text' ? 'suggest.copiedText' : 'suggest.copyText') | t}}</button>
+        <button class="bom-btn bom-btn-ghost" ng-click="copy('email')">{{(ui.copied === 'email' ? 'suggest.copiedEmail' : 'suggest.copyEmail') | t}}</button>
+      </div>
+      <p class="bom-hint" role="alert" ng-if="ui.copied === 'error'">{{'suggest.copyFail' | t}}</p>
+    </div>
+  </ion-content>
+</ion-view>
