@@ -4,10 +4,14 @@
  */
 app.constant('ABOUT', {
     author: {
-        name: 'César Moro',
+        name: 'Cesar Moro',
         email: 'cesar.d.moro@gmail.com',
         memberNumber: '0977',
-        bio: []
+        bio: [
+            'Cesar Moro es cervecero casero desde 2015 y juez BJCP desde 2021, con rango National desde 2025. Vive en Buenos Aires y ha juzgado en Argentina y Brasil en competencias como la Copa Argentina de Cervezas, la South Beer Cup, el Concurso Brasileiro de Cervejas, la Copa Austral y la Copa 3 Ciudades.',
+            'También integró mesas de Best of Show en concursos de Somos Cerveceros y fue proctor en tres exámenes de cata BJCP.',
+            'Combina su interés por la cerveza y la tecnología en esta app, que desarrolló como complemento de Brew-o-Matic. Si puede elegir qué catar, se queda con una Flanders Red o una Oud Bruin.'
+        ]
     },
     backend: {
         name: 'Lautaro Cozzani',
