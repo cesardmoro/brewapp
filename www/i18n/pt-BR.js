@@ -99,7 +99,7 @@ I18n.add('pt-BR', {
         'about.appLicense': 'É software livre, com licença MIT.',
         'about.author': 'Quem fez o app',
         'about.bio1': 'Sou Cesar e fiz este app como complemento do Brew-o-Matic. Trabalho com sistemas desde 2010 e hoje sou AI Lead na Gen IT.',
-        'about.bio2': 'Faço cerveja em casa desde 2015 e sou juiz BJCP, com nível National. Se posso escolher o que degustar, fico com uma Flanders Red ou uma Oud Bruin.',
+        'about.bio2': 'Faço cerveja em casa desde 2015 e sou juiz BJCP National. Se posso escolher o que degustar, fico com uma Flanders Red ou uma Oud Bruin.',
         'about.bio3': 'Sou sócio da Somos Cerveceros, nº {number}.',
         'about.backend': 'Quem fez o Brew-o-Matic',
         'about.backendText': 'Criou o site Brew-o-Matic e o servidor onde ficam salvas suas receitas, que este app usa. Também com licença MIT. Sócio da Somos Cerveceros nº {number}.',
@@ -1170,6 +1170,7 @@ I18n.add('pt-BR', {
         // Etapas de fermentación
         'Inoculacion': 'Inoculação',
         'Dry-Hop': 'Dry hop',
+        'Otro': 'Outro',
 
         // Envases
         'Porron {ml}cc (Ambar)': 'Garrafa {ml} ml (âmbar)',

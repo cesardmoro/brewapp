@@ -19,7 +19,7 @@
   <div class="bom-row" ng-repeat="s in recipe.fermentation.stages" ng-class="{'is-open': proc.row === s}">
     <button class="bom-ing" ng-click="toggle(s)">
       <span class="bom-ing-body"><strong>{{s.title || ('pr.ferment.stage' | t:{n: $index + 1})}}</strong>
-        <em>{{join(s.temperature !== null && s.temperature !== undefined && s.temperature + (s.temperatureEnd !== null && s.temperatureEnd !== undefined && s.temperatureEnd !== s.temperature ? ' → ' + s.temperatureEnd : '') + ' °C', s.transferring && ('pr.ferment.transfers' | t), s.action)}}</em></span>
+        <em>{{join(s.temperature !== null && s.temperature !== undefined && s.temperature + (s.temperatureEnd !== null && s.temperatureEnd !== undefined && s.temperatureEnd !== s.temperature ? ' → ' + s.temperatureEnd : '') + ' °C', s.transferring && ('pr.ferment.transfers' | t), (s.action | T))}}</em></span>
       <span class="bom-ing-end"><strong>{{s.durationMode === 'Horas' ? (s.duration || 0) + ' h' : ('ed.dryDays' | t:{n: s.duration || 0})}}</strong><em>{{litersAt($index) | number:1}} L</em></span>
     </button>
     <div class="bom-row-body" ng-if="proc.row === s">

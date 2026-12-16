@@ -99,7 +99,7 @@ I18n.add('en', {
         'about.appLicense': 'It is free software under the MIT license.',
         'about.author': 'Who made the app',
         'about.bio1': 'I\'m Cesar, and I made this app as a companion to Brew-o-Matic. I\'ve worked in software since 2010 and I\'m currently AI Lead at Gen IT.',
-        'about.bio2': 'I\'ve been homebrewing since 2015 and I\'m a BJCP judge, with National rank. If I get to choose what to taste, I\'ll take a Flanders Red or an Oud Bruin.',
+        'about.bio2': 'I\'ve been homebrewing since 2015 and I\'m a BJCP National judge. If I get to choose what to taste, I\'ll take a Flanders Red or an Oud Bruin.',
         'about.bio3': 'I\'m a member of Somos Cerveceros, No. {number}.',
         'about.backend': 'Who made Brew-o-Matic',
         'about.backendText': 'Created the Brew-o-Matic website and the server that stores your recipes, which this app uses. Also under the MIT license. Somos Cerveceros member No. {number}.',
@@ -1039,7 +1039,7 @@ I18n.add('en', {
         'pr.mash.absorption': 'Absorption (L/kg)',
         'pr.mash.spargeWater': 'Sparge water',
         'pr.mash.totalWater': 'Total water',
-        'pr.mash.tooMuch': 'The mash already uses more water than the recipe total: lower the mash thickness (L/kg).',
+        'pr.mash.tooMuch': 'The mash already uses more water than the recipe total: use fewer liters per kg of grain.',
 
         // core/recipe/process/boil.tpl.html
         'pr.boil.before': 'Pre-boil',
@@ -1170,6 +1170,7 @@ I18n.add('en', {
         // Etapas de fermentación
         'Inoculacion': 'Pitching',
         'Dry-Hop': 'Dry hop',
+        'Otro': 'Other',
 
         // Envases
         'Porron {ml}cc (Ambar)': '{ml} ml bottle (amber)',
