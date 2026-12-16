@@ -8,9 +8,12 @@ app.constant('ABOUT', {
         email: 'cesar.d.moro@gmail.com',
         memberNumber: '0977',
         bio: [
-            'Cesar Moro es cervecero casero desde 2015 y juez BJCP desde 2021, con rango National desde 2025. Vive en Buenos Aires y ha juzgado en Argentina y Brasil en competencias como la Copa Argentina de Cervezas, la South Beer Cup, el Concurso Brasileiro de Cervejas, la Copa Austral y la Copa 3 Ciudades.',
-            'También integró mesas de Best of Show en concursos de Somos Cerveceros y fue proctor en tres exámenes de cata BJCP.',
-            'Combina su interés por la cerveza y la tecnología en esta app, que desarrolló como complemento de Brew-o-Matic. Si puede elegir qué catar, se queda con una Flanders Red o una Oud Bruin.'
+            'AI Lead en Gen IT y desarrollador de software.',
+            'Cervecero casero desde 2015 y juez BJCP, con rango National.'
+        ],
+        links: [
+            { label: 'LinkedIn', icon: 'ion-social-linkedin', url: 'https://www.linkedin.com/in/cesardmoro/' },
+            { label: 'Instagram', icon: 'ion-social-instagram', url: 'https://www.instagram.com/cesardmoro/' }
         ]
     },
     backend: {
@@ -41,8 +44,8 @@ app.controller('infoCtrl', function ($scope, ABOUT, appVersion) {
 
     appVersion().then(function (version) { $scope.version = version; });
 
-    $scope.openSite = function () {
-        window.Native.openExternal(ABOUT.backend.url);
+    $scope.open = function (url) {
+        window.Native.openExternal(url);
     };
 
     $scope.writeTo = function (email) {
