@@ -1,4 +1,4 @@
-app.controller('FermentListCtrl', function ($scope, $rootScope, $state, $q, Fermentation, BrewHelper) {
+app.controller('FermentListCtrl', function ($scope, $rootScope, $state, $q, Fermentation, BrewHelper, onLanguageChange) {
 
     $scope.items = [];
     $scope.loading = false;
@@ -32,7 +32,7 @@ app.controller('FermentListCtrl', function ($scope, $rootScope, $state, $q, Ferm
                 return Fermentation.fetchFull(r._id, googleId()).catch(function () { return null; });
             })).then(function () { build(running); });
         }, function () {
-            $scope.error = 'No pudimos actualizar desde Brew-o-Matic. Te mostramos lo último guardado.';
+            $scope.error = I18n.t('ferment.listError');
             build(Fermentation.runningFromCache());
         }).finally(function () {
             $scope.loading = false;
@@ -46,6 +46,8 @@ app.controller('FermentListCtrl', function ($scope, $rootScope, $state, $q, Ferm
 
     $scope.color = function (srm) { return BrewHelper.convertColor(srm); };
 
+    onLanguageChange($scope, function () { build($scope.items.map(function (i) { return i.recipe; })); });
+
     $scope.$on('$ionicView.enter', function () {
         build(Fermentation.runningFromCache());
         if (!$scope.items.length || !$scope.items.every(function (i) { return i.hasFull; })) {
@@ -54,7 +56,7 @@ app.controller('FermentListCtrl', function ($scope, $rootScope, $state, $q, Ferm
     });
 });
 
-app.controller('FermentDetailCtrl', function ($scope, $rootScope, $state, $stateParams, $ionicPopup, $ionicLoading, Fermentation, BrewHelper) {
+app.controller('FermentDetailCtrl', function ($scope, $rootScope, $state, $stateParams, $ionicPopup, $ionicLoading, Fermentation, BrewHelper, onLanguageChange) {
 
     var id = $stateParams.recipeId;
     $scope.reading = {};
@@ -77,7 +79,7 @@ app.controller('FermentDetailCtrl', function ($scope, $rootScope, $state, $state
     $scope.refresh = function () {
         $scope.loading = true;
         Fermentation.fetchFull(id, googleId()).then(render, function () {
-            $scope.error = 'Sin conexión con Brew-o-Matic: mostrando los últimos datos guardados.';
+            $scope.error = I18n.t('ferment.detailError');
         }).finally(function () {
             $scope.loading = false;
             $scope.$broadcast('scroll.refreshComplete');
@@ -88,7 +90,7 @@ app.controller('FermentDetailCtrl', function ($scope, $rootScope, $state, $state
         var sg = parseFloat(String($scope.reading.sg || '').replace(',', '.'));
         if (sg > 1.2 && sg < 1200) sg = sg / 1000; // permite cargar "1012"
         if (!(sg > 0.98 && sg < 1.2)) {
-            $ionicPopup.alert({ title: 'Densidad inválida', template: 'Cargá la densidad como 1.012 (o 1012).', okText: 'Entendido' });
+            $ionicPopup.alert({ title: I18n.t('ferment.badSG'), template: I18n.t('ferment.badSGText'), okText: I18n.t('common.ok') });
             return;
         }
         var temp = $scope.reading.temp === undefined || $scope.reading.temp === null || $scope.reading.temp === '' ? null
@@ -98,7 +100,7 @@ app.controller('FermentDetailCtrl', function ($scope, $rootScope, $state, $state
             $scope.reading = {};
             $scope.refresh();
         }, function () {
-            $ionicPopup.alert({ title: 'No se pudo guardar', template: 'Revisá la conexión e intentá de nuevo.', okText: 'Entendido' });
+            $ionicPopup.alert({ title: I18n.t('ferment.saveFail'), template: I18n.t('common.checkConnection'), okText: I18n.t('common.ok') });
         }).finally(function () { $ionicLoading.hide(); });
     };
 
@@ -111,16 +113,16 @@ app.controller('FermentDetailCtrl', function ($scope, $rootScope, $state, $state
         Fermentation.enableReminders($scope.recipe).then(function (n) {
             $scope.remindersOn = n > 0;
             $ionicPopup.alert({
-                title: n ? 'Recordatorios activados' : 'Nada para recordar',
-                template: n ? 'Te vamos a avisar al comenzar cada etapa (' + n + ' avisos).' : 'Todas las etapas ya pasaron.',
-                okText: 'Listo'
+                title: n ? I18n.t('ferment.remindOn') : I18n.t('ferment.remindNone'),
+                template: n ? I18n.t('ferment.remindText', { n: n }) : I18n.t('ferment.remindPast'),
+                okText: I18n.t('common.done')
             });
         });
     };
 
     $scope.copyTilt = function () {
         var done = function () {
-            $ionicPopup.alert({ title: 'URL copiada', template: 'Pegala en la app del Tilt: <b>Logging → Cloud URL</b>.', okText: 'Listo' });
+            $ionicPopup.alert({ title: I18n.t('ferment.copied'), template: I18n.t('ferment.copiedText'), okText: I18n.t('common.done') });
         };
         if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText($scope.tiltUrl).then(done, done);
@@ -131,10 +133,10 @@ app.controller('FermentDetailCtrl', function ($scope, $rootScope, $state, $state
 
     $scope.finish = function () {
         $ionicPopup.confirm({
-            title: 'Finalizar fermentación',
-            template: '¿Marcamos "' + $scope.recipe.NAME + '" como finalizada? Deja de aparecer en esta lista.',
-            cancelText: 'Cancelar',
-            okText: 'Finalizar'
+            title: I18n.t('ferment.finish'),
+            template: I18n.t('ferment.finishText', { name: $scope.recipe.NAME }),
+            cancelText: I18n.t('common.cancel'),
+            okText: I18n.t('ferment.finishOk')
         }).then(function (ok) {
             if (!ok) return;
             $ionicLoading.show({ template: '<ion-spinner></ion-spinner>' });
@@ -146,7 +148,7 @@ app.controller('FermentDetailCtrl', function ($scope, $rootScope, $state, $state
                 window.localStorage.setItem('recipes', angular.toJson(list));
                 $state.go('tabs.ferment');
             }, function () {
-                $ionicPopup.alert({ title: 'No se pudo actualizar', template: 'Revisá la conexión e intentá de nuevo.', okText: 'Entendido' });
+                $ionicPopup.alert({ title: I18n.t('ferment.updateFail'), template: I18n.t('common.checkConnection'), okText: I18n.t('common.ok') });
             }).finally(function () { $ionicLoading.hide(); });
         });
     };
@@ -159,5 +161,6 @@ app.controller('FermentDetailCtrl', function ($scope, $rootScope, $state, $state
 
     var cached = Fermentation.cached(id) || JSON.parse(window.localStorage.getItem('recipe-' + id) || 'null');
     if (cached) render(cached);
+    onLanguageChange($scope, function () { if ($scope.recipe) render($scope.recipe); });
     $scope.refresh();
 });

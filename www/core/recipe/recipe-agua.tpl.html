@@ -1,23 +1,23 @@
 <ion-view title="{{recipe.NAME}}">
 <ion-content class="has-header">
 <div class="list">
-	<div class="item item-divider">Agua</div>
+	<div class="item item-divider">{{'ing.water' | t}}</div>
 
 	<div class="item">
 		<div class="row">
 			<div class="col">
-				Litros a tratar (L): 
+				{{'water.liters' | t}} 
 			</div>
 			<div class="col"><input type="text" ng-change="onChange()" name="agua" ng-model="recipe.water.liters"/></div>
 		</div>
 	</div>
-	<div class="item item-divider">Fuente y Objetivo</div>
+	<div class="item item-divider">{{'water.sourceTarget' | t}}</div>
 	
 	<label class="item item-input item-select">
 	<div class="row">
 		<div class="col">
-	    <div class="input-label">
-	      Agua a utilizar
+	    <div class="input-label" aria-label="{{'water.use' | t}}">
+	      {{'water.use' | t}}
 	    </div>
 		<select class="form-control input-sm"  ng-change="updateSource()" ng-model="recipe.water.selectedSource">
 		    <option ng-repeat="report in reports" ng-selected="report._id==recipe.water.selectedSource" value="{{report._id}}">{{report.name}}</option>
@@ -30,7 +30,7 @@
     	<table class="table table-condensed">
             <thead>
                 <tr>
-                    <th ng-repeat="ion in ions" ng-hide="$last">{{ion.txt}}<sub>{{ion.sub}}</sub><sup>{{ion.sup}}</sup></th>
+                    <th ng-repeat="ion in ions" ng-hide="$last">{{ion.txt | t}}<sub>{{ion.sub}}</sub><sup>{{ion.sup}}</sup></th>
                 </tr>
             </thead>
             <tbody>
@@ -45,8 +45,8 @@
     <label class="item item-input item-select">
 	<div class="row">
 		<div class="col">
-	    <div class="input-label">
-	      Agua Objetivo
+	    <div class="input-label" aria-label="{{'water.targetWater' | t}}">
+	      {{'water.targetWater' | t}}
 	    </div>
 		<select ng-change="updateTarget()" class="form-control input-sm" ng-model="recipe.water.selectedTarget">
             <option ng-repeat="report in reports" ng-selected="report._id==recipe.water.selectedTarget" value="{{report._id}}">{{report.name}}</option>
@@ -59,7 +59,7 @@
     	<table class="table table-condensed">
             <thead>
                 <tr>
-                    <th ng-repeat="ion in ions" ng-hide="$last">{{ion.txt}}<sub>{{ion.sub}}</sub><sup>{{ion.sup}}</sup></th>
+                    <th ng-repeat="ion in ions" ng-hide="$last">{{ion.txt | t}}<sub>{{ion.sub}}</sub><sup>{{ion.sup}}</sup></th>
                 </tr>
             </thead>
             <tbody>
@@ -72,18 +72,18 @@
         </table>
     </div>
 
-	<div class="item item-divider">Inones (ppm or mg/L)</div>
+	<div class="item item-divider">{{'water.ions' | t}}</div>
 
     <div class="item">
 		<div class="row">
 			<div class="col">
-				 Fuente de agua:
+				 {{'water.source' | t}}
 			</div>
 		</div>
     	<table class="table table-condensed">
             <thead>
                 <tr>
-                    <th ng-repeat="ion in ions">{{ion.txt}}<sub>{{ion.sub}}</sub><sup>{{ion.sup}}</sup></th>
+                    <th ng-repeat="ion in ions">{{ion.txt | t}}<sub>{{ion.sub}}</sub><sup>{{ion.sup}}</sup></th>
                 </tr>
             </thead>
             <tbody>
@@ -100,13 +100,13 @@
     <div class="item">
 		<div class="row">
 			<div class="col">
-				 Objetivo:
+				 {{'water.target' | t}}
 			</div>
 		</div>
     	<table class="table table-condensed">
             <thead>
                 <tr>
-                    <th ng-repeat="ion in ions">{{ion.txt}}<sub>{{ion.sub}}</sub><sup>{{ion.sup}}</sup></th>
+                    <th ng-repeat="ion in ions">{{ion.txt | t}}<sub>{{ion.sub}}</sub><sup>{{ion.sup}}</sup></th>
                 </tr>
             </thead>
             <tbody>
@@ -123,13 +123,13 @@
     <div class="item">
 		<div class="row">
 			<div class="col">
-				 Ajuste de sales:
+				 {{'water.saltAdjust' | t}}
 			</div>
 		</div>
     	<table class="table table-condensed">
             <thead>
                 <tr>
-                    <th ng-repeat="ion in ions">{{ion.txt}}<sub>{{ion.sub}}</sub><sup>{{ion.sup}}</sup></th>
+                    <th ng-repeat="ion in ions">{{ion.txt | t}}<sub>{{ion.sub}}</sub><sup>{{ion.sup}}</sup></th>
                 </tr>
             </thead>
             <tbody>
@@ -144,13 +144,13 @@
     <div class="item">
 		<div class="row">
 			<div class="col">
-				 Agua ajustada:
+				 {{'water.adjusted' | t}}
 			</div>
 		</div>
     	<table class="table table-condensed">
             <thead>
                 <tr>
-                    <th ng-repeat="ion in ions">{{ion.txt}}<sub>{{ion.sub}}</sub><sup>{{ion.sup}}</sup></th>
+                    <th ng-repeat="ion in ions">{{ion.txt | t}}<sub>{{ion.sub}}</sub><sup>{{ion.sup}}</sup></th>
                 </tr>
             </thead>
             <tbody>
@@ -165,13 +165,13 @@
     <div class="item">
 		<div class="row">
 			<div class="col">
-				 Diferencia:
+				 {{'water.diff' | t}}
 			</div>
 		</div>
     	<table class="table table-condensed">
             <thead>
                 <tr>
-                    <th ng-repeat="ion in ions">{{ion.txt}}<sub>{{ion.sub}}</sub><sup>{{ion.sup}}</sup></th>
+                    <th ng-repeat="ion in ions">{{ion.txt | t}}<sub>{{ion.sub}}</sub><sup>{{ion.sup}}</sup></th>
                 </tr>
             </thead>
             <tbody>
@@ -188,14 +188,14 @@
     </div>
 
 
-	<div class="item item-divider">Adicion de sales</div>
+	<div class="item item-divider">{{'water.saltAdd' | t}}</div>
 
     <div class="item">
 		<div class="row">
 			<div class="col">
-				 Sales a agregar:
-				  <button type="button" ng-click="suggest()" class="button button-positive pull-right" style="margin-right: 4px;" title="Genera una posible combinacion de sales lo mas cercana posible al resutlado buscado (OJO! esto es solo un resultado posible, no el mejor, ni el esperado para la interpretacion de la receta. Se recomienda ajustar a gusto del cervecero)">
-                Magic!  <i class="fa fa-magic"></i>
+				 {{'water.salts' | t}}
+				  <button type="button" ng-click="suggest()" class="button button-positive pull-right" style="margin-right: 4px;" title="{{'water.magicInfo' | t}}">
+                {{'water.magic' | t}}  <i class="fa fa-magic"></i>
             </button>
 			</div>
 		</div>
@@ -203,14 +203,14 @@
             <table class="table table-condensed">
                 <thead>
                     <tr>
-                        <th>Sal</th>
-                        <th>Gramos</th>
+                        <th>{{'water.salt' | t}}</th>
+                        <th>{{'water.grams' | t}}</th>
                         <!-- <th title="cantida de cucharadas de te">Cucharadas</th> -->
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
-                        <th>Chalk CaCO<sub>3</sub></th>
+                        <th>{{'water.saltCaCO' | t}} CaCO<sub>3</sub></th>
                         <td>
                             <input type="number" step="1" class="form-control input-sm"
                                     ng-model="recipe.water.CaCO3"
@@ -218,7 +218,7 @@
                         </td>
                     </tr>
                     <tr>
-                        <th>Baking Soda NaHCO<sub>3</sub></th>
+                        <th>{{'water.saltNaHCO' | t}} NaHCO<sub>3</sub></th>
                         <td>
                             <input type="number" step="1" class="form-control input-sm"
                                     ng-model="recipe.water.NaHCO3"
@@ -226,7 +226,7 @@
                         </td>
                     </tr>
                     <tr>
-                        <th>Gypsum CaSO<sub>4</sub></th>
+                        <th>{{'water.saltCaSO' | t}} CaSO<sub>4</sub></th>
                         <td>
                             <input type="number" step="1" class="form-control input-sm"
                                     ng-model="recipe.water.CaSO4"
@@ -234,7 +234,7 @@
                         </td>
                     </tr>
                     <tr>
-                        <th>Calcium Chloride CaCl<sub>2</sub></th>
+                        <th>{{'water.saltCaCl' | t}} CaCl<sub>2</sub></th>
                         <td>
                             <input type="number" step="1" class="form-control input-sm"
                                     ng-model="recipe.water.CaCl2"
@@ -242,7 +242,7 @@
                         </td>
                     </tr>
                     <tr>
-                        <th>Epsom Salt MgSO<sub>4</sub></th>
+                        <th>{{'water.saltMgSO' | t}} MgSO<sub>4</sub></th>
                         <td>
                             <input type="number" step="1" class="form-control input-sm"
                                     ng-model="recipe.water.MgSO4"
@@ -250,7 +250,7 @@
                         </td>
                     </tr>
                     <tr>
-                        <th>Canning Salt NaCl</th>
+                        <th>{{'water.saltNaCl' | t}} NaCl</th>
                         <td>
                             <input type="number" step="1" class="form-control input-sm"
                                     ng-model="recipe.water.NaCl"

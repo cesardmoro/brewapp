@@ -1,11 +1,11 @@
 
 app.controller('RecipeListCtrl', function($scope, $ionicSideMenuDelegate, Recipe, BrewHelper, $state,  $ionicLoading, $ionicPopup, $rootScope) {
-    $scope.title = "Mis recetas";
+    $scope.title = "list.mine"; // clave del texto, la traduce el template
 
 	$scope.init = function(){ 
 
 		if($state.current.name == "tabs.colaborate"){
-			 $scope.title = "Colaboraciones";
+			 $scope.title = "menu.collab";
 		 	$scope.colaborate = "colaborate";
 		}else{ 
 			$scope.colaborate = "";
@@ -35,14 +35,14 @@ app.controller('RecipeListCtrl', function($scope, $ionicSideMenuDelegate, Recipe
 	$scope.updateRecipes = function(){
 		var recipePromise;
 	    if($state.current.name == "tabs.colaborate"){
-	    	 $scope.title = "Colaboraciones";
+	    	 $scope.title = "menu.collab";
 
 	    	 recipePromise = Recipe.findCollaborated();
 	    }else{
 	    	recipePromise = Recipe.query(); 
 	    }
 		$ionicLoading.show({
-	      template: 'Descargando Listado de Recetas... <ion-spinner icon="lines"></ion-spinner>',
+	      template: I18n.t('common.downloadingList') + ' <ion-spinner icon="lines"></ion-spinner>',
 	    });
 
 		recipePromise.$promise.then(function(d){
@@ -56,10 +56,10 @@ app.controller('RecipeListCtrl', function($scope, $ionicSideMenuDelegate, Recipe
 	      if(user){
 		     
 		    	$ionicPopup.confirm({
-                         title: "Error al descargar el listado de recetas",
-                         template: "Desea reintentar o volver al login?",
-                         cancelText: "Login",
-                         okText:"Reintentar",
+                         title: I18n.t('common.listError'),
+                         template: I18n.t('list.retryOrLogin'),
+                         cancelText: I18n.t('list.login'),
+                         okText:I18n.t('common.retry'),
                  })   
                 .then(function(res) { 
                          if(res) {  

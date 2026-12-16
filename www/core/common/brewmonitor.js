@@ -51,8 +51,9 @@ app.factory('BrewAlarm', function ($interval) {
     return { unlock: unlock, start: start, stop: stop };
 });
 
-app.factory('BrewMonitor', function (BrewDay, Fermentation) {
+app.factory('BrewMonitor', function (BrewDay, Fermentation, $rootScope) {
     var stepsCache = {};
+    $rootScope.$on('languageChanged', function () { stepsCache = {}; });
 
     function firedKey(id) { return 'brewday-fired-' + id; }
     function loadFired(id) { return JSON.parse(window.localStorage.getItem(firedKey(id)) || '{}'); }
@@ -120,14 +121,14 @@ app.factory('BrewMonitor', function (BrewDay, Fermentation) {
                     if (fire && at <= now && !fired[key]) {
                         fired[key] = true; changed = true;
                         due.push({ recipeId: id, name: info.name, late: now - at, notif: BrewDay.notifId(idx, k + 1),
-                                   title: 'Agregá ' + a.name, detail: a.amount.split(' · ')[0] + ' · ' + a.kind, tech: a.tech });
+                                   title: I18n.t('alarm.add', { name: a.name }), detail: a.amount.split(' · ')[0] + ' · ' + a.kind, tech: a.tech });
                     }
                 });
                 var ek = step.key + ':end';
                 if (fire && done && !fired[ek]) {
                     fired[ek] = true; changed = true;
                     due.push({ recipeId: id, name: info.name, late: now - end, notif: BrewDay.notifId(idx),
-                               title: 'Terminó: ' + (step.timer ? step.timer.label : step.title), detail: 'Pasá al siguiente paso.' });
+                               title: I18n.t('alarm.done', { timer: step.timer ? step.timer.label : step.title }), detail: I18n.t('alarm.next') });
                 }
             });
             if (changed) saveFired(id, fired);
@@ -172,7 +173,7 @@ app.run(function ($rootScope, $interval, $state, BrewMonitor, BrewAlarm) {
         if (b) {
             var running = b.timers.filter(function (t) { return !t.done; }).sort(function (x, y) { return x.end - y.end; });
             var t = running[0];
-            $rootScope.activeBrew = { id: b.id, name: b.name, label: t ? t.label : b.timers[0].label, left: t ? fmt(t.end - now) : '¡Listo!', done: !t };
+            $rootScope.activeBrew = { id: b.id, name: b.name, label: t ? t.label : b.timers[0].label, left: t ? fmt(t.end - now) : I18n.t('common.ready'), done: !t };
         } else {
             $rootScope.activeBrew = null;
         }
@@ -185,7 +186,7 @@ app.run(function ($rootScope, $interval, $state, BrewMonitor, BrewAlarm) {
         $rootScope.brewAlarm = {
             recipeId: shown[0].recipeId,
             name: shown[0].name,
-            title: fresh.length ? '¡Ahora!' : 'Mientras no estabas',
+            title: fresh.length ? I18n.t('alarm.now') : I18n.t('alarm.missed'),
             items: items
         };
         // La notificación del sistema ya no hace falta: ya lo estás viendo.

@@ -1,7 +1,7 @@
 <ion-modal-view class="bom-editor-modal">
   <ion-header-bar class="bar-dark">
     <h1 class="title">{{form.title}}</h1>
-    <button class="button button-clear bom-save" ng-click="closeForm()">Listo</button>
+    <button class="button button-clear bom-save" ng-click="closeForm()">{{'common.done' | t}}</button>
   </ion-header-bar>
   <div class="bar bar-subheader bom-metrics">
     <div class="bom-metric" ng-repeat="m in metrics track by m.key" ng-class="m.state && 'is-' + m.state">
@@ -12,87 +12,87 @@
   <ion-content class="has-header has-subheader bom-page">
     <div class="bom-card">
       <div class="bom-field">
-        <span>Nombre</span>
-        <button class="bom-pick" ng-click="rename()" ng-class="{'is-empty': !form.item.NAME}">{{form.item.NAME || 'Elegir'}} <i class="icon ion-search"></i></button>
+        <span>{{'list.name' | t}}</span>
+        <button class="bom-pick" ng-click="rename()" ng-class="{'is-empty': !form.item.NAME}">{{form.item.NAME || ('ed.pick' | t)}} <i class="icon ion-search"></i></button>
       </div>
 
       <div ng-if="form.kind === 'grain'">
-        <label class="bom-field"><span>Cantidad (kg)</span>
+        <label class="bom-field"><span>{{'ed.amountKg' | t}}</span>
           <input type="number" inputmode="decimal" step="any" min="0" ng-model="form.item.AMOUNT" ng-change="formChanged()" placeholder="0"></label>
-        <label class="bom-field"><span>Uso</span>
+        <label class="bom-field"><span>{{'f.use' | t}}</span>
           <select ng-model="form.item.USE" ng-options="o.value as o.label for o in opts.grainUse" ng-change="formChanged()"></select></label>
         <div class="bom-row-2">
-          <label class="bom-field"><span>Extracto (ej.: 1.037)</span>
+          <label class="bom-field"><span>{{'ed.extract' | t}}</span>
             <input type="number" inputmode="decimal" step="any" min="0" ng-model="form.item.POTENTIAL" ng-change="formChanged()" placeholder="1.037"></label>
-          <label class="bom-field"><span>Color (SRM)</span>
+          <label class="bom-field"><span>{{'ed.colorSRM' | t}}</span>
             <input type="number" inputmode="decimal" step="any" min="0" ng-model="form.item.COLOR" ng-change="formChanged()" placeholder="0"></label>
         </div>
         <label class="bom-check" ng-class="{'is-checked': form.item.excludeIBU}">
           <input type="checkbox" ng-model="form.item.excludeIBU" ng-change="formChanged()">
           <span class="bom-check-box"><i class="icon ion-checkmark-round" ng-if="form.item.excludeIBU"></i></span>
-          <span class="bom-check-text">No contarlo en la densidad al calcular el IBU<small>Para azúcares que se agregan al final del hervor.</small></span>
+          <span class="bom-check-text">{{'ed.exclude' | t}}<small>{{'ed.excludeInfo' | t}}</small></span>
         </label>
       </div>
 
       <div ng-if="form.kind === 'hop'">
         <div class="bom-row-2">
-          <label class="bom-field"><span>Cantidad (g)</span>
+          <label class="bom-field"><span>{{'ed.amountG' | t}}</span>
             <input type="number" inputmode="decimal" step="any" min="0" ng-model="form.grams" ng-change="gramsChanged()" placeholder="0"></label>
-          <label class="bom-field"><span>Alfa ácidos (%)</span>
+          <label class="bom-field"><span>{{'ed.alpha' | t}}</span>
             <input type="number" inputmode="decimal" step="any" min="0" ng-model="form.item.ALPHA" ng-change="formChanged()" placeholder="0"></label>
         </div>
         <div class="bom-row-2">
-          <label class="bom-field"><span>Uso</span>
+          <label class="bom-field"><span>{{'f.use' | t}}</span>
             <select ng-model="form.item.USE" ng-options="o.value as o.label for o in opts.hopUse" ng-change="hopUseChanged()"></select></label>
-          <label class="bom-field"><span>{{form.item.USE === 'Dry Hop' ? 'Días' : 'Minutos'}}</span>
+          <label class="bom-field"><span>{{form.item.USE === 'Dry Hop' ? ('ed.days' | t) : ('timer.minutes' | t)}}</span>
             <select ng-model="form.item.TIME" ng-options="t as t for t in form.times" ng-change="formChanged()"></select></label>
         </div>
-        <label class="bom-field"><span>Presentación</span>
+        <label class="bom-field"><span>{{'ed.form' | t}}</span>
           <select ng-model="form.item.FORM" ng-options="o.value as o.label for o in opts.hopForm" ng-change="formChanged()"></select></label>
-        <p class="bom-field-note" ng-if="form.item.AMOUNT && recipe.BATCH_SIZE">{{form.item.AMOUNT * 1000 / recipe.BATCH_SIZE | number:2}} g/L<span ng-if="form.item.USE !== 'Dry Hop'"> · aporta {{hopIBU(form.item)}} IBU</span></p>
+        <p class="bom-field-note" ng-if="form.item.AMOUNT && recipe.BATCH_SIZE">{{form.item.AMOUNT * 1000 / recipe.BATCH_SIZE | number:2}} g/L<span ng-if="form.item.USE !== 'Dry Hop'"> · {{'ed.gives' | t:{n: hopIBU(form.item)} }}</span></p>
       </div>
 
       <div ng-if="form.kind === 'yeast'">
         <div class="bom-row-2">
-          <label class="bom-field"><span>Cantidad (g)</span>
+          <label class="bom-field"><span>{{'ed.amountG' | t}}</span>
             <input type="number" inputmode="decimal" step="any" min="0" ng-model="form.item.AMOUNT" ng-change="formChanged()" placeholder="0"></label>
-          <label class="bom-field"><span>Atenuación (%)</span>
+          <label class="bom-field"><span>{{'ed.attPct' | t}}</span>
             <input type="number" inputmode="decimal" step="any" min="0" max="100" ng-model="form.item.ATTENUATION" ng-change="formChanged()" placeholder="75"></label>
         </div>
         <div class="bom-row-2">
-          <label class="bom-field"><span>Gramos por sobre</span>
+          <label class="bom-field"><span>{{'ed.perPack' | t}}</span>
             <input type="number" inputmode="decimal" step="any" min="0" ng-model="form.item.packageSize" ng-change="formChanged()" placeholder="11"></label>
-          <label class="bom-field"><span>Miles de millones de células por gramo</span>
+          <label class="bom-field"><span>{{'ed.cells' | t}}</span>
             <input type="number" inputmode="decimal" step="any" min="0" ng-model="form.item.density" ng-change="formChanged()" placeholder="10"></label>
         </div>
-        <label class="bom-field"><span>Tasa de inóculo</span>
+        <label class="bom-field"><span>{{'ed.pitchRate' | t}}</span>
           <select ng-model="recipe.pitchRate" ng-options="p.value as p.name for p in opts.pitchRate" ng-change="formChanged()"></select></label>
         <div class="bom-yeast" ng-if="yeastNeeded">
-          <span>Recomendado: <strong>{{yeastNeeded}} g</strong></span>
-          <button class="bom-btn bom-btn-ghost bom-btn-sm" ng-if="form.item.AMOUNT !== yeastNeeded" ng-click="fixYeast()">Usar</button>
+          <span>{{'ed.recommended' | t}} <strong>{{yeastNeeded}} g</strong></span>
+          <button class="bom-btn bom-btn-ghost bom-btn-sm" ng-if="form.item.AMOUNT !== yeastNeeded" ng-click="fixYeast()">{{'ed.use' | t}}</button>
         </div>
       </div>
 
       <div ng-if="form.kind === 'misc'">
         <div class="bom-row-2">
-          <label class="bom-field"><span>Cantidad (g)</span>
+          <label class="bom-field"><span>{{'ed.amountG' | t}}</span>
             <input type="number" inputmode="decimal" step="any" min="0" ng-model="form.grams" ng-change="gramsChanged()" placeholder="0"></label>
-          <label class="bom-field"><span>Minutos</span>
+          <label class="bom-field"><span>{{'timer.minutes' | t}}</span>
             <input type="number" inputmode="numeric" step="any" min="0" ng-model="form.item.TIME" ng-change="formChanged()" placeholder="0"></label>
         </div>
         <div class="bom-row-2">
-          <label class="bom-field"><span>Tipo</span>
+          <label class="bom-field"><span>{{'f.type' | t}}</span>
             <select ng-model="form.item.TYPE" ng-options="o.value as o.label for o in opts.miscType" ng-change="formChanged()"></select></label>
-          <label class="bom-field"><span>Uso</span>
+          <label class="bom-field"><span>{{'f.use' | t}}</span>
             <select ng-model="form.item.USE" ng-options="o.value as o.label for o in opts.miscUse" ng-change="formChanged()"></select></label>
         </div>
       </div>
     </div>
 
     <div class="bom-editor-save">
-      <button class="bom-btn bom-btn-primary" ng-click="closeForm()">Listo</button>
-      <button class="bom-btn bom-btn-ghost" ng-if="form.kind !== 'yeast'" ng-click="duplicate()"><i class="icon ion-ios-copy-outline"></i> Duplicar</button>
-      <button class="bom-btn bom-btn-danger-ghost" ng-if="form.kind !== 'yeast'" ng-click="remove()"><i class="icon ion-trash-a"></i> Quitar</button>
+      <button class="bom-btn bom-btn-primary" ng-click="closeForm()">{{'common.done' | t}}</button>
+      <button class="bom-btn bom-btn-ghost" ng-if="form.kind !== 'yeast'" ng-click="duplicate()"><i class="icon ion-ios-copy-outline"></i> {{'ed.duplicate' | t}}</button>
+      <button class="bom-btn bom-btn-danger-ghost" ng-if="form.kind !== 'yeast'" ng-click="remove()"><i class="icon ion-trash-a"></i> {{'ed.remove' | t}}</button>
     </div>
   </ion-content>
 </ion-modal-view>

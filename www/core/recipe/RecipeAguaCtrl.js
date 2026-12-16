@@ -21,7 +21,7 @@ app.controller('RecipeAguaCtrl', function ($scope, Recipe, $stateParams, BrewHel
             {txt: 'Na',sup:'+',key:'na',balance: 'Na_balance',showLevel:true,wr:'sodium',type:'cations'},
             {txt: 'Cl',sup:'-',key:'cl',balance: 'Cl_balance',showLevel:true,wr:'chloride',type:'anions'},
             {txt: 'HCO',sup:'-',sub:'3',key:'hco3',balance: 'SO4Cl_balance',wr:'bicarbonate',type:'anions'},
-            {txt: 'Alkalinity',key:'alc'}
+            {txt: 'water.alkalinity',key:'alc'} // clave de traducción; los símbolos químicos pasan igual por el filtro t
         ];
 
         $scope.output = {

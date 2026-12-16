@@ -74,7 +74,7 @@
          * "Alarmas y recordatorios"; sin él, Android puede demorarlos varios minutos.
          */
         notifications: (function () {
-            var channelsReady = null;
+            var channelsReady = null, channelsLanguage = null;
             var exactCache = null;
 
             function LN() { return plugin('LocalNotifications'); }
@@ -82,10 +82,12 @@
             function ensureChannels() {
                 var ln = LN();
                 if (!ln || !ln.createChannel) return Promise.resolve();
-                if (!channelsReady) {
+                // Crear un canal que ya existe solo le actualiza el nombre: así sigue al idioma elegido.
+                if (!channelsReady || channelsLanguage !== I18n.language()) {
+                    channelsLanguage = I18n.language();
                     channelsReady = Promise.all([
-                        ln.createChannel({ id: 'brew-alerts', name: 'Avisos de cocción', description: 'Fin de timers y adiciones de lúpulo', importance: 5, visibility: 1, vibration: true }),
-                        ln.createChannel({ id: 'brew-status', name: 'Timers en curso', description: 'Estado del timer mientras corre', importance: 2, visibility: 1, vibration: false })
+                        ln.createChannel({ id: 'brew-alerts', name: I18n.t('channel.alerts'), description: I18n.t('channel.alertsInfo'), importance: 5, visibility: 1, vibration: true }),
+                        ln.createChannel({ id: 'brew-status', name: I18n.t('channel.status'), description: I18n.t('channel.statusInfo'), importance: 2, visibility: 1, vibration: false })
                     ]).catch(function () {});
                 }
                 return channelsReady;

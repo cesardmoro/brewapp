@@ -102,9 +102,9 @@ $scope.styleTitle = function(onFocus) {
 
         $scope.stepAction = function(STEP) {
             if (STEP.infuse) {
-                return "Agregar Agua"
+                return I18n.t('mash.addWater');
             } else if (STEP.decoction) {
-                return "Decoccion";
+                return I18n.t('mash.decoction');
             }
             return null;
         };

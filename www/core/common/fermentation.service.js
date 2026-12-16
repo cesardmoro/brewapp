@@ -18,7 +18,7 @@ app.factory('Fermentation', function ($http, $q) {
     function actionLabel(stage) {
         if (!stage) return '';
         if (stage.action && stage.action !== 'Otro') return stage.action;
-        return stage.title || 'Etapa';
+        return stage.title || I18n.t('stage.generic');
     }
 
     /**
@@ -45,7 +45,7 @@ app.factory('Fermentation', function ($http, $q) {
             cursor = to;
             res.stages.push({
                 index: i,
-                title: stage.title || ('Etapa ' + (i + 1)),
+                title: stage.title || I18n.t('stage.n', { n: i + 1 }),
                 action: actionLabel(stage),
                 rawAction: stage.action,
                 transferring: stage.transferring,
@@ -78,7 +78,7 @@ app.factory('Fermentation', function ($http, $q) {
             if (res.stages[j].from.getTime() > now) { res.next = res.stages[j]; break; }
         }
         if (res.current && res.current.transferring && !res.next) {
-            res.next = { action: 'Trasvasar / envasar', from: res.current.to };
+            res.next = { action: I18n.t('ferment.package'), from: res.current.to };
         }
         return res;
     }
@@ -206,14 +206,14 @@ app.factory('Fermentation', function ($http, $q) {
                 var id = notificationId(recipe._id, i);
                 ids.push(id);
                 jobs.push(window.Native.notifications.schedule(id, recipe.NAME + ': ' + s.action,
-                    'Arranca la etapa "' + s.title + '"' + (s.temperature ? ' a ' + s.temperature + '°C' : ''), s.from));
+                    I18n.t('ferment.stageStarts', { stage: s.title }) + (s.temperature ? ' ' + I18n.t('ferment.atTemp', { temp: s.temperature }) : ''), s.from));
             }
         });
         var endId = notificationId(recipe._id, 99);
         if (st.end && st.end.getTime() > now) {
             ids.push(endId);
-            jobs.push(window.Native.notifications.schedule(endId, recipe.NAME + ': fin de fermentación',
-                'Terminó el plan de fermentación. ¡Hora de envasar!', st.end));
+            jobs.push(window.Native.notifications.schedule(endId, I18n.t('ferment.endTitle', { name: recipe.NAME }),
+                I18n.t('ferment.endText'), st.end));
         }
         window.localStorage.setItem(reminderKey(recipe._id), JSON.stringify(ids));
         return $q.all(jobs).then(function () { return ids.length; });

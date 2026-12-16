@@ -1,29 +1,29 @@
-<ion-view title="{{recipe.NAME}} - Lúpulos">
+<ion-view title="{{recipe.NAME}} - {{'ing.hops' | t}}">
 <ion-content class="has-header">
 
 <div class="list" >
 	 <div class="item item-divider">
-        Lúpulos
+        {{'ing.hops' | t}}
        </div>
       <div class="item" ng-repeat="hop in recipe.HOPS.HOP">
             <div class="row">
-                <div class="col">Variedad: {{hop.NAME}}</div>
-                <div class="col">Cantidad: {{hop.AMOUNT*1000}}Grs</div>
+                <div class="col">{{'hop.variety' | t}}: {{hop.NAME}}</div>
+                <div class="col">{{'f.amount' | t}}: {{hop.AMOUNT*1000}}{{'unit.g' | t}}</div>
             </div>
             <div class="row">
                 <div class="col">
-                  Tipo: {{hop.FORM}}
+                  {{'f.type' | t}}: {{hop.FORM | tv:'raw.form'}}
                 </div>
                 <div class="col">%AA: {{hop.ALPHA}}%</div>
             </div>
 
             <div class="row">
-            	<div class="col">Grs por Lts: {{hopGramsPerLiter(hop,recipe.BATCH_SIZE)|number:2}}Grs</div>
-            	<div class="col">Porcentaje: {{hopPercentage(hop,recipe.totalHop)|number:2}}%</div>
+            	<div class="col">{{'hop.perLiter' | t}}: {{hopGramsPerLiter(hop,recipe.BATCH_SIZE)|number:2}}{{'unit.g' | t}}</div>
+            	<div class="col">{{'hop.percent' | t}}: {{hopPercentage(hop,recipe.totalHop)|number:2}}%</div>
             </div>
             <div class="row">
-                <div class="col">Uso: {{hop.USE}}</div>
-            	<div class="col"> Tiempo: {{hop.TIME}}</div>
+                <div class="col">{{'f.use' | t}}: {{hop.USE | tv:'raw.use'}}</div>
+            	<div class="col"> {{'f.time' | t}}: {{hop.TIME}}</div>
             </div>
             <div class="row">
             	<div class="col"> IBU: {{hopIBU(hop)|number:2}}</div>
@@ -31,7 +31,7 @@
         </div>
        <div class="item item-divider">
         	<div class="row">
-	            <div class="col"><strong>Total:</strong> {{recipe.totalHop*1000 | number:0}} Grs</div>
+	            <div class="col"><strong>{{'hop.total' | t}}</strong> {{recipe.totalHop*1000 | number:0}} {{'unit.g' | t}}</div>
 
 	            <div class="col"><strong>IBUs:</strong> {{recipe.CALCIBU|number:2}}</div>
 	         </div>

@@ -98,18 +98,19 @@ data.factory("MiscUse",function() {
     };
 });
 
+// Los nombres de estas listas están en www/i18n/ ('pitch.*' y 'state.*').
 data.factory('PitchRate', function() {
     return {
         query: function() {
             return [
-                {value:0.35, name:'MFG Recomendado 0.35 (Ale, levadura fresca)'},
-                {value:0.5, name:'MFG Recommendado+ 0.5 (Ale, levadura fresca)'},
-                {value:0.75 , name:'Pro Brewer 0.75 (Ale)'},
-                {value:1.0, name:'Pro Brewer 1.0 (Ale, Alta densidad)'},
-                {value:1.25, name:'Pro Brewer 1.25 (Ale, or Alta densidad)'},
-                {value:1.5, name:'Pro Brewer 1.5 (Lager)'},
-                {value:1.75, name:'Pro Brewer 1.75 (Lager)'},
-                {value:2.0, name:'Pro Brewer 2.0 (Lager alta densidad)'}
+                {value:0.35},
+                {value:0.5},
+                {value:0.75},
+                {value:1.0},
+                {value:1.25},
+                {value:1.5},
+                {value:1.75},
+                {value:2.0}
             ];
         }
     };
@@ -127,12 +128,12 @@ data.factory('State', function() {
         },
         query: function() {
             return [
-                {value:'wish', name:'Deseo'},
-                {value:'draft', name:'Borrador'},
-                {value:'ready', name:'Lista'},
-                {value:'running', name:'En Curso'},
-                {value:'finished', name:'Finalizada'},
-                {value:'archived', name:'Archivada'}
+                {value:'wish'},
+                {value:'draft'},
+                {value:'ready'},
+                {value:'running'},
+                {value:'finished'},
+                {value:'archived'}
             ];
         }
     };

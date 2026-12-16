@@ -1,55 +1,59 @@
-<ion-view title="Ingresar" hide-nav-bar="true" class="bom-login">
+<ion-view title="{{'login.title' | t}}" hide-nav-bar="true" class="bom-login">
   <ion-content scroll="true">
+    <label class="bom-language bom-language-login">
+      <i class="icon ion-ios-world-outline"></i>
+      <select ng-model="$root.language" ng-options="l.code as l.name for l in languages" ng-change="setLanguage($root.language)" aria-label="{{'menu.language' | t}}"></select>
+    </label>
     <div class="bom-login-hero">
       <img src="images/logo.jpg" alt="" class="bom-login-logo">
       <h1>Brew-o-Matic</h1>
-      <p>Tus recetas a mano el día de cocción.</p>
+      <p>{{'login.tagline' | t}}</p>
     </div>
 
     <div class="bom-card">
       <form ng-submit="loginWithPassword()" novalidate>
         <label class="bom-field">
-          <span>Email</span>
-          <input type="email" ng-model="form.email" autocomplete="username" autocapitalize="off" inputmode="email" placeholder="tu@email.com">
+          <span>{{'login.email' | t}}</span>
+          <input type="email" ng-model="form.email" autocomplete="username" autocapitalize="off" inputmode="email" placeholder="{{'login.emailHint' | t}}">
         </label>
         <label class="bom-field">
-          <span>Contraseña</span>
-          <input type="password" ng-model="form.password" autocomplete="current-password" placeholder="Tu contraseña">
+          <span>{{'login.password' | t}}</span>
+          <input type="password" ng-model="form.password" autocomplete="current-password" placeholder="{{'login.passwordHint' | t}}">
         </label>
         <p class="bom-error" ng-if="error" role="alert">{{error}}</p>
-        <button type="submit" class="bom-btn bom-btn-primary">Ingresar</button>
+        <button type="submit" class="bom-btn bom-btn-primary">{{'login.title' | t}}</button>
       </form>
-      <p class="bom-hint bom-center"><a href="" ng-click="forgotPassword()">¿Olvidaste tu contraseña? Recuperala desde la web</a></p>
+      <p class="bom-hint bom-center"><a href="" ng-click="forgotPassword()">{{'login.forgot' | t}}</a></p>
 
       <div ng-if="googleAvailable">
-        <div class="bom-divider"><span>o</span></div>
+        <div class="bom-divider"><span>{{'login.or' | t}}</span></div>
         <button class="bom-btn bom-btn-google" ng-click="loginWithGoogle()">
           <span class="bom-google-g" aria-hidden="true">G</span>
-          Continuar con Google
+          {{'login.google' | t}}
         </button>
       </div>
 
-      <div class="bom-divider"><span>¿Tenés un código de acceso?</span></div>
-      <button class="bom-btn bom-btn-ghost" ng-if="!showCode" ng-click="showCode = true">Ingresar con código</button>
+      <div class="bom-divider"><span>{{'login.haveCode' | t}}</span></div>
+      <button class="bom-btn bom-btn-ghost" ng-if="!showCode" ng-click="showCode = true">{{'login.withCode' | t}}</button>
       <ng-include src="'login-code.html'" ng-if="showCode"></ng-include>
     </div>
 
     <p class="bom-login-footer">
-      App complementaria del Brew-o-Matic · Licencia MIT<br>
-      Desarrollada por Cesar Moro y Lautaro Cozzani (Somos Cerveceros)<br>
-      Consultas: brewomatic@gmail.com
+      {{'login.footer1' | t}}<br>
+      {{'login.footer2' | t}}<br>
+      {{'login.footer3' | t}}
     </p>
   </ion-content>
 </ion-view>
 
 <script type="text/ng-template" id="login-code.html">
   <ol class="bom-steps">
-    <li>Abrí <a href="" ng-click="openSettings()">Configuración en brew-o-matic.com.ar</a>.</li>
-    <li>Copiá la clave de acceso y pegala acá.</li>
+    <li>{{'login.step1a' | t}} <a href="" ng-click="openSettings()">{{'login.step1b' | t}}</a>.</li>
+    <li>{{'login.step2' | t}}</li>
   </ol>
   <label class="bom-field">
-    <span>Código de acceso</span>
-    <input type="text" ng-model="form.code" autocomplete="off" autocapitalize="off" placeholder="Pegá tu código">
+    <span>{{'login.code' | t}}</span>
+    <input type="text" ng-model="form.code" autocomplete="off" autocapitalize="off" placeholder="{{'login.codeHint' | t}}">
   </label>
-  <button class="bom-btn bom-btn-ghost" ng-click="loginWithCode()">Ingresar con código</button>
+  <button class="bom-btn bom-btn-ghost" ng-click="loginWithCode()">{{'login.withCode' | t}}</button>
 </script>

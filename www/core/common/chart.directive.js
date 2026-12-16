@@ -2,7 +2,7 @@
  * <bom-ferment-chart readings="lista" target-fg="1.010"></bom-ferment-chart>
  * Gráfico SVG sin dependencias: densidad (eje izq.) y temperatura (eje der.).
  */
-app.directive('bomFermentChart', function () {
+app.directive('bomFermentChart', function ($filter) {
     var H = 190, PAD = { l: 44, r: 36, t: 14, b: 26 };
 
     function scale(d0, d1, r0, r1) {
@@ -14,14 +14,14 @@ app.directive('bomFermentChart', function () {
         return points.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
     }
 
-    function fmtDay(d) { return d.getDate() + '/' + (d.getMonth() + 1); }
+    function fmtDay(d) { return $filter('date')(d, I18n.t('fmt.day')); }
 
     return {
         restrict: 'E',
         scope: { readings: '<', targetFg: '<' },
         template:
             '<div class="bom-chart">' +
-            '  <svg ng-if="ok" ng-attr-view_box="0 0 {{W}} ' + H + '" role="img" aria-label="Gráfico de densidad y temperatura">' +
+            '  <svg ng-if="ok" ng-attr-view_box="0 0 {{W}} ' + H + '" role="img" aria-label="{{\'chart.label\' | t}}">' +
             '    <g class="bom-chart-grid"><line ng-repeat="g in grid" x1="' + PAD.l + '" ng-attr-x2="{{W - ' + PAD.r + '}}" ng-attr-y1="{{g.y}}" ng-attr-y2="{{g.y}}"/></g>' +
             '    <line ng-if="fgY" class="bom-chart-target" x1="' + PAD.l + '" ng-attr-x2="{{W - ' + PAD.r + '}}" ng-attr-y1="{{fgY}}" ng-attr-y2="{{fgY}}"/>' +
             '    <path class="bom-chart-temp" ng-attr-d="{{tempPath}}"/>' +
@@ -31,8 +31,8 @@ app.directive('bomFermentChart', function () {
             '    <text ng-repeat="g in grid" class="bom-chart-label bom-chart-label-temp" ng-attr-x="{{W - ' + (PAD.r - 6) + '}}" ng-attr-y="{{g.y + 3}}">{{g.temp}}°</text>' +
             '    <text ng-repeat="x in xLabels" class="bom-chart-label" ng-attr-x="{{x.x}}" y="' + (H - 8) + '" text-anchor="middle">{{x.text}}</text>' +
             '  </svg>' +
-            '  <div class="bom-chart-legend" ng-if="ok"><span class="sg">Densidad</span><span class="temp">Temperatura</span><span class="fg" ng-if="fgY">FG objetivo</span></div>' +
-            '  <p class="bom-chart-empty" ng-if="!ok">Todavía no hay lecturas. Conectá un Tilt o cargá una medición manual.</p>' +
+            '  <div class="bom-chart-legend" ng-if="ok"><span class="sg">{{\'chart.gravity\' | t}}</span><span class="temp">{{\'chart.temp\' | t}}</span><span class="fg" ng-if="fgY">{{\'chart.fg\' | t}}</span></div>' +
+            '  <p class="bom-chart-empty" ng-if="!ok">{{\'chart.empty\' | t}}</p>' +
             '</div>',
         link: function (scope, element) {
             function width() { return Math.max(280, Math.round(element[0].clientWidth || 340)); }
@@ -40,7 +40,7 @@ app.directive('bomFermentChart', function () {
             function onResize() { var w = width(); if (w !== scope.W) scope.$applyAsync(function () { scope.W = w; render(); }); }
             window.addEventListener('resize', onResize);
             scope.$on('$destroy', function () { window.removeEventListener('resize', onResize); });
-            scope.$watchGroup(['readings', 'targetFg'], render);
+            scope.$watchGroup(['readings', 'targetFg', I18n.language], render);
             // El ancho real recién existe después del primer layout.
             setTimeout(onResize, 0);
             setTimeout(onResize, 400);

@@ -1,11 +1,11 @@
 <ion-view title="{{recipe.NAME}}">
 <ion-content class="has-header">
 <div class="list">
-    <div class="item item-divider">Antes del Hervor</div>
+    <div class="item item-divider">{{'boil.before' | t}}</div>
     <div class="item">
 	  <div class="row">
             <div class="col">
-               <label title="La densidad medida antes de enviar a hervor" for="ogBeforeBoil">Densidad</label>
+               <label title="{{'boil.sgInfo' | t}}" for="ogBeforeBoil">{{'calc.gravity' | t}}</label>
             </div>
             <div class="col">
             	<span class="form-control input-sm gt-calculated" id="ogBeforeBoil" ng-bind="calculateSgBeforeBoil(recipe.BOIL_TIME, recipe.PercentEvap)"/>
@@ -15,20 +15,20 @@
     <div class="item">
 	  <div class="row">
             <div class="col">
-               <label for="beforeBoil">Litros antes de hervor</label>
+               <label for="beforeBoil">{{'boil.litersBefore' | t}}</label>
             </div>
             <div class="col">
             	 <span class="form-control input-sm gt-calculated"
                                             id="beforeBoil"
-                                            ng-bind="round1(BrewCalc.calculateBoilSize(recipe.BATCH_SIZE, recipe.TrubChillerLosses, recipe.BOIL_TIME, recipe.PercentEvap, recipe.TopUpWater)) + ' Lts'" />
+                                            ng-bind="round1(BrewCalc.calculateBoilSize(recipe.BATCH_SIZE, recipe.TrubChillerLosses, recipe.BOIL_TIME, recipe.PercentEvap, recipe.TopUpWater)) + ' ' + ('unit.l' | t)" />
             </div>
        </div>
     </div>
     <div class="item">
 	  <div class="row">
             <div class="col">
-                <label title="Densidad aumentada por fermentables durante el hervor" for="sgDuringBoil">
-                    Fermentables Agregados
+                <label title="{{'boil.addedInfo' | t}}" for="sgDuringBoil">
+                    {{'boil.added' | t}}
                 </label>
             </div>
             <div class="col">
@@ -42,7 +42,7 @@
     <div class="item">
 	  <div class="row">
             <div class="col">
-                    <label title="pH medido antes de comenzar el hervor">
+                    <label title="{{'boil.phInfo' | t}}">
                                             pH
                                         </label>
             </div>
@@ -51,12 +51,12 @@
             </div>
        </div>
     </div>
-    <div class="item item-divider">Hervor</div>
+    <div class="item item-divider">{{'brew.boil' | t}}</div>
 
     <div class="item">
 	  <div class="row">
             <div class="col">
-                    <label for="BOIL_TIME_2">Tiempo Hervor</label>
+                    <label for="BOIL_TIME_2">{{'boil.time' | t}}</label>
                                          
             </div>
             <div class="col">
@@ -67,7 +67,7 @@
     <div class="item">
 	  <div class="row">
             <div class="col">
-                  <label title="% por hora" for="percentEvap">Evaporacion %</label>
+                  <label title="{{'boil.perHour' | t}}" for="percentEvap">{{'boil.evapPct' | t}}</label>
             </div>
             <div class="col">
               <input type="number" class="form-control input-sm gt-preset" id="percentEvap" step="0.1" ng-model="recipe.PercentEvap" />
@@ -77,7 +77,7 @@
     <div class="item">
 	  <div class="row">
             <div class="col">
-                  <label title="Tiempo en que se tarda en llegar a hervor">Tiempo pre hervor</label>
+                  <label title="{{'boil.preTimeInfo' | t}}">{{'boil.preTime' | t}}</label>
             </div>
             <div class="col">
               <input type="number" class="form-control input-sm gt-preset" ng-model="recipe.preBoilTime" />
@@ -87,22 +87,22 @@
     <div class="item">
 	  <div class="row">
             <div class="col">
-                    <label title="Lts totales">Evaporacion Lts</label>
+                    <label title="{{'boil.totalL' | t}}">{{'boil.evapL' | t}}</label>
             </div>
             <div class="col">
               <span class="form-control input-sm gt-calculated">
-                                            {{round1(BrewCalc.calculateBoilSize(recipe.BATCH_SIZE, recipe.TrubChillerLosses, recipe.BOIL_TIME, recipe.PercentEvap, recipe.TopUpWater)-(recipe.BATCH_SIZE/0.96+recipe.TrubChillerLosses))}} Lts
-                                            ({{round1((BrewCalc.calculateBoilSize(recipe.BATCH_SIZE, recipe.TrubChillerLosses, recipe.BOIL_TIME, recipe.PercentEvap, recipe.TopUpWater)-(recipe.BATCH_SIZE/0.96+recipe.TrubChillerLosses))*60/recipe.BOIL_TIME)}} Lts/h)
+                                            {{round1(BrewCalc.calculateBoilSize(recipe.BATCH_SIZE, recipe.TrubChillerLosses, recipe.BOIL_TIME, recipe.PercentEvap, recipe.TopUpWater)-(recipe.BATCH_SIZE/0.96+recipe.TrubChillerLosses))}} {{'unit.l' | t}}
+                                            ({{round1((BrewCalc.calculateBoilSize(recipe.BATCH_SIZE, recipe.TrubChillerLosses, recipe.BOIL_TIME, recipe.PercentEvap, recipe.TopUpWater)-(recipe.BATCH_SIZE/0.96+recipe.TrubChillerLosses))*60/recipe.BOIL_TIME)}} {{'unit.l' | t}}/h)
                                         </span>
             </div>
        </div>
     </div>
-    <div class="item item-divider">Luego del Hervor</div>
+    <div class="item item-divider">{{'boil.after' | t}}</div>
 
     <div class="item">
 	  <div class="row">
             <div class="col">
-               <label for="OG">Densidad (OG)</label>
+               <label for="OG">{{'boil.og' | t}}</label>
             </div>
             <div class="col">
              <span class="form-control input-sm gt-calculated" id="OG" ng-bind="recipe.OG" />
@@ -112,18 +112,18 @@
     <div class="item">
 	  <div class="row">
             <div class="col">
-              <label for="afterBoil">Volumen</label>
+              <label for="afterBoil">{{'boil.volume' | t}}</label>
             </div>
             <div class="col">
              
-                                        <span class="form-control input-sm gt-calculated" id="afterBoil" ng-bind="round1(recipe.BATCH_SIZE/0.96+recipe.TrubChillerLosses) + ' Lts'" />
+                                        <span class="form-control input-sm gt-calculated" id="afterBoil" ng-bind="round1(recipe.BATCH_SIZE/0.96+recipe.TrubChillerLosses) + ' ' + ('unit.l' | t)" />
             </div>
        </div>
     </div>
     <div class="item">
 	  <div class="row">
             <div class="col">
-               <label for="trubChillerLosses">Perdida Trub y Enfriador</label>
+               <label for="trubChillerLosses">{{'boil.loss' | t}}</label>
             </div>
             <div class="col">
              <input type="number" class="form-control input-sm gt-preset" id="trubChillerLosses" step="0.1" ng-model="recipe.TrubChillerLosses" />
@@ -133,29 +133,29 @@
     <div class="item">
 	  <div class="row">
             <div class="col">
-               <label for="finalVolume">Volumen Final</label>
+               <label for="finalVolume">{{'boil.finalVolume' | t}}</label>
             </div>
             <div class="col">
-              <span class="form-control input-sm gt-calculated" id="finalVolume" ng-bind="round1(recipe.BATCH_SIZE/0.96) + ' Lts'" />
+              <span class="form-control input-sm gt-calculated" id="finalVolume" ng-bind="round1(recipe.BATCH_SIZE/0.96) + ' ' + ('unit.l' | t)" />
             </div>
        </div>
     </div>
-	<div class="item item-divider">Luego de Enfriado</div>
+	<div class="item item-divider">{{'boil.cooled' | t}}</div>
     
     <div class="item">
 	  <div class="row">
             <div class="col">
-               <label title="Litros en el fermentador" for="afterCooling">Luego Enfriado (4%)</label>
+               <label title="{{'boil.cooledInfo' | t}}" for="afterCooling">{{'boil.cooled4' | t}}</label>
             </div>
             <div class="col">
-              <span style="font-weight: bold;" class="form-control input-sm gt-calculated" id="afterCooling" ng-bind="recipe.BATCH_SIZE + ' Lts'" />|
+              <span style="font-weight: bold;" class="form-control input-sm gt-calculated" id="afterCooling" ng-bind="recipe.BATCH_SIZE + ' ' + ('unit.l' | t)" />|
            </div>
        </div>
     </div> 
     <div class="item">
 	  <div class="row">
             <div class="col">
-                <label title="pH de mosto a fermentar">pH</label>
+                <label title="{{'boil.phFermentInfo' | t}}">pH</label>
             </div>
             <div class="col">
                 <input type="number" class="form-control input-sm gt-preset" ng-model="recipe.phPostBoil" step="0.01"/>
@@ -165,7 +165,7 @@
     <div class="item">
 	  <div class="row">
             <div class="col">
-               <label title="Tiempo de enfriado">Tiempo enfriado</label>
+               <label title="{{'boil.coolInfo' | t}}">{{'boil.coolTime' | t}}</label>
             </div>
             <div class="col">
                  <input type="number" class="form-control input-sm gt-preset" ng-model="recipe.coolingTime"/>

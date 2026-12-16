@@ -63,17 +63,17 @@ app.controller('RecipePublicListCtrl', function($scope, $ionicSideMenuDelegate, 
 		}
 		if(!$scope.config['filter[searchCriteria]'] && !$scope.config.style){
 			$ionicPopup.show({
-			        title: 'Recetas Publicas',
-			        template: 'Debe ingresar un criterio de busqueda',
+			        title: I18n.t('public.title'),
+			        template: I18n.t('public.needFilter'),
 			        buttons: [
-   						{ text: 'Aceptar' }, 
+   						{ text: I18n.t('public.accept') }, 
    					] 
 			});
 			return;
 		}
 		$scope.searched = true;
 		$ionicLoading.show({
-	      template: 'Descargando Listado de Recetas... <ion-spinner icon="lines"></ion-spinner>',
+	      template: I18n.t('common.downloadingList') + ' <ion-spinner icon="lines"></ion-spinner>',
 	    }); 
 		if($scope.config.style){
 			$scope.config['filter[STYLE.NAME]'] =  $scope.config.style._id;
@@ -99,10 +99,10 @@ app.controller('RecipePublicListCtrl', function($scope, $ionicSideMenuDelegate, 
 	      if(user){
 		     
 		    	$ionicPopup.confirm({
-                         title: "Error al descargar el listado de recetas",
-                         template: "Desea reintentar o volver?",
-                         cancelText: "Volver",
-                         okText:"Reintentar",
+                         title: I18n.t('common.listError'),
+                         template: I18n.t('public.retryOrBack'),
+                         cancelText: I18n.t('common.back'),
+                         okText:I18n.t('common.retry'),
                  })   
                 .then(function(res) { 
                          if(res) {  

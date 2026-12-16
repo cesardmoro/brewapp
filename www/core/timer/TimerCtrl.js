@@ -13,13 +13,13 @@ app.controller('timerCtrl', function ($scope, $ionicPopup, $interval) {
     function refresh() {
         var now = Date.now();
         $scope.alerts.forEach(function (alert) {
-            if (alert.cancelled) { alert.left = 'Cancelada'; return; }
+            if (alert.cancelled) { alert.left = I18n.t('timer.cancelled'); return; }
             var diff = alert.end - now;
             if (diff > 0) {
                 alert.left = formatDuration(diff);
                 alert.expired = false;
             } else {
-                alert.left = 'Expirada hace: ' + formatDuration(-diff);
+                alert.left = I18n.t('timer.expired', { t: formatDuration(-diff) });
                 alert.expired = true;
             }
         });
@@ -44,15 +44,15 @@ app.controller('timerCtrl', function ($scope, $ionicPopup, $interval) {
         $scope.newAlert = {};
         $scope.alerts.push(alert);
         refresh();
-        window.Native.notifications.schedule(alert.id, 'Alerta: Brew-o-Matic', alert.name, new Date(alert.end));
+        window.Native.notifications.schedule(alert.id, I18n.t('timer.notifTitle'), alert.name, new Date(alert.end));
     };
 
     $scope.cancelNotification = function (alert) {
         $ionicPopup.confirm({
-            title: 'Cancelar alerta',
-            template: '¿Querés cancelar esta alerta?',
-            cancelText: 'No',
-            okText: 'Sí, cancelar'
+            title: I18n.t('timer.cancel'),
+            template: I18n.t('timer.cancelText'),
+            cancelText: I18n.t('common.no'),
+            okText: I18n.t('timer.cancelOk')
         }).then(function (res) {
             if (!res) return;
             alert.cancelled = true;

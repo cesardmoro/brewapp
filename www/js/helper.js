@@ -51,9 +51,11 @@
     });
 
     helper.filter("formatDate",function($filter) {
-        return function(date) {
+        function formatDate(date) {
             return util.formatDate(date,$filter('date'));
-        };
+        }
+        formatDate.$stateful = true; // depende del idioma y de la hora, no solo de la fecha
+        return formatDate;
     });
 
     helper.filter('numberCeil', function() {

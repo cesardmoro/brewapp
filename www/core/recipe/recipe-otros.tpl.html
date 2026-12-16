@@ -3,22 +3,22 @@
 
 <div class="list">
 	 <div class="item item-divider">
-        Otros / Adjuntos 
+        {{'ing.others' | t}}
        </div>
         <div class="item" style="margin: 2em 2em 0;" class="alert alert-info" ng-hide="recipe.MISCS.MISC.length != 0">
-        Aun no tiene ningun misc en la receta
+        {{'misc.none' | t}}
     </div>
 	<div class="item" ng-repeat="misc in recipe.MISCS.MISC">
 		<div class="row">
-			<div class="col">Nombre: {{misc.NAME}}</div>
+			<div class="col">{{'list.name' | t}}: {{misc.NAME}}</div>
 		</div>
 		<div class="row">		
-			<div class="col">Tipo: {{misc.TYPE}}</div>
-			<div class="col">Uso: {{misc.USE}}</div>
+			<div class="col">{{'f.type' | t}}: {{misc.TYPE | tv:'raw.type'}}</div>
+			<div class="col">{{'f.use' | t}}: {{misc.USE | tv:'raw.use'}}</div>
 		</div>
 		<div class="row">
-			<div class="col">Tiempo: {{misc.TIME}} Min</div>
-			<div class="col">Peso: {{misc.AMOUNT*1000}} Grs</div>
+			<div class="col">{{'f.time' | t}}: {{misc.TIME}} {{'unit.min' | t}}</div>
+			<div class="col">{{'f.weight' | t}}: {{misc.AMOUNT*1000}} {{'unit.g' | t}}</div>
 		</div>
 	</div>
 </div>
