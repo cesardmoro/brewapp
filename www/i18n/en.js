@@ -1189,6 +1189,7 @@ I18n.add('en', {
         'Ya hay una cuenta con ese email. Ingresá con tu contraseña.': 'There is already an account with that email. Sign in with your password.',
         'Ya hay una cuenta con ese email. Entrá con el botón de Google.': 'There is already an account with that email. Sign in with the Google button.',
         'No pudimos enviar el mail. Intentá nuevamente en unos minutos.': 'We could not send the email. Try again in a few minutes.',
+        'Ya te mandamos un mail. Esperá un minuto para pedir otro.': 'We already sent you an email. Wait a minute before asking for another one.',
         'Ya te mandamos varios mails. Revisá la carpeta de spam o probá mañana.': 'We already sent you several emails. Check your spam folder or try tomorrow.',
         'Ya pediste varios mails. Revisá la carpeta de spam o probá mañana.': 'You already requested several emails. Check your spam folder or try tomorrow.',
 

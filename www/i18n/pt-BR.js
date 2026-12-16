@@ -207,14 +207,14 @@ I18n.add('pt-BR', {
         'signup.fail': 'Ocorreu um problema. Tente novamente.',
         'forgot.title': 'Recuperar senha',
         'forgot.heading': 'Recupere sua senha',
-        'forgot.intro': 'Enviamos um link para você escolher outra.',
+        'forgot.intro': 'Enviamos um link para criar outra.',
         'forgot.sentIntro': 'Lá você escolhe a nova senha.',
         'forgot.email': 'E-mail da sua conta',
         'forgot.create': 'Criar uma conta',
         'forgot.send': 'Enviar o link',
         'forgot.back': 'Voltar para entrar',
         'forgot.sentTo': 'Enviamos um link para',
-        'forgot.sentThen': 'Abra-o para escolher a nova senha e depois volte ao app para entrar. Expira em 1 hora.',
+        'forgot.sentThen': 'Abra o link para escolher a nova senha e depois volte ao app para entrar. Expira em 1 hora.',
         'forgot.changed': 'Já troquei, entrar',
 
         // js/native.js
@@ -1189,6 +1189,7 @@ I18n.add('pt-BR', {
         'Ya hay una cuenta con ese email. Ingresá con tu contraseña.': 'Já existe uma conta com esse e-mail. Entre com sua senha.',
         'Ya hay una cuenta con ese email. Entrá con el botón de Google.': 'Já existe uma conta com esse e-mail. Entre com o botão do Google.',
         'No pudimos enviar el mail. Intentá nuevamente en unos minutos.': 'Não conseguimos enviar o e-mail. Tente de novo em alguns minutos.',
+        'Ya te mandamos un mail. Esperá un minuto para pedir otro.': 'Já enviamos um e-mail. Espere um minuto para pedir outro.',
         'Ya te mandamos varios mails. Revisá la carpeta de spam o probá mañana.': 'Já enviamos vários e-mails. Confira a pasta de spam ou tente amanhã.',
         'Ya pediste varios mails. Revisá la carpeta de spam o probá mañana.': 'Você já pediu vários e-mails. Confira a pasta de spam ou tente amanhã.',
 
