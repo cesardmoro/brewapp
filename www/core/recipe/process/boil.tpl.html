@@ -1,0 +1,45 @@
+<div class="bom-card">
+  <div class="bom-card-head"><h2>{{'pr.boil.before' | t}}</h2></div>
+  <div class="bom-row-2">
+    <label class="bom-field"><span>{{'pr.boil.preTime' | t}}</span>
+      <input type="text" bom-num inputmode="numeric" ng-model="recipe.preBoilTime" ng-change="touch()" placeholder="60"></label>
+    <label class="bom-field"><span>{{'pr.ph' | t}}</span>
+      <input type="text" bom-num ng-model="recipe.phPreBoil" ng-change="touch()" placeholder="5.4"></label>
+  </div>
+  <div class="bom-facts">
+    <div class="bom-fact"><span>{{'pr.boil.volume' | t}}</span><strong>{{flow.boil.before | number:1}} L</strong></div>
+    <div class="bom-fact"><span>{{'pr.boil.gravity' | t}}</span><strong>{{flow.boil.sgBefore | number:3}}</strong></div>
+  </div>
+</div>
+
+<div class="bom-card">
+  <div class="bom-card-head"><h2>{{'pr.title.boil' | t}}</h2></div>
+  <div class="bom-row-2">
+    <label class="bom-field"><span>{{'pr.minutes' | t}}</span>
+      <input type="text" bom-num inputmode="numeric" ng-model="recipe.BOIL_TIME" ng-change="touch()" placeholder="60"></label>
+    <label class="bom-field"><span>{{'pr.boil.evap' | t}}</span>
+      <input type="text" bom-num ng-model="recipe.PercentEvap" ng-change="touch()" placeholder="10"></label>
+  </div>
+  <div class="bom-facts">
+    <div class="bom-fact"><span>{{'pr.boil.evapLiters' | t}}</span><strong>{{flow.boil.evap | number:1}} L</strong></div>
+    <div class="bom-fact"><span>{{'pr.boil.perHour' | t}}</span><strong>{{flow.boil.evapPerHour | number:1}} L</strong></div>
+    <div class="bom-fact" ng-if="flow.boil.sgAdded"><span>{{'pr.boil.added' | t}}</span><strong>+{{flow.boil.sgAdded | number:3}}</strong></div>
+  </div>
+</div>
+
+<div class="bom-card">
+  <div class="bom-card-head"><h2>{{'pr.boil.after' | t}}</h2></div>
+  <div class="bom-row-3">
+    <label class="bom-field"><span>{{'pr.boil.loss' | t}}</span>
+      <input type="text" bom-num ng-model="recipe.TrubChillerLosses" ng-change="touch()" placeholder="0"></label>
+    <label class="bom-field"><span>{{'pr.boil.coolTime' | t}}</span>
+      <input type="text" bom-num inputmode="numeric" ng-model="recipe.coolingTime" ng-change="touch()" placeholder="30"></label>
+    <label class="bom-field"><span>{{'pr.ph' | t}}</span>
+      <input type="text" bom-num ng-model="recipe.phPostBoil" ng-change="touch()" placeholder="5.2"></label>
+  </div>
+  <div class="bom-facts">
+    <div class="bom-fact"><span>{{'pr.boil.kettle' | t}}</span><strong>{{flow.boil.after | number:1}} L</strong></div>
+    <div class="bom-fact"><span>{{'pr.boil.fermenter' | t}}</span><strong>{{recipe.BATCH_SIZE | number:1}} L</strong></div>
+  </div>
+  <p class="bom-field-note">{{'pr.boil.shrink' | t}}</p>
+</div>

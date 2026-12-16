@@ -1,0 +1,90 @@
+<div class="bom-card">
+  <div class="bom-facts bom-facts-3">
+    <div class="bom-fact"><span>{{'pr.bottle.toBottle' | t}}</span><strong>{{flow.bottling.toBottle | number:1}} L</strong></div>
+    <div class="bom-fact"><span>{{'pr.bottle.bottled' | t}}</span><strong>{{flow.bottling.bottled | number:1}} L</strong></div>
+    <div class="bom-fact" ng-class="{'is-bad': flow.bottling.status === 'over'}"><span>{{'pr.bottle.rest' | t}}</span><strong>{{flow.bottling.rest | number:1}} L</strong></div>
+  </div>
+  <p class="bom-field-note" ng-if="recipe.bottling.bottles.length">{{flow.bottling.status | tv:'pr.bottle.status'}}</p>
+</div>
+
+<div class="bom-card">
+  <div class="bom-card-head"><h2>{{'pr.bottle.list' | t}}</h2><span class="bom-muted" ng-if="flow.bottling.count">{{flow.bottling.count}}</span></div>
+  <p class="bom-ing-empty" ng-if="!recipe.bottling.bottles.length">{{'pr.bottle.none' | t}}</p>
+  <div class="bom-row" ng-repeat="b in recipe.bottling.bottles" ng-class="{'is-open': proc.row === b}">
+    <button class="bom-ing" ng-click="toggle(b)">
+      <span class="bom-ing-body"><strong>{{b.bottleType || ('ed.noName' | t)}}</strong><em>{{join(b.size && (b.size | number) + ' L', b.carbonatationType === 'co2' ? ('pr.bottle.co2' | t) : ('pr.bottle.sugar' | t), b.used && ('pr.bottle.usedN' | t:{n: b.used}))}}</em></span>
+      <span class="bom-ing-end" ng-class="{'is-missing': !b.amount}"><strong>{{b.amount ? '× ' + b.amount : ('ed.noAmount' | t)}}</strong><em ng-if="b.amount">{{b.size * b.amount | number:1}} L</em></span>
+    </button>
+    <div class="bom-row-body" ng-if="proc.row === b">
+      <div class="bom-field"><span>{{'pr.bottle.type' | t}}</span>
+        <button class="bom-pick" ng-click="pickBottle(b)" ng-class="{'is-empty': !b.bottleType}">{{b.bottleType || ('ed.pick' | t)}} <i class="icon ion-ios-search"></i></button></div>
+      <div class="bom-row-3">
+        <label class="bom-field"><span>{{'pr.bottle.size' | t}}</span>
+          <input type="text" bom-num ng-model="b.size" ng-change="changeBottleSize(b)" placeholder="0.33"></label>
+        <label class="bom-field"><span>{{'pr.bottle.amount' | t}}</span>
+          <input type="text" bom-num inputmode="numeric" ng-model="b.amount" ng-change="changeBottleAmount(b)" placeholder="0"></label>
+        <label class="bom-field"><span>{{'pr.bottle.liters' | t}}</span>
+          <input type="text" bom-num ng-model="b.subTotal" ng-change="changeBottleLiters(b)" placeholder="0"></label>
+      </div>
+      <div class="bom-field"><span>{{'pr.bottle.carbonation' | t}}</span>
+        <div class="bom-segment">
+          <button ng-class="{'is-active': b.carbonatationType !== 'co2'}" ng-click="changeCarbonation(b, 'sugar')">{{'pr.bottle.sugar' | t}}</button>
+          <button ng-class="{'is-active': b.carbonatationType === 'co2'}" ng-click="changeCarbonation(b, 'co2')">{{'pr.bottle.co2' | t}}</button>
+        </div>
+      </div>
+      <label class="bom-field"><span>{{'pr.bottle.used' | t}}</span>
+        <input type="text" bom-num inputmode="numeric" ng-model="b.used" ng-change="touch()" placeholder="0"></label>
+      <div class="bom-row-tools">
+        <button class="bom-btn bom-btn-danger-ghost bom-btn-sm" ng-click="removeItem(recipe.bottling.bottles, b)"><i class="icon ion-trash-a"></i> {{'ed.remove' | t}}</button>
+      </div>
+    </div>
+  </div>
+  <p class="bom-field-note" ng-if="flow.bottling.left !== flow.bottling.count">{{'pr.bottle.left' | t:{n: flow.bottling.left, liters: (flow.bottling.leftLiters | number:1)} }}</p>
+  <button class="bom-btn bom-btn-ghost bom-ing-add" ng-click="addBottle()"><i class="icon ion-plus"></i> {{'pr.bottle.add' | t}}</button>
+</div>
+
+<div class="bom-card" ng-if="flow.bottling.sugarLiters">
+  <div class="bom-card-head"><h2>{{'pr.bottle.sugarTitle' | t}}</h2><span class="bom-muted">{{flow.bottling.sugarLiters | number:1}} L</span></div>
+  <div class="bom-row-2">
+    <label class="bom-field"><span>{{'pr.bottle.vol' | t}}</span>
+      <input type="text" bom-num ng-model="recipe.bottling.sugar.desiredVol" ng-change="changeSugar()" placeholder="2.4"></label>
+    <label class="bom-field"><span>{{'pr.bottle.maxTemp' | t}}</span>
+      <input type="text" bom-num ng-model="recipe.bottling.sugar.temperature" ng-change="changeSugar()" placeholder="20"></label>
+  </div>
+  <div class="bom-yeast" ng-if="styleCO2() && recipe.bottling.sugar.desiredVol !== styleCO2()">
+    <span>{{'pr.bottle.styleVol' | t}} <strong>{{styleCO2()}}</strong></span>
+    <button class="bom-btn bom-btn-ghost bom-btn-sm" ng-click="useStyleCO2('sugar')">{{'ed.use' | t}}</button>
+  </div>
+  <div class="bom-yeast" ng-if="maxFermentTemp() && recipe.bottling.sugar.temperature !== maxFermentTemp()">
+    <span>{{'pr.bottle.fermentTemp' | t}} <strong>{{maxFermentTemp()}} °C</strong></span>
+    <button class="bom-btn bom-btn-ghost bom-btn-sm" ng-click="useFermentTemp()">{{'ed.use' | t}}</button>
+  </div>
+  <div class="bom-field bom-after-check"><span>{{'pr.bottle.sugarType' | t}}</span>
+    <div class="bom-segment">
+      <button ng-repeat="k in ['cane', 'corn', 'honey']" ng-class="{'is-active': (sugarOf().sugarType || 'cane') === k}" ng-click="setSugar(k)">{{k | tv:'pr.sugar'}}</button>
+    </div>
+  </div>
+  <div class="bom-facts" ng-if="flow.bottling.gramsLiter !== undefined">
+    <div class="bom-fact"><span>{{'pr.bottle.totalSugar' | t}}</span><strong>{{flow.bottling.sugar | number:0}} g</strong></div>
+    <div class="bom-fact"><span>{{'pr.bottle.perLiter' | t}}</span><strong>{{flow.bottling.gramsLiter | number:1}} g/L</strong></div>
+  </div>
+  <p class="bom-field-note" ng-if="flow.bottling.gramsLiter === undefined">{{'pr.bottle.needSugar' | t}}</p>
+</div>
+
+<div class="bom-card" ng-if="flow.bottling.co2Liters">
+  <div class="bom-card-head"><h2>{{'pr.bottle.co2Title' | t}}</h2><span class="bom-muted">{{flow.bottling.co2Liters | number:1}} L</span></div>
+  <div class="bom-row-2">
+    <label class="bom-field"><span>{{'pr.bottle.vol' | t}}</span>
+      <input type="text" bom-num ng-model="recipe.bottling.co2.desiredVol" ng-change="touch()" placeholder="2.4"></label>
+    <label class="bom-field"><span>{{'pr.bottle.coldTemp' | t}}</span>
+      <input type="text" bom-num="signed" ng-model="recipe.bottling.co2.temperature" ng-change="touch()" placeholder="4"></label>
+  </div>
+  <div class="bom-yeast" ng-if="styleCO2() && recipe.bottling.co2.desiredVol !== styleCO2()">
+    <span>{{'pr.bottle.styleVol' | t}} <strong>{{styleCO2()}}</strong></span>
+    <button class="bom-btn bom-btn-ghost bom-btn-sm" ng-click="useStyleCO2('co2')">{{'ed.use' | t}}</button>
+  </div>
+  <div class="bom-facts bom-after-check" ng-if="flow.bottling.psi !== undefined">
+    <div class="bom-fact"><span>{{'pr.bottle.pressure' | t}}</span><strong>{{flow.bottling.psi | number:1}} psi</strong></div>
+    <div class="bom-fact"><span>{{'pr.bottle.pressure' | t}}</span><strong>{{flow.bottling.bar | number:2}} bar</strong></div>
+  </div>
+</div>

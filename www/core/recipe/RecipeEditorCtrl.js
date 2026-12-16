@@ -3,11 +3,12 @@
  * Los cálculos y el guardado están en core/common/recipe-editor.service.js.
  *
  * Todo cambio se guarda como borrador en el teléfono; recién con I18n.t('common.save') va al servidor.
- * Macerado, agua, hervido, fermentación y embotellado todavía se editan en la web (tabs.recipeEditWeb).
+ * Macerado, agua, hervido, fermentación, embotellado y otros datos se abren aparte (RecipeProcessCtrl).
+ * El editor web sigue disponible para quien lo prefiera (tabs.recipeEditWeb).
  */
 app.controller('RecipeEditorCtrl', function ($scope, $rootScope, $state, $stateParams, $timeout, $q, $ionicModal, $ionicPopup, $ionicActionSheet,
-                                             $ionicLoading, $ionicHistory, FermentableUses, HopUse, HopForm, MiscType, MiscUse, PitchRate, State, RecipeEditor, onLanguageChange) {
-    var E = RecipeEditor;
+                                             $ionicLoading, $ionicHistory, FermentableUses, HopUse, HopForm, MiscType, MiscUse, PitchRate, State, RecipeEditor, RecipeProcess, onLanguageChange) {
+    var E = RecipeEditor, P = RecipeProcess;
     var mode = { 'tabs.newRecipe': 'new', 'tabs.recipeClone': 'clone' }[$state.current.name] || 'edit';
     var id = $stateParams.recipeId;
     var draftId = mode === 'new' ? 'new' : mode === 'clone' ? 'clone-' + id : id;
@@ -41,7 +42,7 @@ app.controller('RecipeEditorCtrl', function ($scope, $rootScope, $state, $stateP
         $scope.states = State.query().map(function (s) { return { value: s.value, name: I18n.value('state', s.value) }; });
     }
     buildLabels();
-    onLanguageChange($scope, buildLabels);
+    onLanguageChange($scope, function () { buildLabels(); if ($scope.recipe) refresh(); });
 
     function toast(text) { $ionicLoading.show({ template: text, noBackdrop: true, duration: 1800 }); }
     function styleOf(r) { return styles.filter(function (s) { return s.name === r.STYLE.NAME; })[0]; }
@@ -50,7 +51,7 @@ app.controller('RecipeEditorCtrl', function ($scope, $rootScope, $state, $stateP
 
     function begin(recipe, opts) {
         opts = opts || {};
-        $scope.recipe = recipe;
+        $scope.recipe = P.shape(recipe);
         $scope.ui.recovered = !!opts.recovered;
         $scope.ui.dirty = !!opts.recovered;
         $scope.ui.error = null;
@@ -120,9 +121,34 @@ app.controller('RecipeEditorCtrl', function ($scope, $rootScope, $state, $stateP
     }
 
     E.catalog('style').then(function (list) { styles = list; if ($scope.recipe) refresh(); }, angular.noop);
-    ['grain', 'hop', 'yeast', 'misc'].forEach(function (k) { E.catalog(k).catch(angular.noop); });
+    ['grain', 'hop', 'yeast', 'misc', 'bottle', 'water'].forEach(function (k) { E.catalog(k).catch(angular.noop); });
 
     // ---------- Cambios y borrador ----------
+
+    var SECTIONS = [['mash', 'ion-thermometer'], ['water', 'ion-waterdrop'], ['boil', 'ion-flame'], ['ferment', 'ion-calendar'], ['bottling', 'ion-beer'], ['more', 'ion-ios-more']];
+
+    // Renglón que resume cada parte del proceso sin tener que abrirla.
+    function summary(key, r, flow) {
+        var n = function (v, dec) { return String(Math.round(v * Math.pow(10, dec)) / Math.pow(10, dec)); };
+        var parts = {
+            mash: function () {
+                var steps = P.steps(r).length;
+                return [E.num(r.mashTemp) && n(r.mashTemp, 1) + ' °C', steps && I18n.t('pr.sum.steps', { n: steps }), E.num(r.StrikeWater) && n(r.StrikeWater, 1) + ' L'];
+            },
+            water: function () {
+                var salts = P.SALTS.reduce(function (s, k) { return s + E.num(r.water[k]); }, 0);
+                return [E.num(r.water.liters) && n(r.water.liters, 1) + ' L', salts && I18n.t('pr.sum.salts', { g: n(salts, 1) })];
+            },
+            boil: function () { return [E.num(r.BOIL_TIME) && n(r.BOIL_TIME, 0) + ' min', E.num(r.PercentEvap) && I18n.t('pr.sum.evap', { n: n(r.PercentEvap, 1) })]; },
+            ferment: function () {
+                var f = flow.ferment;
+                return [P.stages(r).length && I18n.t('pr.sum.stages', { n: P.stages(r).length }), f.days && I18n.t('ed.dryDays', { n: f.days }), f.hours && f.hours + ' h'];
+            },
+            bottling: function () { var b = flow.bottling; return [b.count && I18n.t('pr.sum.bottles', { n: b.count }), b.bottled && n(b.bottled, 1) + ' L']; },
+            more: function () { return [r.BREWER, r.code, r.isPublic && I18n.t('pr.sum.public')].concat(r.tags); }
+        }[key]();
+        return parts.filter(Boolean).join(' · ') || I18n.t('pr.sum.empty');
+    }
 
     function refresh() {
         var r = $scope.recipe;
@@ -131,6 +157,8 @@ app.controller('RecipeEditorCtrl', function ($scope, $rootScope, $state, $stateP
         $scope.outOfStyle = $scope.metrics.filter(function (m) { return m.state === 'low' || m.state === 'high'; }).length;
         $scope.yeastNeeded = E.num(r.OG) > 1 ? E.yeastNeeded(r) : 0;
         $scope.before = { batch: r.BATCH_SIZE, efficiency: r.EFFICIENCY };
+        $scope.flow = { mash: P.mash(r), water: P.water(r), boil: P.boil(r), ferment: P.ferment(r), bottling: P.bottling(r) };
+        $scope.sections = SECTIONS.map(function (s) { return { key: s[0], icon: s[1], title: I18n.t('pr.title.' + s[0]), text: summary(s[0], r, $scope.flow) }; });
     }
 
     function writeDraft() {
@@ -165,6 +193,13 @@ app.controller('RecipeEditorCtrl', function ($scope, $rootScope, $state, $stateP
         });
     };
 
+    // El modal se reusa: hay que volverlo arriba, y mientras está oculto el navegador ignora el cambio.
+    function showFromTop(m) {
+        var shown = m.show(), el = m.modalEl.querySelector('.scroll-content');
+        if (el) el.scrollTop = 0;
+        return shown;
+    }
+
     // ---------- Textos de las listas ----------
 
     $scope.amount = function (kg) {
@@ -190,6 +225,8 @@ app.controller('RecipeEditorCtrl', function ($scope, $rootScope, $state, $stateP
         if (kind === 'grain') return $scope.join(it.potential, it.colour !== undefined && it.colour + ' SRM', $scope.L.grainUse[it.use]);
         if (kind === 'hop') return it.alpha ? it.alpha + '% AA' : '';
         if (kind === 'yeast') return it.aa ? I18n.t('ed.attenuation', { n: it.aa }) : '';
+        if (kind === 'water') return P.profileText(it);
+        if (kind === 'bottle') return $scope.join(it.size && it.size + ' L', it.colour);
         if (kind === 'misc') return $scope.join($scope.L.miscType[it.type] || it.type, $scope.L.miscUse[it.use] || I18n.value('raw.use', it.use));
         return $scope.join(it.OG_Max && 'OG ' + it.OG_Min + '–' + it.OG_Max, it.IBU_Max && 'IBU ' + it.IBU_Min + '–' + it.IBU_Max);
     }
@@ -212,9 +249,7 @@ app.controller('RecipeEditorCtrl', function ($scope, $rootScope, $state, $stateP
             }
         }, function () { p.failed = true; }).finally(function () { p.loading = false; $scope.search(); });
         pickerModal.then(function (m) {
-            var el = m.modalEl.querySelector('.scroll-content');
-            if (el) el.scrollTop = 0;
-            m.show().then(function () { var input = m.modalEl.querySelector('input'); if (input) input.focus(); });
+            showFromTop(m).then(function () { var input = m.modalEl.querySelector('input'); if (input) input.focus(); });
         });
     };
 
@@ -290,9 +325,7 @@ app.controller('RecipeEditorCtrl', function ($scope, $rootScope, $state, $stateP
             times: kind === 'hop' ? hopTimes(item) : null
         };
         itemModal.then(function (m) {
-            var el = m.modalEl.querySelector('.scroll-content');
-            if (el) el.scrollTop = 0;
-            m.show();
+            showFromTop(m);
         });
     };
 
@@ -331,6 +364,29 @@ app.controller('RecipeEditorCtrl', function ($scope, $rootScope, $state, $stateP
     var pickerModal = $ionicModal.fromTemplateUrl('core/recipe/recipe-editor-picker.tpl.html', { scope: $scope, animation: 'slide-in-up' });
     // Ionic los apila según cuál se abrió primero; el buscador tiene que quedar siempre por encima de la ficha.
     pickerModal.then(function (m) { m.el.classList.add('bom-picker-modal'); });
+
+    // ---------- Proceso ----------
+
+    $scope.proc = {};
+    $scope.openProcess = function (section) {
+        // Litros y eficiencia se aplican al salir del campo: que no se abra con los valores de antes.
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+        $scope.proc = { section: section, title: I18n.t('pr.title.' + section), row: null, names: {}, myTags: [], users: [] };
+        processModal.then(function (m) {
+            $scope.$broadcast('process:open');
+            showFromTop(m);
+        });
+    };
+    $scope.closeProcess = function () { processModal.then(function (m) { m.hide(); }); };
+    // Nombres de los perfiles de agua: la receta guarda solo el id.
+    $scope.profileNames = function () {
+        return E.catalog('water').then(function (list) {
+            var names = {};
+            list.forEach(function (w) { names[w._id] = w.name; });
+            return names;
+        });
+    };
+    var processModal = $ionicModal.fromTemplateUrl('core/recipe/recipe-editor-process.tpl.html', { scope: $scope, animation: 'slide-in-up' });
 
     // ---------- Guardar ----------
 
@@ -457,6 +513,7 @@ app.controller('RecipeEditorCtrl', function ($scope, $rootScope, $state, $stateP
         document.removeEventListener('visibilitychange', onHide);
         $timeout.cancel(writeTimer);
         itemModal.then(function (m) { m.remove(); });
+        processModal.then(function (m) { m.remove(); });
         pickerModal.then(function (m) { m.remove(); });
     });
 

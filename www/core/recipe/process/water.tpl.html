@@ -1,0 +1,51 @@
+<div class="bom-card">
+  <div class="bom-row-2">
+    <label class="bom-field"><span>{{'pr.water.liters' | t}}</span>
+      <input type="text" bom-num ng-model="recipe.water.liters" ng-change="touch()" placeholder="0"></label>
+    <label class="bom-field"><span>{{'pr.water.dilution' | t}}</span>
+      <input type="text" bom-num ng-model="recipe.water.dilution" ng-change="touch()" placeholder="0"></label>
+  </div>
+  <p class="bom-field-note">{{'pr.water.dilutionInfo' | t}}</p>
+  <div class="bom-yeast" ng-if="(flow.mash.total | number:0) !== (recipe.water.liters | number:0)">
+    <span>{{'pr.water.total' | t}} <strong>{{flow.mash.total | number:0}} L</strong></span>
+    <button class="bom-btn bom-btn-ghost bom-btn-sm" ng-click="useTotalWater()">{{'ed.use' | t}}</button>
+  </div>
+</div>
+
+<div class="bom-card" ng-repeat="side in ['source', 'target']">
+  <div class="bom-card-head"><h2>{{(side === 'source' ? 'pr.water.source' : 'pr.water.target') | t}}</h2><span class="bom-muted">mg/L</span></div>
+  <div class="bom-field">
+    <button class="bom-pick" ng-click="pickProfile(side)" ng-class="{'is-empty': !proc.names[side]}">{{proc.names[side] || ('pr.water.pick' | t)}} <i class="icon ion-ios-search"></i></button>
+  </div>
+  <div class="bom-row-3">
+    <label class="bom-field" ng-repeat="ion in ions"><span>{{ion.name}}</span>
+      <input type="text" bom-num ng-model="recipe.water[side][ion.key]" ng-change="touch()" placeholder="0"></label>
+  </div>
+</div>
+
+<div class="bom-card">
+  <div class="bom-card-head"><h2>{{'pr.water.salts' | t}}</h2><span class="bom-muted">{{'pr.grams' | t}}</span></div>
+  <div class="bom-row-2">
+    <label class="bom-field" ng-repeat="s in salts"><span>{{s.key | tv:'pr.salt'}} · {{s.formula}}</span>
+      <input type="text" bom-num ng-model="recipe.water[s.key]" ng-change="touch()" placeholder="0"></label>
+  </div>
+  <button class="bom-btn bom-btn-ghost" ng-click="suggestSalts()" ng-disabled="!recipe.water.liters"><i class="icon ion-wand"></i> {{'pr.water.suggest' | t}}</button>
+  <p class="bom-field-note">{{(recipe.water.liters ? 'pr.water.suggestInfo' : 'pr.water.needLiters') | t}}</p>
+</div>
+
+<div class="bom-card">
+  <div class="bom-card-head"><h2>{{'pr.water.result' | t}}</h2><span class="bom-muted">mg/L</span></div>
+  <div class="bom-ions">
+    <div class="bom-ion bom-ion-head"><span></span><span>{{'pr.water.final' | t}}</span><span>{{'pr.water.goal' | t}}</span><span>{{'pr.water.level' | t}}</span></div>
+    <div class="bom-ion" ng-repeat="ion in flow.water.ions">
+      <strong>{{ion.name}}</strong>
+      <span ng-class="{'is-off': !ion.near}">{{ion.adjusted}}</span>
+      <span>{{ion.target}}</span>
+      <em ng-class="'is-' + ion.level">{{ion.level && (ion.level | tv:'pr.level')}}</em>
+    </div>
+  </div>
+  <p class="bom-text bom-ion-notes">
+    <span ng-if="flow.water.flavor"><strong>{{'pr.water.flavor' | t}}</strong> {{flow.water.flavor | tv:'pr.flavor'}}</span>
+    <span ng-if="flow.water.beer"><strong>{{'pr.water.alkalinity' | t:{n: flow.water.alkalinity} }}</strong> {{flow.water.beer | tv:'pr.beer'}}</span>
+  </p>
+</div>

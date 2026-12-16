@@ -128,7 +128,7 @@ var app = angular.module('ionicApp',
         }
       }
     })
-    // Edición avanzada (macerado, agua, hervido, fermentación, embotellado): la web embebida
+    // "Editar en la web": el editor de brew-o-matic embebido, para quien lo prefiera
     .state('tabs.recipeEditWeb', {
       url: '/recipe/edit-web/:recipeId',
       views: {

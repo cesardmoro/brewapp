@@ -37,15 +37,15 @@
         <div class="bom-row-3">
           <label class="bom-field">
             <span>{{'calc.liters' | t}}</span>
-            <input type="number" inputmode="decimal" step="any" min="0" ng-model="recipe.BATCH_SIZE" ng-model-options="{updateOn: 'blur'}" ng-change="changeBatch()">
+            <input type="text" bom-num ng-model="recipe.BATCH_SIZE" ng-model-options="{updateOn: 'blur'}" ng-change="changeBatch()">
           </label>
           <label class="bom-field">
             <span>{{'ed.eff' | t}}</span>
-            <input type="number" inputmode="decimal" step="any" min="0" ng-model="recipe.EFFICIENCY" ng-model-options="{updateOn: 'blur'}" ng-change="changeEfficiency()">
+            <input type="text" bom-num ng-model="recipe.EFFICIENCY" ng-model-options="{updateOn: 'blur'}" ng-change="changeEfficiency()">
           </label>
           <label class="bom-field">
             <span>{{'ed.boil' | t}}</span>
-            <input type="number" inputmode="numeric" step="any" min="0" ng-model="recipe.BOIL_TIME" ng-change="touch()">
+            <input type="text" bom-num inputmode="numeric" ng-model="recipe.BOIL_TIME" ng-change="touch()">
           </label>
         </div>
         <div class="bom-field">
@@ -122,17 +122,23 @@
         <button class="bom-btn bom-btn-ghost bom-ing-add" ng-click="add('misc')"><i class="icon ion-plus"></i> {{'ed.addOther' | t}}</button>
       </div>
 
-      <!-- Lo que todavía se edita en la web -->
-      <div class="bom-card" ng-if="mode === 'edit'">
+      <!-- Proceso -->
+      <div class="bom-card">
         <div class="bom-card-head"><h2>{{'ed.process' | t}}</h2></div>
-        <p class="bom-text">{{'ed.processText' | t}}</p>
-        <button class="bom-btn bom-btn-ghost" ng-click="openWeb()"><i class="icon ion-ios-world-outline"></i> {{'ed.advanced' | t}}</button>
+        <button class="bom-ing bom-ing-link" ng-repeat="s in sections" ng-click="openProcess(s.key)">
+          <i class="icon {{s.icon}}"></i>
+          <span class="bom-ing-body"><strong>{{s.title}}</strong><em>{{s.text}}</em></span>
+          <i class="icon ion-chevron-right"></i>
+        </button>
       </div>
-      <p class="bom-hint bom-editor-hint" ng-if="mode !== 'edit'">{{'ed.afterSave' | t}}</p>
 
       <div class="bom-error bom-editor-error" ng-if="ui.error">{{ui.error}}</div>
       <div class="bom-editor-save">
         <button class="bom-btn bom-btn-primary" ng-click="save()" ng-disabled="ui.saving">{{'ed.saveRecipe' | t}}</button>
+      </div>
+      <div class="bom-editor-web" ng-if="mode === 'edit'">
+        <p>{{'ed.webHint' | t}}</p>
+        <button ng-click="openWeb()"><i class="icon ion-ios-world-outline"></i> {{'ed.web' | t}}</button>
       </div>
     </div>
   </ion-content>

@@ -1,0 +1,14 @@
+<ion-modal-view class="bom-editor-modal">
+  <ion-header-bar class="bar-dark">
+    <h1 class="title">{{proc.title}}</h1>
+    <button class="button button-clear bom-save" ng-click="closeProcess()">{{'common.done' | t}}</button>
+  </ion-header-bar>
+  <ion-content class="has-header bom-page">
+    <div ng-controller="RecipeProcessCtrl">
+      <div ng-if="proc.section" ng-include="'core/recipe/process/' + proc.section + '.tpl.html'"></div>
+      <div class="bom-editor-save">
+        <button class="bom-btn bom-btn-primary" ng-click="closeProcess()">{{'common.done' | t}}</button>
+      </div>
+    </div>
+  </ion-content>
+</ion-modal-view>

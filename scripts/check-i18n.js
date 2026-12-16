@@ -85,7 +85,7 @@ for (const key of Object.keys(original)) {
 
 // ---------- Textos escritos directo en las pantallas ----------
 // Iguales en todos los idiomas, o que no se ven nunca (los botones de deslizar de las listas están apagados).
-const SAME = /^(Brew-o-Matic|OG|FG|ABV|IBUs?|SRM|AA|pH|Kg|Plato|Logging|Cloud|URL|min|Share|Edit|MgSO|CaSO|CaCl|NaCl|CaCO|NaHCO)$/;
+const SAME = /^(Brew-o-Matic|OG|FG|ABV|IBUs?|SRM|AA|pH|Kg|Plato|Logging|Cloud|URL|min|Share|Edit|MgSO|CaSO|CaCl|NaCl|CaCO|NaHCO|kg|psi|bar|mg)$/;
 const OUT = ['core/recipe/recipe-tabs.tpl.html'];    // no la abre ninguna pantalla
 for (const file of files.filter((f) => f.endsWith('.html') && !OUT.includes(f))) {
     const lines = read(file)

@@ -1,0 +1,43 @@
+<div class="bom-card">
+  <label class="bom-field"><span>{{'pr.more.brewer' | t}}</span>
+    <input type="text" ng-model="recipe.BREWER" ng-change="touch()" maxlength="80"></label>
+  <label class="bom-field"><span>{{'pr.more.code' | t}}</span>
+    <input type="text" ng-model="recipe.code" ng-change="touch()" placeholder="{{'pr.more.codeHint' | t}}" maxlength="40"></label>
+  <label class="bom-check" ng-class="{'is-checked': recipe.isPublic}">
+    <input type="checkbox" ng-model="recipe.isPublic" ng-change="touch()">
+    <span class="bom-check-box"><i class="icon ion-checkmark-round" ng-if="recipe.isPublic"></i></span>
+    <span class="bom-check-text">{{'pr.more.public' | t}}<small>{{'pr.more.publicInfo' | t}}</small></span>
+  </label>
+</div>
+
+<div class="bom-card">
+  <div class="bom-card-head"><h2>{{'pr.more.tags' | t}}</h2></div>
+  <div class="bom-tags" ng-if="recipe.tags.length">
+    <button class="bom-tag is-on" ng-repeat="tag in recipe.tags track by $index" ng-click="removeTag(tag)">{{tag}} <i class="icon ion-close-round"></i></button>
+  </div>
+  <form class="bom-inline" ng-submit="addTag()">
+    <label class="bom-field"><span>{{'pr.more.newTag' | t}}</span>
+      <input type="text" ng-model="proc.tag" maxlength="40" autocomplete="off"></label>
+    <button type="submit" class="bom-btn bom-btn-ghost" ng-disabled="!proc.tag">{{'pr.add' | t}}</button>
+  </form>
+  <div class="bom-tags" ng-if="freeTags().length">
+    <button class="bom-tag" ng-repeat="tag in freeTags() track by tag" ng-click="addTag(tag)"><i class="icon ion-plus"></i> {{tag}}</button>
+  </div>
+</div>
+
+<div class="bom-card">
+  <div class="bom-card-head"><h2>{{'pr.more.people' | t}}</h2></div>
+  <p class="bom-ing-empty">{{'pr.more.peopleInfo' | t}}</p>
+  <div class="bom-ing bom-person" ng-repeat="c in recipe.collaborators track by $index">
+    <span class="bom-ing-body"><strong>{{c.name || c}}</strong></span>
+    <button class="bom-btn bom-btn-danger-ghost bom-btn-sm" ng-click="removeUser(c)">{{'ed.remove' | t}}</button>
+  </div>
+  <form class="bom-inline" ng-submit="searchUsers()">
+    <label class="bom-field"><span>{{'pr.more.findUser' | t}}</span>
+      <input type="text" ng-model="proc.user" autocomplete="off"></label>
+    <button type="submit" class="bom-btn bom-btn-ghost" ng-disabled="!proc.user || proc.searching">{{'common.search' | t}}</button>
+  </form>
+  <p class="bom-empty" ng-if="proc.searching"><ion-spinner></ion-spinner></p>
+  <button class="bom-ing" ng-repeat="u in proc.users track by u._id" ng-click="addUser(u)"><span class="bom-ing-body"><strong>{{u.name}}</strong></span><i class="icon ion-plus"></i></button>
+  <p class="bom-field-note" ng-if="proc.usersNote">{{proc.usersNote}}</p>
+</div>

@@ -1,0 +1,57 @@
+<div class="bom-card">
+  <div class="bom-card-head"><h2>{{'pr.ferment.plan' | t}}</h2><span class="bom-muted" ng-if="recipe.fermentation.stages.length">{{join(flow.ferment.days && ('ed.dryDays' | t:{n: flow.ferment.days}), flow.ferment.hours && flow.ferment.hours + ' h')}}</span></div>
+  <label class="bom-field"><span>{{'pr.ferment.start' | t}}</span>
+    <input type="date" ng-model="proc.start" ng-change="changeStart()"></label>
+  <div class="bom-facts">
+    <div class="bom-fact"><span>{{'pr.ferment.end' | t}}</span><strong>{{flow.ferment.end ? (flow.ferment.end | date:('pr.fmt.date' | t)) : '—'}}</strong></div>
+    <div class="bom-fact"><span>{{'pr.ferment.final' | t}}</span><strong>{{flow.ferment.final | number:1}} L</strong></div>
+  </div>
+  <label class="bom-check" ng-class="{'is-checked': proc.alert}">
+    <input type="checkbox" ng-model="proc.alert" ng-change="changeAlert()">
+    <span class="bom-check-box"><i class="icon ion-checkmark-round" ng-if="proc.alert"></i></span>
+    <span class="bom-check-text">{{'pr.ferment.alert' | t}}<small>{{'pr.ferment.alertInfo' | t}}</small></span>
+  </label>
+</div>
+
+<div class="bom-card">
+  <div class="bom-card-head"><h2>{{'pr.ferment.stages' | t}}</h2></div>
+  <p class="bom-ing-empty" ng-if="!recipe.fermentation.stages.length">{{'pr.ferment.noStages' | t}}</p>
+  <div class="bom-row" ng-repeat="s in recipe.fermentation.stages" ng-class="{'is-open': proc.row === s}">
+    <button class="bom-ing" ng-click="toggle(s)">
+      <span class="bom-ing-body"><strong>{{s.title || ('pr.ferment.stage' | t:{n: $index + 1})}}</strong>
+        <em>{{join(s.temperature !== null && s.temperature !== undefined && s.temperature + (s.temperatureEnd !== null && s.temperatureEnd !== undefined && s.temperatureEnd !== s.temperature ? ' → ' + s.temperatureEnd : '') + ' °C', s.transferring && ('pr.ferment.transfers' | t), s.action)}}</em></span>
+      <span class="bom-ing-end"><strong>{{s.durationMode === 'Horas' ? (s.duration || 0) + ' h' : ('ed.dryDays' | t:{n: s.duration || 0})}}</strong><em>{{litersAt($index) | number:1}} L</em></span>
+    </button>
+    <div class="bom-row-body" ng-if="proc.row === s">
+      <label class="bom-field"><span>{{'pr.name' | t}}</span>
+        <input type="text" ng-model="s.title" ng-change="touch()" placeholder="{{'pr.ferment.nameHint' | t}}" maxlength="80"></label>
+      <div class="bom-row-2">
+        <label class="bom-field"><span>{{'pr.tempStart' | t}}</span>
+          <input type="text" bom-num="signed" ng-model="s.temperature" ng-change="touch()" ng-blur="fillEndTemp(s)" placeholder="18"></label>
+        <label class="bom-field"><span>{{'pr.tempEnd' | t}}</span>
+          <input type="text" bom-num="signed" ng-model="s.temperatureEnd" ng-change="touch()" placeholder="18"></label>
+      </div>
+      <div class="bom-row-2">
+        <label class="bom-field"><span>{{'pr.duration' | t}}</span>
+          <input type="text" bom-num ng-model="s.duration" ng-change="touch()" placeholder="0"></label>
+        <label class="bom-field"><span>{{'pr.unit' | t}}</span>
+          <select ng-model="s.durationMode" ng-change="touch()"><option value="Dias">{{'ed.days' | t}}</option><option value="Horas">{{'pr.hours' | t}}</option></select></label>
+      </div>
+      <label class="bom-field"><span>{{'pr.notes' | t}}</span>
+        <input type="text" ng-model="s.action" ng-change="touch()" placeholder="{{'pr.ferment.notesHint' | t}}" maxlength="200"></label>
+      <label class="bom-check" ng-class="{'is-checked': s.transferring}">
+        <input type="checkbox" ng-model="s.transferring" ng-change="touch()">
+        <span class="bom-check-box"><i class="icon ion-checkmark-round" ng-if="s.transferring"></i></span>
+        <span class="bom-check-text">{{'pr.ferment.transfer' | t}}</span>
+      </label>
+      <label class="bom-field bom-after-check" ng-if="s.transferring"><span>{{'pr.ferment.losses' | t}}</span>
+        <input type="text" bom-num ng-model="s.losses" ng-change="touch()" placeholder="0"></label>
+      <div class="bom-row-tools">
+        <button class="bom-btn bom-btn-ghost bom-btn-sm" ng-disabled="$first" ng-click="moveItem(recipe.fermentation.stages, s, -1)" aria-label="{{'pr.up' | t}}"><i class="icon ion-arrow-up-b"></i></button>
+        <button class="bom-btn bom-btn-ghost bom-btn-sm" ng-disabled="$last" ng-click="moveItem(recipe.fermentation.stages, s, 1)" aria-label="{{'pr.down' | t}}"><i class="icon ion-arrow-down-b"></i></button>
+        <button class="bom-btn bom-btn-danger-ghost bom-btn-sm" ng-click="removeItem(recipe.fermentation.stages, s)"><i class="icon ion-trash-a"></i> {{'ed.remove' | t}}</button>
+      </div>
+    </div>
+  </div>
+  <button class="bom-btn bom-btn-ghost bom-ing-add" ng-click="addStage()"><i class="icon ion-plus"></i> {{'pr.ferment.addStage' | t}}</button>
+</div>

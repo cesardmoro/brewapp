@@ -1,0 +1,101 @@
+<div class="bom-card">
+  <div class="bom-card-head"><h2>{{'pr.mash.doughIn' | t}}</h2><span class="bom-muted">{{flow.mash.grain | number:2}} kg</span></div>
+  <div class="bom-action bom-proc-action" ng-if="flow.mash.grain">{{'pr.mash.heat' | t:{liters: (recipe.StrikeWater | number:1), temp: (flow.mash.strikeTemp | number:0)} }}</div>
+  <p class="bom-ing-empty bom-proc-empty" ng-if="!flow.mash.grain">{{'pr.mash.noGrain' | t}}</p>
+  <div class="bom-row-2">
+    <label class="bom-field"><span>{{'pr.mash.strike' | t}}</span>
+      <input type="text" bom-num ng-model="recipe.StrikeWater" ng-change="changeStrike()" placeholder="0"></label>
+    <label class="bom-field"><span>{{'pr.mash.ratio' | t}}</span>
+      <input type="text" bom-num ng-model="recipe.WatertoGrainRatio" ng-change="changeRatio()" placeholder="3"></label>
+  </div>
+  <div class="bom-row-2">
+    <label class="bom-field"><span>{{'pr.mash.temp' | t}}</span>
+      <input type="text" bom-num ng-model="recipe.mashTemp" ng-change="touch()" placeholder="66"></label>
+    <label class="bom-field"><span>{{'pr.mash.grainTemp' | t}}</span>
+      <input type="text" bom-num ng-model="recipe.GrainTemp" ng-change="touch()" placeholder="25"></label>
+  </div>
+  <div class="bom-row-3">
+    <label class="bom-field"><span>{{'pr.mash.loss' | t}}</span>
+      <input type="text" bom-num ng-model="recipe.lossMashTemp" ng-change="touch()" placeholder="0"></label>
+    <label class="bom-field"><span>{{'pr.ph' | t}}</span>
+      <input type="text" bom-num ng-model="recipe.MashDesiredPH" ng-change="touch()" placeholder="5.4"></label>
+    <label class="bom-field"><span>{{'pr.mash.heatTime' | t}}</span>
+      <input type="text" bom-num ng-model="recipe.timeWaterMash" ng-change="touch()" placeholder="60"></label>
+  </div>
+  <div class="bom-facts">
+    <div class="bom-fact"><span>{{'pr.mash.volume' | t}}</span><strong>{{flow.mash.volume | number:1}} L</strong></div>
+    <div class="bom-fact"><span>{{'pr.mash.firstRun' | t}}</span><strong>{{flow.mash.firstRun | number:3}}</strong></div>
+  </div>
+</div>
+
+<div class="bom-card">
+  <div class="bom-card-head"><h2>{{'pr.mash.steps' | t}}</h2><span class="bom-muted" ng-if="flow.mash.minutes">{{flow.mash.minutes}} min</span></div>
+  <p class="bom-ing-empty" ng-if="!recipe.MASH.MASH_STEPS.MASH_STEP.length">{{'pr.mash.noSteps' | t}}</p>
+  <div class="bom-row" ng-repeat="s in recipe.MASH.MASH_STEPS.MASH_STEP" ng-class="{'is-open': proc.row === s}">
+    <button class="bom-ing" ng-click="toggle(s)">
+      <span class="bom-ing-body"><strong>{{s.NAME || ('pr.mash.step' | t:{n: $index + 1})}}</strong>
+        <em>{{join(s.STEP_TEMP + (s.END_TEMP !== s.STEP_TEMP ? ' → ' + s.END_TEMP : '') + ' °C', stepAction(s) !== 'none' && (stepAction(s) | tv:'pr.action'), s.recirculate && ('pr.mash.recirculates' | t))}}</em></span>
+      <span class="bom-ing-end"><strong>{{s.STEP_TIME || 0}} min</strong><em>{{'pr.mash.fromMin' | t:{n: flow.mash.steps[$index].from} }}</em></span>
+    </button>
+    <div class="bom-row-body" ng-if="proc.row === s">
+      <label class="bom-field"><span>{{'pr.name' | t}}</span>
+        <input type="text" ng-model="s.NAME" ng-change="touch()" placeholder="{{'pr.mash.nameHint' | t}}" maxlength="80"></label>
+      <div class="bom-row-3">
+        <label class="bom-field"><span>{{'pr.tempStart' | t}}</span>
+          <input type="text" bom-num ng-model="s.STEP_TEMP" ng-change="changeStepTemp(s)" placeholder="66"></label>
+        <label class="bom-field"><span>{{'pr.tempEnd' | t}}</span>
+          <input type="text" bom-num ng-model="s.END_TEMP" ng-change="changeStepTemp(s)" placeholder="66"></label>
+        <label class="bom-field"><span>{{'pr.minutes' | t}}</span>
+          <input type="text" bom-num inputmode="numeric" ng-model="s.STEP_TIME" ng-change="touch()" placeholder="0"></label>
+      </div>
+      <div class="bom-field"><span>{{'pr.mash.how' | t}}</span>
+        <div class="bom-segment">
+          <button ng-repeat="a in ['none', 'infuse', 'decoction']" ng-class="{'is-active': stepAction(s) === a}" ng-click="setStepAction(s, a)">{{a | tv:'pr.action'}}</button>
+        </div>
+      </div>
+      <div class="bom-row-2" ng-if="s.infuse">
+        <label class="bom-field"><span>{{'pr.mash.addLiters' | t}}</span>
+          <input type="text" bom-num ng-model="s.INFUSE_AMOUNT" ng-change="touch()" placeholder="0"></label>
+        <label class="bom-field"><span>{{'pr.mash.waterTemp' | t}}</span>
+          <input type="text" bom-num ng-model="s.INFUSE_TEMP" ng-change="changeStepTemp(s)" placeholder="100"></label>
+      </div>
+      <label class="bom-field" ng-if="s.decoction"><span>{{'pr.mash.takeLiters' | t}}</span>
+        <input type="text" bom-num ng-model="s.DECOCTION_AMT" ng-change="touch()" placeholder="0"></label>
+      <label class="bom-check" ng-class="{'is-checked': s.recirculate}">
+        <input type="checkbox" ng-model="s.recirculate" ng-change="touch()">
+        <span class="bom-check-box"><i class="icon ion-checkmark-round" ng-if="s.recirculate"></i></span>
+        <span class="bom-check-text">{{'pr.mash.recirculate' | t}}</span>
+      </label>
+      <p class="bom-field-note">{{'pr.mash.volumeEnd' | t:{n: (flow.mash.steps[$index].volume | number:1)} }}</p>
+      <div class="bom-row-tools">
+        <button class="bom-btn bom-btn-ghost bom-btn-sm" ng-disabled="$first" ng-click="moveItem(recipe.MASH.MASH_STEPS.MASH_STEP, s, -1)" aria-label="{{'pr.up' | t}}"><i class="icon ion-arrow-up-b"></i></button>
+        <button class="bom-btn bom-btn-ghost bom-btn-sm" ng-disabled="$last" ng-click="moveItem(recipe.MASH.MASH_STEPS.MASH_STEP, s, 1)" aria-label="{{'pr.down' | t}}"><i class="icon ion-arrow-down-b"></i></button>
+        <button class="bom-btn bom-btn-danger-ghost bom-btn-sm" ng-click="removeItem(recipe.MASH.MASH_STEPS.MASH_STEP, s)"><i class="icon ion-trash-a"></i> {{'ed.remove' | t}}</button>
+      </div>
+    </div>
+  </div>
+  <button class="bom-btn bom-btn-ghost bom-ing-add" ng-click="addStep()"><i class="icon ion-plus"></i> {{'pr.mash.addStep' | t}}</button>
+</div>
+
+<div class="bom-card">
+  <div class="bom-card-head"><h2>{{'pr.mash.sparge' | t}}</h2></div>
+  <div class="bom-row-3">
+    <label class="bom-field"><span>{{'pr.temp' | t}}</span>
+      <input type="text" bom-num ng-model="recipe.SpargeTempDesired" ng-change="touch()" placeholder="75"></label>
+    <label class="bom-field"><span>{{'pr.ph' | t}}</span>
+      <input type="text" bom-num ng-model="recipe.SpargeWhaterDesiredPH" ng-change="touch()" placeholder="5.6"></label>
+    <label class="bom-field"><span>{{'pr.minutes' | t}}</span>
+      <input type="text" bom-num inputmode="numeric" ng-model="recipe.spargeDuration" ng-change="touch()" placeholder="45"></label>
+  </div>
+  <div class="bom-row-2">
+    <label class="bom-field"><span>{{'pr.mash.dead' | t}}</span>
+      <input type="text" bom-num ng-model="recipe.SpargeDeadSpace" ng-change="touch()" placeholder="0"></label>
+    <label class="bom-field"><span>{{'pr.mash.absorption' | t}}</span>
+      <input type="text" bom-num ng-model="recipe.GrainAbsorbtion" ng-change="touch()" placeholder="0.9"></label>
+  </div>
+  <div class="bom-facts">
+    <div class="bom-fact"><span>{{'pr.mash.spargeWater' | t}}</span><strong>{{flow.mash.sparge | number:1}} L</strong></div>
+    <div class="bom-fact"><span>{{'pr.mash.totalWater' | t}}</span><strong>{{flow.mash.total | number:1}} L</strong></div>
+  </div>
+  <p class="bom-field-note" ng-if="flow.mash.sparge < 0">{{'pr.mash.tooMuch' | t}}</p>
+</div>

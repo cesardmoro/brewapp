@@ -18,14 +18,14 @@
 
       <div ng-if="form.kind === 'grain'">
         <label class="bom-field"><span>{{'ed.amountKg' | t}}</span>
-          <input type="number" inputmode="decimal" step="any" min="0" ng-model="form.item.AMOUNT" ng-change="formChanged()" placeholder="0"></label>
+          <input type="text" bom-num ng-model="form.item.AMOUNT" ng-change="formChanged()" placeholder="0"></label>
         <label class="bom-field"><span>{{'f.use' | t}}</span>
           <select ng-model="form.item.USE" ng-options="o.value as o.label for o in opts.grainUse" ng-change="formChanged()"></select></label>
         <div class="bom-row-2">
           <label class="bom-field"><span>{{'ed.extract' | t}}</span>
-            <input type="number" inputmode="decimal" step="any" min="0" ng-model="form.item.POTENTIAL" ng-change="formChanged()" placeholder="1.037"></label>
+            <input type="text" bom-num ng-model="form.item.POTENTIAL" ng-change="formChanged()" placeholder="1.037"></label>
           <label class="bom-field"><span>{{'ed.colorSRM' | t}}</span>
-            <input type="number" inputmode="decimal" step="any" min="0" ng-model="form.item.COLOR" ng-change="formChanged()" placeholder="0"></label>
+            <input type="text" bom-num ng-model="form.item.COLOR" ng-change="formChanged()" placeholder="0"></label>
         </div>
         <label class="bom-check" ng-class="{'is-checked': form.item.excludeIBU}">
           <input type="checkbox" ng-model="form.item.excludeIBU" ng-change="formChanged()">
@@ -37,9 +37,9 @@
       <div ng-if="form.kind === 'hop'">
         <div class="bom-row-2">
           <label class="bom-field"><span>{{'ed.amountG' | t}}</span>
-            <input type="number" inputmode="decimal" step="any" min="0" ng-model="form.grams" ng-change="gramsChanged()" placeholder="0"></label>
+            <input type="text" bom-num ng-model="form.grams" ng-change="gramsChanged()" placeholder="0"></label>
           <label class="bom-field"><span>{{'ed.alpha' | t}}</span>
-            <input type="number" inputmode="decimal" step="any" min="0" ng-model="form.item.ALPHA" ng-change="formChanged()" placeholder="0"></label>
+            <input type="text" bom-num ng-model="form.item.ALPHA" ng-change="formChanged()" placeholder="0"></label>
         </div>
         <div class="bom-row-2">
           <label class="bom-field"><span>{{'f.use' | t}}</span>
@@ -55,15 +55,15 @@
       <div ng-if="form.kind === 'yeast'">
         <div class="bom-row-2">
           <label class="bom-field"><span>{{'ed.amountG' | t}}</span>
-            <input type="number" inputmode="decimal" step="any" min="0" ng-model="form.item.AMOUNT" ng-change="formChanged()" placeholder="0"></label>
+            <input type="text" bom-num ng-model="form.item.AMOUNT" ng-change="formChanged()" placeholder="0"></label>
           <label class="bom-field"><span>{{'ed.attPct' | t}}</span>
-            <input type="number" inputmode="decimal" step="any" min="0" max="100" ng-model="form.item.ATTENUATION" ng-change="formChanged()" placeholder="75"></label>
+            <input type="text" bom-num ng-model="form.item.ATTENUATION" ng-change="formChanged()" placeholder="75"></label>
         </div>
         <div class="bom-row-2">
           <label class="bom-field"><span>{{'ed.perPack' | t}}</span>
-            <input type="number" inputmode="decimal" step="any" min="0" ng-model="form.item.packageSize" ng-change="formChanged()" placeholder="11"></label>
+            <input type="text" bom-num ng-model="form.item.packageSize" ng-change="formChanged()" placeholder="11"></label>
           <label class="bom-field"><span>{{'ed.cells' | t}}</span>
-            <input type="number" inputmode="decimal" step="any" min="0" ng-model="form.item.density" ng-change="formChanged()" placeholder="10"></label>
+            <input type="text" bom-num ng-model="form.item.density" ng-change="formChanged()" placeholder="10"></label>
         </div>
         <label class="bom-field"><span>{{'ed.pitchRate' | t}}</span>
           <select ng-model="recipe.pitchRate" ng-options="p.value as p.name for p in opts.pitchRate" ng-change="formChanged()"></select></label>
@@ -76,9 +76,9 @@
       <div ng-if="form.kind === 'misc'">
         <div class="bom-row-2">
           <label class="bom-field"><span>{{'ed.amountG' | t}}</span>
-            <input type="number" inputmode="decimal" step="any" min="0" ng-model="form.grams" ng-change="gramsChanged()" placeholder="0"></label>
+            <input type="text" bom-num ng-model="form.grams" ng-change="gramsChanged()" placeholder="0"></label>
           <label class="bom-field"><span>{{'timer.minutes' | t}}</span>
-            <input type="number" inputmode="numeric" step="any" min="0" ng-model="form.item.TIME" ng-change="formChanged()" placeholder="0"></label>
+            <input type="text" bom-num inputmode="numeric" ng-model="form.item.TIME" ng-change="formChanged()" placeholder="0"></label>
         </div>
         <div class="bom-row-2">
           <label class="bom-field"><span>{{'f.type' | t}}</span>

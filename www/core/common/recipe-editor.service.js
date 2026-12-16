@@ -17,8 +17,11 @@ app.factory('RecipeEditor', function ($http, $q, $rootScope, BrewHelper, BrewCal
         hop: ['name', 'alpha'],
         yeast: ['name', 'aa', 'density', 'packageSize'],
         misc: ['name', 'type', 'use'],
-        style: ['name', 'OG_Min', 'OG_Max', 'FG_Min', 'FG_Max', 'IBU_Min', 'IBU_Max', 'Colour_Min', 'Colour_Max', 'ABV_Min', 'ABV_Max']
+        style: ['name', 'OG_Min', 'OG_Max', 'FG_Min', 'FG_Max', 'IBU_Min', 'IBU_Max', 'Colour_Min', 'Colour_Max', 'ABV_Min', 'ABV_Max', 'co2_min', 'co2_max'],
+        bottle: ['name', 'size', 'colour'],
+        water: ['_id', 'name', 'cations', 'anions']
     };
+    var CATALOG_URL = { water: 'waterreport' };
 
     function num(v) {
         var n = typeof v === 'number' ? v : parseFloat(v);
@@ -159,17 +162,26 @@ app.factory('RecipeEditor', function ($http, $q, $rootScope, BrewHelper, BrewCal
 
     var loaded = {};
 
+    // La lista de aguas trae también las privadas de otras personas.
+    function visible(kind, it) {
+        return kind !== 'water' || it.isPublic || !it.owner || idOf(it.owner) === ($rootScope.user || {})._id;
+    }
+
     function catalog(kind) {
         if (loaded[kind]) return $q.resolve(loaded[kind]);
-        var key = 'catalog-' + kind, cached = null;
+        var key = 'catalog-' + kind, fields = CATALOG_FIELDS[kind].join(), cached = null;
         try { cached = JSON.parse(window.localStorage.getItem(key)); } catch (e) { /* dañado: se baja de nuevo */ }
 
         var request = function () {
-            return $http.get(window.Native.apiBaseUrl() + '/' + kind, { timeout: 30000 }).then(function (res) {
+            return $http.get(window.Native.apiBaseUrl() + '/' + (CATALOG_URL[kind] || kind), { timeout: 30000 }).then(function (res) {
                 var seen = {};
                 var items = (Array.isArray(res.data) ? res.data : []).filter(function (it) {
-                    if (!it || !it.name || seen[it.name]) return false;
-                    return (seen[it.name] = true);
+                    if (!it || !it.name || !visible(kind, it)) return false;
+                    var times = seen[it.name] = (seen[it.name] || 0) + 1;
+                    // Dos perfiles de agua con el mismo nombre son aguas distintas; en el resto es un repetido.
+                    if (times > 1 && kind === 'water') it.name += ' (' + times + ')';
+                    else if (times > 1) return false;
+                    return true;
                 }).map(function (it) {
                     var out = {};
                     CATALOG_FIELDS[kind].forEach(function (f) { if (it[f] !== undefined && it[f] !== null) out[f] = it[f]; });
@@ -177,13 +189,14 @@ app.factory('RecipeEditor', function ($http, $q, $rootScope, BrewHelper, BrewCal
                 }).sort(function (a, b) { return a.name.localeCompare(b.name); });
                 if (!items.length) throw new Error('Catálogo vacío: ' + kind);
                 loaded[kind] = items;
-                try { window.localStorage.setItem(key, JSON.stringify({ at: Date.now(), items: items })); } catch (e) { /* sin espacio */ }
+                try { window.localStorage.setItem(key, JSON.stringify({ at: Date.now(), fields: fields, items: items })); } catch (e) { /* sin espacio */ }
                 return items;
             });
         };
 
         if (cached && cached.items && cached.items.length) {
-            if (Date.now() - cached.at > CATALOG_MAX_AGE) request().catch(angular.noop);
+            // También se renueva si lo guardó una versión de la app que usaba menos datos.
+            if (Date.now() - cached.at > CATALOG_MAX_AGE || cached.fields !== fields) request().catch(angular.noop);
             return $q.resolve(cached.items);
         }
         return request();
@@ -253,6 +266,8 @@ app.factory('RecipeEditor', function ($http, $q, $rootScope, BrewHelper, BrewCal
         r.starredByCount = r.clonedByCount = 0;
         r.log = { logs: [] };
         if (r.fermentation) delete r.fermentation.estimateDate;
+        ((r.fermentation || {}).stages || []).forEach(function (st) { delete st.alertDone; });
+        ((r.bottling || {}).bottles || []).forEach(function (b) { b.used = 0; });
         return r;
     }
 
