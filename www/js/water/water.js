@@ -1,8 +1,6 @@
 (function() {
     var water = angular.module('water',['helper']);
-    var baseUrl = "";
-    if (window.cordova)
-      baseUrl = "https://brew-o-matic.com.ar";
+    var baseUrl = window.Native.apiBaseUrl();
 
     water.directive("waterReport", function() {
       return {

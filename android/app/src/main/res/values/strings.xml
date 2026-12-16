@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Brew-o-Matic</string>
+    <string name="title_activity_main">Brew-o-Matic</string>
+    <string name="package_name">com.ar.brew_o_matic.brewapp</string>
+    <string name="custom_url_scheme">com.ar.brew_o_matic.brewapp</string>
+</resources>

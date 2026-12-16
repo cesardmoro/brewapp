@@ -48,3 +48,14 @@ Temporary Items
 node_modules/
 bower_components/
 www/secrets.js
+# =========================
+# Brew-o-Matic 2.0
+# =========================
+# Firma: nunca versionar llaves ni contraseñas
+*.keystore
+*.jks
+keystore.properties
+# Legacy (ya no se usa, por las dudas)
+www/secrets.js
+www/secrets.dist.js
+dist/

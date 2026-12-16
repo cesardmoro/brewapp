@@ -24,7 +24,6 @@ var _baseDir = (_baseDir || "js") + "/";
 
 var imports = [ 
         "lib/ngStorage.min.js",
-        "google_login.js",
         "helper.js",
         "LoginController.js",
         "CommentController.js",

@@ -30,6 +30,12 @@ app.controller('RecipeDetailCtrl', function ($scope, Recipe, $stateParams,$state
             $scope.updateRecipe();
         }
     });
+    $scope.startBrewDay = function(){
+      $state.go('tabs.brewday', {recipeId: $scope.recipe._id});
+    }
+    $scope.openFerment = function(){
+      $state.go('tabs.fermentDetail', {recipeId: $scope.recipe._id});
+    }
     $scope.goList  = function(){
       $state.go('tabs.recipe');
     }

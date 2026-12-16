@@ -1,0 +1,37 @@
+<ion-view title="Completá tu registro" hide-nav-bar="true" class="bom-login">
+  <ion-content scroll="true">
+    <div class="bom-login-hero">
+      <img src="images/logo.jpg" alt="" class="bom-login-logo">
+      <h1>¡Ya casi estás{{firstName ? ', ' + firstName : ''}}!</h1>
+      <p>Creá una contraseña para tu cuenta.</p>
+    </div>
+
+    <div class="bom-card">
+      <p class="bom-note bom-note-top">Pronto el acceso con Google va a dejar de estar disponible. Con tu email y esta contraseña vas a poder seguir entrando a tus recetas.</p>
+
+      <form ng-submit="submit()" novalidate>
+        <label class="bom-field" ng-if="!needsEmail">
+          <span>Email</span>
+          <input type="email" ng-value="user.email" readonly class="bom-readonly">
+        </label>
+        <label class="bom-field" ng-if="needsEmail">
+          <span>Email</span>
+          <input type="email" ng-model="form.email" autocomplete="username" autocapitalize="off" inputmode="email" placeholder="tu@email.com">
+        </label>
+        <label class="bom-field">
+          <span>Contraseña</span>
+          <input type="password" ng-model="form.password" autocomplete="new-password" placeholder="Mínimo 6 caracteres">
+        </label>
+        <p class="bom-field-hint" ng-if="tooShort()">Mínimo 6 caracteres.</p>
+        <label class="bom-field">
+          <span>Repetí la contraseña</span>
+          <input type="password" ng-model="form.confirm" autocomplete="new-password" placeholder="Otra vez">
+        </label>
+        <p class="bom-field-hint is-error" ng-if="mismatch()">Las contraseñas no coinciden</p>
+        <p class="bom-error" ng-if="error" role="alert">{{error}}</p>
+        <button type="submit" class="bom-btn bom-btn-primary">Crear contraseña y entrar</button>
+      </form>
+      <p class="bom-hint bom-center"><a href="" ng-click="logout()">Salir</a></p>
+    </div>
+  </ion-content>
+</ion-view>

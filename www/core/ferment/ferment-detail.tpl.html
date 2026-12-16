@@ -1,0 +1,94 @@
+<ion-view title="{{recipe.NAME}}">
+  <ion-nav-buttons side="right">
+    <button class="button button-icon ion-refresh" ng-click="refresh()" aria-label="Actualizar"></button>
+  </ion-nav-buttons>
+  <ion-content class="has-header bom-page">
+    <ion-refresher pulling-text="Actualizar" on-refresh="refresh()"></ion-refresher>
+    <div class="bom-banner" ng-if="error">{{error}}</div>
+
+    <!-- Resumen -->
+    <div class="bom-card bom-ferment-hero">
+      <div class="bom-ferment-head">
+        <span class="bom-beer-dot big" ng-style="{'background-color': color(recipe.CALCCOLOUR)}"></span>
+        <div class="bom-ferment-title">
+          <div class="bom-ferment-name">{{recipe.NAME}}</div>
+          <div class="bom-ferment-style">{{recipe.STYLE.NAME}}</div>
+        </div>
+        <div class="bom-ferment-day" ng-if="status.started && !status.finished"><strong>Día {{status.day}}</strong><span>de {{status.totalDays}}</span></div>
+        <div class="bom-ferment-day is-done" ng-if="status.finished"><strong>Lista</strong><span>para envasar</span></div>
+      </div>
+      <div class="bom-progress" ng-if="status.hasPlan"><div ng-style="{width: status.progress + '%'}"></div></div>
+
+      <div class="bom-stats">
+        <div><span class="bom-label">OG receta</span><strong>{{recipe.OG | number:3}}</strong></div>
+        <div><span class="bom-label">FG objetivo</span><strong>{{recipe.FG | number:3}}</strong></div>
+        <div><span class="bom-label">Densidad</span><strong>{{last.sg ? (last.sg | number:3) : '—'}}</strong></div>
+        <div><span class="bom-label">Temp.</span><strong>{{last.temp !== null && last ? (last.temp | number:1) + '°' : '—'}}</strong></div>
+        <div><span class="bom-label">ABV actual</span><strong>{{abv !== null ? (abv | number:1) + '%' : '—'}}</strong></div>
+        <div><span class="bom-label">Atenuación</span><strong>{{attenuation !== null ? (attenuation | number:0) + '%' : '—'}}</strong></div>
+      </div>
+      <div class="bom-chip ok" ng-if="stable"><i class="icon ion-checkmark-circled"></i> Densidad estable en las últimas 48 h</div>
+    </div>
+
+    <!-- Gráfico -->
+    <div class="bom-section-title">Evolución</div>
+    <div class="bom-card">
+      <bom-ferment-chart readings="readings" target-fg="recipe.FG"></bom-ferment-chart>
+    </div>
+
+    <!-- Carga manual -->
+    <div class="bom-section-title">Cargar medición</div>
+    <div class="bom-card">
+      <div class="bom-row-2">
+        <label class="bom-field">
+          <span>Densidad</span>
+          <input type="text" inputmode="decimal" ng-model="reading.sg" placeholder="1.012">
+        </label>
+        <label class="bom-field">
+          <span>Temperatura °C</span>
+          <input type="text" inputmode="decimal" ng-model="reading.temp" placeholder="18">
+        </label>
+      </div>
+      <button class="bom-btn bom-btn-primary" ng-click="saveReading()" ng-disabled="!reading.sg">Guardar medición</button>
+      <div class="bom-reading-list" ng-if="recentReadings.length">
+        <div class="bom-reading-row" ng-repeat="r in recentReadings">
+          <span>{{r.date | date:'d/M HH:mm'}}</span>
+          <span>{{r.sg ? (r.sg | number:3) : '—'}}</span>
+          <span>{{r.temp !== null ? (r.temp | number:1) + '°C' : '—'}}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Plan -->
+    <div class="bom-section-title" ng-if="status.hasPlan">Plan de fermentación</div>
+    <div class="bom-card bom-timeline" ng-if="status.hasPlan">
+      <div class="bom-step" ng-repeat="s in status.stages" ng-class="{'is-done': s.done, 'is-current': s.current}">
+        <div class="bom-step-dot"></div>
+        <div class="bom-step-body">
+          <div class="bom-step-title">{{s.title}} <span class="bom-chip" ng-if="s.rawAction && s.rawAction !== 'Otro'">{{s.rawAction}}</span></div>
+          <div class="bom-step-meta">
+            {{s.from | date:'d/M'}} → {{s.to | date:'d/M'}} · {{s.duration}} {{s.durationMode | lowercase}}
+            <span ng-if="s.temperature"> · {{s.temperature}}°C<span ng-if="s.temperatureEnd && s.temperatureEnd != s.temperature"> → {{s.temperatureEnd}}°C</span></span>
+            <span ng-if="s.transferring"> · trasvase al final</span>
+          </div>
+        </div>
+      </div>
+      <button class="bom-btn bom-btn-ghost" ng-click="toggleReminders()">
+        <i class="icon" ng-class="remindersOn ? 'ion-android-notifications-off' : 'ion-android-notifications'"></i>
+        {{remindersOn ? 'Desactivar recordatorios' : 'Avisarme en cada etapa'}}
+      </button>
+    </div>
+
+    <!-- Tilt -->
+    <div class="bom-section-title">Densímetro Tilt</div>
+    <div class="bom-card">
+      <p class="bom-text">En la app del Tilt, andá a <b>Logging → Cloud URL</b> y pegá esta dirección. Las lecturas van a aparecer solas en el gráfico.</p>
+      <div class="bom-code" ng-click="copyTilt()">{{tiltUrl}} <i class="icon ion-ios-copy-outline"></i></div>
+    </div>
+
+    <div class="bom-card bom-actions">
+      <button class="bom-btn bom-btn-ghost" ng-click="openRecipe()"><i class="icon ion-document-text"></i> Ver receta</button>
+      <button class="bom-btn bom-btn-danger-ghost" ng-click="finish()"><i class="icon ion-flag"></i> Finalizar fermentación</button>
+    </div>
+  </ion-content>
+</ion-view>
