@@ -1,15 +1,15 @@
 /*
  * Datos de "Acerca de" y "Sugerir funcionalidad".
- * bio: un párrafo por elemento. Si está vacía, la sección no se muestra.
+ * bio: un párrafo por elemento.
  */
 app.constant('ABOUT', {
     author: {
         name: 'Cesar Moro',
         email: 'cesar.d.moro@gmail.com',
-        memberNumber: '0977',
         bio: [
-            'AI Lead en Gen IT y desarrollador de software.',
-            'Cervecero casero desde 2015 y juez BJCP, con rango National.'
+            'Soy Cesar, hice esta app como complemento de Brew-o-Matic. Trabajo en sistemas desde 2010 y hoy soy AI Lead en Gen IT.',
+            'Hago cerveza en casa desde 2015 y soy juez BJCP, con rango National. Si puedo elegir qué catar, me quedo con una Flanders Red o una Oud Bruin.',
+            'Soy socio de Somos Cerveceros, Nº 0977.'
         ],
         links: [
             { label: 'LinkedIn', icon: 'ion-social-linkedin', url: 'https://www.linkedin.com/in/cesardmoro/' },

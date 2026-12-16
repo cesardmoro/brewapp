@@ -19,7 +19,6 @@
     <div class="bom-section-title">Quién hizo la app</div>
     <div class="bom-card">
       <h2>{{about.author.name}}</h2>
-      <p class="bom-text">Construyó esta app. Socio de Somos Cerveceros Nº {{about.author.memberNumber}}.</p>
       <p class="bom-text" ng-repeat="paragraph in about.author.bio">{{paragraph}}</p>
       <a class="bom-about-link" href="" ng-click="writeTo(about.author.email)"><i class="icon ion-email"></i> {{about.author.email}}</a>
       <a class="bom-about-link" href="" ng-repeat="link in about.author.links" ng-click="open(link.url)"><i class="icon" ng-class="link.icon"></i> {{link.label}}</a>
