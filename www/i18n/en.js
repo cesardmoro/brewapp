@@ -99,7 +99,7 @@ I18n.add('en', {
         'about.appLicense': 'It is free software under the MIT license.',
         'about.author': 'Who made the app',
         'about.bio1': 'I\'m Cesar, and I made this app as a companion to Brew-o-Matic. I\'ve worked in software since 2010 and I\'m currently AI Lead at Gen IT.',
-        'about.bio2': 'I\'ve been homebrewing since 2015 and I\'m a BJCP judge, with National rank. If I get to choose what to taste, I\'ll take a Flanders Red or an Oud Bruin.',
+        'about.bio2': 'I\'ve been homebrewing since 2015 and I\'m a BJCP National judge. If I get to choose what to taste, I\'ll take a Flanders Red or an Oud Bruin.',
         'about.bio3': 'I\'m a member of Somos Cerveceros, No. {number}.',
         'about.backend': 'Who made Brew-o-Matic',
         'about.backendText': 'Created the Brew-o-Matic website and the server that stores your recipes, which this app uses. Also under the MIT license. Somos Cerveceros member No. {number}.',
