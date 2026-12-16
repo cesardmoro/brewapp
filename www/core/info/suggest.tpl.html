@@ -1,0 +1,27 @@
+<ion-view title="Sugerencias">
+  <ion-content class="has-header bom-page">
+    <form class="bom-card" ng-submit="send()" novalidate>
+      <label class="bom-field">
+        <span>¿Qué te gustaría que haga la app?</span>
+        <textarea rows="5" ng-model="form.what" maxlength="1000" autocapitalize="sentences"></textarea>
+      </label>
+      <label class="bom-field">
+        <span>¿Para qué te serviría? (opcional)</span>
+        <textarea rows="3" ng-model="form.why" maxlength="500" autocapitalize="sentences"></textarea>
+      </label>
+      <button type="submit" class="bom-btn bom-btn-primary" ng-disabled="!form.what">Escribir el mail</button>
+      <p class="bom-hint">Se abre tu correo con el mensaje listo para {{to}}. Lo enviás vos. Incluye la versión de la app.</p>
+    </form>
+
+    <div class="bom-card" ng-if="ui.tried">
+      <h2>¿No se abrió el correo?</h2>
+      <p class="bom-text">Copiá el texto y mandalo a <b class="bom-selectable">{{to}}</b> desde donde quieras.</p>
+      <div class="bom-code bom-mail-text bom-selectable">{{mailText()}}</div>
+      <div class="bom-actions">
+        <button class="bom-btn bom-btn-ghost" ng-click="copy('text')">{{ui.copied === 'text' ? 'Texto copiado' : 'Copiar el texto'}}</button>
+        <button class="bom-btn bom-btn-ghost" ng-click="copy('email')">{{ui.copied === 'email' ? 'Dirección copiada' : 'Copiar la dirección'}}</button>
+      </div>
+      <p class="bom-hint" role="alert" ng-if="ui.copied === 'error'">No se pudo copiar. Mantené apretado el texto para seleccionarlo.</p>
+    </div>
+  </ion-content>
+</ion-view>

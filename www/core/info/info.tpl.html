@@ -1,24 +1,41 @@
-<ion-view title="Info">
-<ion-content class="has-header">
-   <div class="card">
-   <div class="row"> 
- 	<div class="col">
-	  <h1> Esperamos que disfrutes la aplicación!</h1>
+<ion-view title="Acerca de">
+  <ion-content class="has-header bom-page">
+    <div class="bom-card bom-about-head">
+      <img src="images/logo.jpg" alt="">
+      <div>
+        <h2>Brew-o-Matic Mobile</h2>
+        <span class="bom-muted" ng-if="version">Versión {{version}}</span>
+        <span class="bom-muted" ng-if="!isNative">Versión de navegador</span>
+      </div>
+    </div>
 
-<p>
-	Desarrollado por <b>Cesar Moro</b> - licencia MIT.</br>
-	Socio de Somos Cerveceos Nº <b>0977</b>.
-	cesar.d.moro@gmail.com</br>
-	</p>
-<p>
-	Como complemento del <b>Brew-o-Matic</b>.</br>
-	Desarrollado por <b>Lautaro Cozzani</b> bajo licencia MIT.</br>
-	Socio de Somos Cerveceos Nº <b>0618</b></br>
+    <div class="bom-section-title">La app</div>
+    <div class="bom-card">
+      <p class="bom-text">Es el complemento para el teléfono de Brew-o-Matic, el sitio de recetas de cerveza casera. Te acompaña el día de cocción con tus recetas, los tiempos y las alertas. También sigue la fermentación y trae calculadoras.</p>
+      <p class="bom-text">Está hecha con tecnología web, con AngularJS e Ionic, y funciona en Android gracias a Capacitor.</p>
+      <p class="bom-text">Es software libre, con licencia MIT.</p>
+    </div>
 
-	Cualquier duda, problema o sugerencia <a href="mailto:brewomatic@gmail.com">brewomatic@gmail.com</a>
-	</p>
-	<div>
-	<div>
-	<div>
-</ion-content>
+    <div class="bom-section-title">Quién hizo la app</div>
+    <div class="bom-card">
+      <h2>{{about.author.name}}</h2>
+      <p class="bom-text">Construyó esta app. Socio de Somos Cerveceros Nº {{about.author.memberNumber}}.</p>
+      <p class="bom-text" ng-repeat="paragraph in about.author.bio">{{paragraph}}</p>
+      <a class="bom-about-link" href="" ng-click="writeTo(about.author.email)"><i class="icon ion-email"></i> {{about.author.email}}</a>
+    </div>
+
+    <div class="bom-section-title">Quién hizo Brew-o-Matic</div>
+    <div class="bom-card">
+      <h2>{{about.backend.name}}</h2>
+      <p class="bom-text">Creó el sitio Brew-o-Matic y el servidor donde se guardan tus recetas, que esta app usa. También con licencia MIT. Socio de Somos Cerveceros Nº {{about.backend.memberNumber}}.</p>
+      <a class="bom-about-link" href="" ng-click="openSite()"><i class="icon ion-earth"></i> {{siteLabel}}</a>
+      <a class="bom-about-link" href="" ng-click="writeTo(supportEmail)"><i class="icon ion-email"></i> {{supportEmail}}</a>
+    </div>
+
+    <div class="bom-section-title">¿Qué le falta?</div>
+    <div class="bom-card">
+      <p class="bom-text">Si hay algo que te gustaría que la app haga, contanos.</p>
+      <button class="bom-btn bom-btn-primary" ui-sref="suggest">Sugerir funcionalidad</button>
+    </div>
+  </ion-content>
 </ion-view>
