@@ -1123,5 +1123,10 @@ I18n.add('es', {
         'pr.more.peopleInfo': 'Además de vos, las personas que sumes acá.',
         'pr.more.findUser': 'Buscar por nombre',
         'pr.more.short': 'Escribí al menos 3 letras.'
+    },
+    // Mensajes que manda el servidor, tal como llegan. Los usa T(): ver js/i18n.js (acá solo los que llegan en inglés)
+    messages: {
+        'User not found': 'No encontramos ese usuario.',
+        'not found': 'No encontramos la receta.'
     }
 });

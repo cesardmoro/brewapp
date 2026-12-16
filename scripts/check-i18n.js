@@ -4,7 +4,8 @@
  *
  * Errores (termina con código 1): claves que faltan o sobran respecto del español, {parámetros}
  * distintos, textos vacíos, archivos de www/i18n/ que no están en index.html y claves usadas en el
- * código que no existen.
+ * código que no existen. Lo mismo con los mensajes del servidor ("messages"), salvo en español, que
+ * solo necesita los que llegan en otro idioma.
  * Avisos: claves que nadie usa y textos escritos directo en las pantallas, sin pasar por los idiomas.
  */
 const fs = require('fs');
@@ -52,6 +53,19 @@ for (const [code, def] of Object.entries(langs)) {
     }
 }
 
+// ---------- Mensajes del servidor: T() ----------
+// La clave es el mensaje tal como llega, así que no hay original: cada idioma necesita los de todos los demás.
+const messages = new Set(Object.values(langs).flatMap((def) => Object.keys(def.messages || {})));
+for (const [code, def] of Object.entries(langs)) {
+    const own = def.messages || {};
+    for (const message of messages) {
+        if (!(message in own)) {
+            if (code !== ORIGINAL) errors.push(`${code}: falta el mensaje ${JSON.stringify(message)}`);
+        } else if (typeof own[message] !== 'string' || !own[message].trim()) errors.push(`${code}: el mensaje "${message}" está vacío`);
+        else if (params(own[message]) !== params(message)) errors.push(`${code}: el mensaje "${message}" no usa los mismos parámetros (${params(message) || 'ninguno'})`);
+    }
+}
+
 // ---------- Uso en el código ----------
 const files = ['index.html'];
 (function walk(dir) {
@@ -73,6 +87,9 @@ for (const file of files) {
             used.add(key);
             if (!(key in original)) errors.push(`${file}: usa la clave "${key}", que no existe`);
         }
+    }
+    for (const [, message] of src.matchAll(/(?<![\w.])T\(\s*'((?:[^'\\]|\\.)+)'/g)) {
+        if (!messages.has(message)) errors.push(`${file}: T('${message}') no tiene traducción en "messages"`);
     }
     for (const [, group] of src.matchAll(/(?:I18n\.value|labels)\('([^']+)'/g)) prefixes.add(group + '.');
     for (const [, group] of src.matchAll(/\|\s*tv:'([^']+)'/g)) prefixes.add(group + '.');
@@ -101,7 +118,7 @@ for (const file of files.filter((f) => f.endsWith('.html') && !OUT.includes(f)))
 }
 
 // ---------- Resultado ----------
-console.log(`Idiomas: ${Object.entries(langs).map(([c, d]) => `${c} (${Object.keys(d.texts).length})`).join(', ')}`);
+console.log(`Idiomas: ${Object.entries(langs).map(([c, d]) => `${c} (${Object.keys(d.texts).length})`).join(', ')}. Mensajes del servidor: ${messages.size}`);
 warnings.forEach((w) => console.log('aviso  ' + w));
 errors.forEach((e) => console.log('ERROR  ' + e));
 console.log(errors.length ? `\n${errors.length} errores.` : '\nNo falta ninguna clave.');

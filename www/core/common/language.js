@@ -1,6 +1,7 @@
 /*
  * Idiomas dentro de Angular (los textos y la lógica están en js/i18n.js y www/i18n/).
  * - Filtro t: {{'common.save' | t}}. Filtro tv: {{hop.USE | tv:'raw.use'}}, para mostrar un valor guardado.
+ * - Filtro T: {{stage.action | T}}, para mostrar un texto del servidor. En JS es T(mensaje).
  * - $rootScope.setLanguage(código): cambia el idioma en el momento, sin reiniciar la app.
  * - onLanguageChange($scope, fn): para pantallas que arman textos en el controlador.
  */
@@ -14,6 +15,12 @@ app.filter('tv', function () {
     function tv(v, group) { return I18n.value(group, v); }
     tv.$stateful = true;
     return tv;
+});
+
+app.filter('T', function () {
+    function translate(message, params) { return T(message, params); }
+    translate.$stateful = true;
+    return translate;
 });
 
 app.factory('onLanguageChange', function ($rootScope) {

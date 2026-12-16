@@ -12,12 +12,12 @@
   <p class="bom-ing-empty" ng-if="!recipe.bottling.bottles.length">{{'pr.bottle.none' | t}}</p>
   <div class="bom-row" ng-repeat="b in recipe.bottling.bottles" ng-class="{'is-open': proc.row === b}">
     <button class="bom-ing" ng-click="toggle(b)">
-      <span class="bom-ing-body"><strong>{{b.bottleType || ('ed.noName' | t)}}</strong><em>{{join(b.size && (b.size | number) + ' L', b.carbonatationType === 'co2' ? ('pr.bottle.co2' | t) : ('pr.bottle.sugar' | t), b.used && ('pr.bottle.usedN' | t:{n: b.used}))}}</em></span>
+      <span class="bom-ing-body"><strong>{{(b.bottleType | T) || ('ed.noName' | t)}}</strong><em>{{join(b.size && (b.size | number) + ' L', b.carbonatationType === 'co2' ? ('pr.bottle.co2' | t) : ('pr.bottle.sugar' | t), b.used && ('pr.bottle.usedN' | t:{n: b.used}))}}</em></span>
       <span class="bom-ing-end" ng-class="{'is-missing': !b.amount}"><strong>{{b.amount ? '× ' + b.amount : ('ed.noAmount' | t)}}</strong><em ng-if="b.amount">{{b.size * b.amount | number:1}} L</em></span>
     </button>
     <div class="bom-row-body" ng-if="proc.row === b">
       <div class="bom-field"><span>{{'pr.bottle.type' | t}}</span>
-        <button class="bom-pick" ng-click="pickBottle(b)" ng-class="{'is-empty': !b.bottleType}">{{b.bottleType || ('ed.pick' | t)}} <i class="icon ion-ios-search"></i></button></div>
+        <button class="bom-pick" ng-click="pickBottle(b)" ng-class="{'is-empty': !b.bottleType}">{{(b.bottleType | T) || ('ed.pick' | t)}} <i class="icon ion-ios-search"></i></button></div>
       <div class="bom-row-3">
         <label class="bom-field"><span>{{'pr.bottle.size' | t}}</span>
           <input type="text" bom-num ng-model="b.size" ng-change="changeBottleSize(b)" placeholder="0.33"></label>

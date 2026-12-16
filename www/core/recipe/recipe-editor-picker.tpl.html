@@ -11,9 +11,9 @@
   <ion-content class="has-header has-subheader bom-page">
     <div class="bom-pick-list">
       <div class="bom-section-title" ng-if="picker.suggested.length">{{'ed.fits' | t}}</div>
-      <button class="bom-pick-item" ng-repeat="it in picker.suggested track by it.name" ng-click="pick(it)"><strong>{{it.name}}</strong><em>{{it.detail}}</em></button>
+      <button class="bom-pick-item" ng-repeat="it in picker.suggested track by it.name" ng-click="pick(it)"><strong>{{it.label}}</strong><em>{{it.detail}}</em></button>
       <div class="bom-section-title" ng-if="picker.suggested.length">{{'public.all' | t}}</div>
-      <button class="bom-pick-item" ng-repeat="it in picker.items track by it.name" ng-click="pick(it)"><strong>{{it.name}}</strong><em ng-if="it.detail">{{it.detail}}</em></button>
+      <button class="bom-pick-item" ng-repeat="it in picker.items track by it.name" ng-click="pick(it)"><strong>{{it.label}}</strong><em ng-if="it.detail">{{it.detail}}</em></button>
       <p class="bom-empty" ng-if="picker.loading"><ion-spinner></ion-spinner></p>
       <p class="bom-empty" ng-if="picker.failed">{{'ed.listFail' | t}} {{(picker.kind === 'style' || picker.kind === 'water' ? 'ed.listFailStyle' : 'ed.listFailOther') | t}}</p>
       <p class="bom-empty" ng-if="!picker.loading && !picker.failed && !picker.items.length">{{'ed.noResults' | t}}</p>

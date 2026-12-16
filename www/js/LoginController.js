@@ -4,7 +4,7 @@
     function api(path) { return window.Native.apiBaseUrl() + path; }
 
     function errorText(r, fallback) {
-        return (r && r.data && r.data.error && typeof r.data.error === 'string') ? r.data.error : fallback;
+        return (r && r.data && r.data.error && typeof r.data.error === 'string') ? T(r.data.error) : fallback;
     }
 
     /*

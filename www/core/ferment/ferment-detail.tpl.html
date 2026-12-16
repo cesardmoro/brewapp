@@ -65,7 +65,7 @@
       <div class="bom-step" ng-repeat="s in status.stages" ng-class="{'is-done': s.done, 'is-current': s.current}">
         <div class="bom-step-dot"></div>
         <div class="bom-step-body">
-          <div class="bom-step-title">{{s.title}} <span class="bom-chip" ng-if="s.rawAction && s.rawAction !== 'Otro'">{{s.rawAction}}</span></div>
+          <div class="bom-step-title">{{s.title}} <span class="bom-chip" ng-if="s.rawAction && s.rawAction !== 'Otro'">{{s.rawAction | T}}</span></div>
           <div class="bom-step-meta">
             {{s.from | date:('fmt.day' | t)}} → {{s.to | date:('fmt.day' | t)}} · {{(s.durationMode === 'Horas' ? 'duration.hours' : 'duration.days') | t:{n: s.duration} }}
             <span ng-if="s.temperature"> · {{s.temperature}}°C<span ng-if="s.temperatureEnd && s.temperatureEnd != s.temperature"> → {{s.temperatureEnd}}°C</span></span>

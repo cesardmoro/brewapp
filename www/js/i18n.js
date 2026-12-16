@@ -10,6 +10,7 @@
  * - Los {nombres} del texto se reemplazan por los parámetros.
  * - Si el texto es una lista ['{n} día', '{n} días'], el parámetro n elige singular o plural.
  * - Si a un idioma le falta una clave se usa el español. Si la clave no existe, vuelve tal cual.
+ * - Mensajes que no escribe la app (errores del servidor): T(mensaje), más abajo.
  * - Nunca traducir valores que se guardan o se comparan ('Dias', 'Boil', 'running'): solo lo que se muestra.
  */
 (function () {
@@ -50,10 +51,66 @@
         var text = find(key);
         if (text === undefined) return key;
         if (Array.isArray(text)) text = text[params && parseFloat(params.n) === 1 ? 0 : 1];
+        return fill(text, params);
+    }
+
+    function fill(text, params) {
         return !params ? text : text.replace(/\{(\w+)\}/g, function (all, name) {
             return params[name] === undefined || params[name] === null ? '' : params[name];
         });
     }
+
+    /*
+     * T(mensaje): como el t() de Drupal. La clave es el mensaje mismo; si sabemos traducirlo vuelve
+     * traducido, y si no, vuelve igual. Para lo que no escribe la app: errores del servidor y sus catálogos.
+     *
+     *   T(res.data.error)        T('Hola {name}', { name: 'Ana' })        {{stage.action | T}}
+     *
+     * Las traducciones van en "messages" de cada www/i18n/*.js. Las partes que cambian se escriben {así}:
+     * 'debe tener al menos {n} caracteres' reconoce "debe tener al menos 6 caracteres".
+     * No importan las mayúsculas, los espacios de más ni el punto final (ni los acentos, si no hay {partes}).
+     */
+    function plain(message) {
+        return message.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .replace(/\s+/g, ' ').replace(/^[\s¡¿]+|[\s.!?]+$/g, '');
+    }
+
+    function pattern(message) {
+        var names = [];
+        var source = message.trim().replace(/[.!?]+$/, '').split(/(\{\w+\})/).map(function (part) {
+            if (/^\{\w+\}$/.test(part)) { names.push(part.slice(1, -1)); return '(.+?)'; }
+            return part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+        }).join('');
+        return { re: new RegExp('^\\s*' + source + '[\\s.!?]*$', 'i'), names: names };
+    }
+
+    // Se arma la primera vez que hace falta en cada idioma.
+    function messages() {
+        var lang = languages[language()];
+        if (!lang.index) {
+            lang.index = { exact: {}, patterns: [] };
+            Object.keys(lang.messages || {}).forEach(function (message) {
+                lang.index.exact[plain(message)] = lang.messages[message];
+                var p = pattern(message);
+                if (p.names.length) { p.text = lang.messages[message]; lang.index.patterns.push(p); }
+            });
+        }
+        return lang.index;
+    }
+
+    window.T = function (message, params) {
+        if (typeof message !== 'string' || !message) return message;
+        var index = messages(), key = plain(message);
+        if (has(index.exact, key)) return fill(index.exact[key], params);
+        for (var i = 0; i < index.patterns.length; i++) {
+            var found = index.patterns[i].re.exec(message);
+            if (!found) continue;
+            var values = {};
+            index.patterns[i].names.forEach(function (name, n) { values[name] = found[n + 1]; });
+            return fill(index.patterns[i].text, values);
+        }
+        return fill(message, params);
+    };
 
     window.I18n = {
         add: function (code, def) { languages[code] = def; order.push(code); },

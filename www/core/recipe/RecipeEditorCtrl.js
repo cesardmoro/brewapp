@@ -44,7 +44,7 @@ app.controller('RecipeEditorCtrl', function ($scope, $rootScope, $state, $stateP
     buildLabels();
     onLanguageChange($scope, function () { buildLabels(); if ($scope.recipe) refresh(); });
 
-    function toast(text) { $ionicLoading.show({ template: text, noBackdrop: true, duration: 1800 }); }
+    function toast(text) { $ionicLoading.show({ template: T(text), noBackdrop: true, duration: 1800 }); }
     function styleOf(r) { return styles.filter(function (s) { return s.name === r.STYLE.NAME; })[0]; }
 
     // ---------- Abrir ----------
@@ -236,14 +236,18 @@ app.controller('RecipeEditorCtrl', function ($scope, $rootScope, $state, $stateP
         var found = p.all.filter(function (it) { return words.every(function (w) { return it.key.indexOf(w) !== -1; }); });
         p.more = Math.max(0, found.length - 60);
         p.items = found.slice(0, 60);
-        p.exact = p.all.some(function (it) { return it.key === plain(p.query); });
+        p.exact = p.all.some(function (it) { return plain(it.name) === plain(p.query) || plain(it.label) === plain(p.query); });
         p.suggested = p.query ? [] : p.fits;
     };
 
     $scope.openPicker = function (kind, onPick) {
         var p = $scope.picker = { kind: kind, title: I18n.t('ed.picker.' + kind), hint: I18n.t('ed.pickerHint.' + kind), query: '', all: [], items: [], fits: [], loading: true, onPick: onPick };
         E.catalog(kind).then(function (list) {
-            p.all = list.map(function (it) { return { name: it.name, key: plain(it.name), detail: describe(kind, it), data: it }; });
+            p.all = list.map(function (it) {
+                // Los envases del servidor se muestran traducidos, pero se guardan con su nombre original.
+                var label = kind === 'bottle' ? T(it.name) : it.name;
+                return { name: it.name, label: label, key: plain(it.name) + (label === it.name ? '' : ' ' + plain(label)), detail: describe(kind, it), data: it };
+            });
             if (kind === 'style' && $scope.recipe.FERMENTABLES.FERMENTABLE.length) {
                 p.fits = p.all.filter(function (it) { return E.fitsStyle($scope.recipe, it.data); }).slice(0, 6);
             }
@@ -447,7 +451,7 @@ app.controller('RecipeEditorCtrl', function ($scope, $rootScope, $state, $stateP
             $scope.ui.error = {
                 offline: I18n.t('ed.failOffline'),
                 denied: I18n.t('ed.failDenied')
-            }[err.type] || (err.message || I18n.t('ed.failServer')) + ' ' + I18n.t('ed.draftKept');
+            }[err.type] || (T(err.message) || I18n.t('ed.failServer')) + ' ' + I18n.t('ed.draftKept');
             $ionicPopup.alert({ title: I18n.t('ed.notSaved'), template: $scope.ui.error, okText: I18n.t('common.ok') });
         });
     }
