@@ -187,7 +187,7 @@ app.controller('RecipeLogCtrl', ['$scope','$rootScope' , '$stateParams' , 'onLan
   }
 
   function bottleText(bottle) {
-      return function() { return bottle.bottleType+' - '+I18n.t('log.units', {n: bottle.amount}); };
+      return function() { return T(bottle.bottleType)+' - '+I18n.t('log.units', {n: bottle.amount}); };
   }
 
   $scope.calculatePending = function() {

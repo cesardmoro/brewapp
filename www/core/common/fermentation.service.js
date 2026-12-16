@@ -17,7 +17,7 @@ app.factory('Fermentation', function ($http, $q) {
 
     function actionLabel(stage) {
         if (!stage) return '';
-        if (stage.action && stage.action !== 'Otro') return stage.action;
+        if (stage.action && stage.action !== 'Otro') return T(stage.action);
         return stage.title || I18n.t('stage.generic');
     }
 

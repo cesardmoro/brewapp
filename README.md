@@ -48,7 +48,49 @@ Pendiente de traducir, porque se cambia en otras ramas. Hacerlo al juntarlas:
 - El registro con email (`feature/registro-con-email`): `www/core/signup.tpl.html`,
   `www/core/forgot.tpl.html`, `www/js/AccountController.js` y lo que cambia en `www/js/LoginController.js`.
 
-Los mensajes de error que manda el servidor llegan en español y se muestran así.
+### Mensajes del servidor: `T()`
+
+Lo que no escribe la app (errores del servidor, nombres de envases, acciones de fermentación) pasa por
+`T(mensaje)`: la clave es el mensaje mismo. Si está en `messages` de `www/i18n/<idioma>.js` vuelve
+traducido; si no, vuelve igual.
+
+- En JS: `T(res.data.error)`. En los templates: `{{stage.action | T}}`.
+- Las partes que cambian van entre llaves: `'debe tener al menos {n} caracteres'`.
+- Si el servidor suma un mensaje, agregarlo en `en.js` y `pt-BR.js`. En `es.js` van solo los que llegan en inglés.
+
+No se traducen: lo que escribe cada persona (nombres de recetas, escalones, notas) ni los nombres de
+maltas, lúpulos, levaduras, estilos y aguas.
+
+### Glosario cervecero
+
+Para que los textos nuevos usen las mismas palabras:
+
+| Español | Inglés | Portugués (BR) |
+|---|---|---|
+| Olla | kettle (nunca "pot") | panela de fervura |
+| Macerador | mash tun | panela de mostura (no "tina") |
+| Macerado | mash | mostura |
+| Empaste | dough-in | arriada |
+| Agua de macerado / inicial | strike water | água de mostura / inicial |
+| Relación agua/grano | mash thickness | relação água/malte |
+| Escalón | step | rampa |
+| Recirculado | vorlauf | recirculação |
+| Primer mosto | first runnings (lúpulo: first wort) | primeiro mosto (lúpulo: first wort) |
+| Lavado (continuo / por tandas) | sparge (fly / batch) | lavagem (fly / batch sparge) |
+| Lecho de granos | grain bed | cama de grãos |
+| Bolsa (BIAB) | bag | bag |
+| Hervor | boil | fervura |
+| Apagar el fuego | flameout | desligar o fogo |
+| Evaporación | boil-off | evaporação |
+| Pérdida de trub y enfriador | trub/chiller loss | perda de trub e chiller |
+| Densidad inicial / final | original / final gravity (OG / FG) | densidade inicial / final (OG / FG) |
+| Inocular la levadura | pitch the yeast | inocular o fermento |
+| Levadura (ingrediente) | yeast | fermento ("levedura" para las células) |
+| Sobre | packet | sachê |
+| Trasvasar | rack / transfer | trasfegar |
+| Envasar | package | envasar |
+| Cocción | brew day | brassagem |
+| Clonar una receta | copy ("clone" es imitar una cerveza comercial) | clonar |
 
 ## Android
 

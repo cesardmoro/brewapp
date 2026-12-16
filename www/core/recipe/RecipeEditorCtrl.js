@@ -43,7 +43,7 @@ app.controller('RecipeEditorCtrl', function ($scope, $rootScope, $state, $stateP
     buildLabels();
     onLanguageChange($scope, buildLabels);
 
-    function toast(text) { $ionicLoading.show({ template: text, noBackdrop: true, duration: 1800 }); }
+    function toast(text) { $ionicLoading.show({ template: T(text), noBackdrop: true, duration: 1800 }); }
     function styleOf(r) { return styles.filter(function (s) { return s.name === r.STYLE.NAME; })[0]; }
 
     // ---------- Abrir ----------
@@ -391,7 +391,7 @@ app.controller('RecipeEditorCtrl', function ($scope, $rootScope, $state, $stateP
             $scope.ui.error = {
                 offline: I18n.t('ed.failOffline'),
                 denied: I18n.t('ed.failDenied')
-            }[err.type] || (err.message || I18n.t('ed.failServer')) + ' ' + I18n.t('ed.draftKept');
+            }[err.type] || (T(err.message) || I18n.t('ed.failServer')) + ' ' + I18n.t('ed.draftKept');
             $ionicPopup.alert({ title: I18n.t('ed.notSaved'), template: $scope.ui.error, okText: I18n.t('common.ok') });
         });
     }

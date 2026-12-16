@@ -895,5 +895,10 @@ I18n.add('es', {
         'ed.useCustom': 'Usar «{name}»',
         'ed.useCustomInfo': 'No está en la lista: cargás los datos a mano',
         'ed.more': 'Hay {n} más: escribí para achicar la lista.'
+    },
+    // Mensajes que manda el servidor, tal como llegan. Los usa T(): ver js/i18n.js (acá solo los que llegan en inglés)
+    messages: {
+        'User not found': 'No encontramos ese usuario.',
+        'not found': 'No encontramos la receta.'
     }
 });
