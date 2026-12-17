@@ -1,6 +1,6 @@
 {
   "name": "brew-o-matic",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "private": true,
   "description": "Brew-o-Matic Mobile: compañero del Brew-o-Matic para el día de cocción",
   "license": "MIT",
